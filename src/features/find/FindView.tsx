@@ -37,7 +37,7 @@ export function FindView() {
   };
 
   return (
-    <div className="wrap max-w-[880px] pt-8 pb-24 md:pt-14">
+    <div className="wrap-narrow pt-8 pb-24 md:pt-14">
       <p className="font-display text-[0.8125rem] font-semibold tracking-[0.1em] text-accent uppercase">Find my fit</p>
       <h1 className="h-display mt-1">{q ? q.title : "Here's one place to start"}</h1>
       <div className="mt-3 flex items-center gap-3 text-[0.875rem] text-graphite">

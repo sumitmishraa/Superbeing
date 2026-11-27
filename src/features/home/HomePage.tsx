@@ -2,22 +2,22 @@
 
 import { useEffect } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
-import { PackHero } from "./PackHero";
+import { ProductHero } from "./ProductHero";
 import { TrustRow, Manifesto } from "./Manifesto";
 import { LabelXray } from "./LabelXray";
-import { NeedWorlds } from "./NeedWorlds";
+import { ProblemStrip } from "./ProblemStrip";
+import { ShopByNeed, HowItWorks, HomeFAQ, FinalCTA } from "./StorySections";
 import { Discover } from "./Discover";
 import { IngredientStrip } from "./IngredientStrip";
 import { Featured } from "./Featured";
-import { LabelBanner } from "./LabelBanner";
-import { Counters } from "./Counters";
-import { CompareBanner } from "./CompareBanner";
 import { RealDays } from "./RealDays";
 
 /**
- * The home page as one conversion story:
- * hook (pack turns, every dose) → reassure (delivery, UPI/COD, label, trial) → choose a need
- * (colour worlds) → browse → why us → help me choose → proof → compare → real days.
+ * The home page as one conversion story (v5):
+ * who / what / why (product spotlight: problem, formula, doses, price) → reassure
+ * (delivery, UPI/COD, label, trial) → the problems we solve → shop by need → bestsellers → why us
+ * → how it works → proof (label x-ray, ingredients, 360° body explorer, free tools) → real
+ * days → FAQ → one last call to action.
  */
 export function HomePage() {
   // Images above load late and shift the page; re-measure scroll-triggered animations once they have.
@@ -28,18 +28,19 @@ export function HomePage() {
 
   return (
     <>
-      <PackHero />
+      <ProductHero />
       <TrustRow />
-      <NeedWorlds />
+      <ProblemStrip />
+      <ShopByNeed />
       <Featured />
       <Manifesto />
-      <Discover />
+      <HowItWorks />
       <LabelXray />
       <IngredientStrip />
-      <LabelBanner />
-      <Counters />
-      <CompareBanner />
+      <Discover />
       <RealDays />
+      <HomeFAQ />
+      <FinalCTA />
     </>
   );
 }

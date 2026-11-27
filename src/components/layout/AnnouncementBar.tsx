@@ -33,8 +33,8 @@ export function AnnouncementBar() {
   const message = MESSAGES[i];
   return (
     <div className="relative bg-accent text-snow">
-      <div className="wrap-wide flex h-10 items-center justify-center overflow-hidden">
-        <Link ref={line} key={i} href={message.href} className="font-display text-[0.9375rem] font-medium tracking-[0.02em] hover:underline">
+      <div className="wrap flex h-10 items-center justify-center overflow-hidden pr-12 sm:pr-[var(--gutter)]">
+        <Link ref={line} key={i} href={message.href} className="truncate font-display text-[0.8125rem] font-medium tracking-[0.02em] hover:underline sm:text-[0.9375rem]">
           {message.text} →
         </Link>
       </div>

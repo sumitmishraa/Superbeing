@@ -13,7 +13,7 @@ export function PassportView({ sku, batch }: { sku: string; batch: string }) {
   const b = batchFor(sku, batch);
   if (!p || !b)
     return (
-      <div className="wrap max-w-[720px] py-16">
+      <div className="wrap-narrow py-16">
         <h1 className="h-display">We can&apos;t verify this code</h1>
         <p className="mt-3">The SKU or batch doesn&apos;t match any batch we&apos;ve released. If you bought this pack, please send us a photo of the label so we can check it.</p>
         <Verdict tone="stop">Not verified</Verdict>
@@ -21,7 +21,7 @@ export function PassportView({ sku, batch }: { sku: string; batch: string }) {
     );
   const expired = b.expiry < new Date().toISOString().slice(0, 10);
   return (
-    <div className="wrap max-w-[860px] pt-8 pb-24 md:pt-12">
+    <div className="wrap-narrow pt-8 pb-24 md:pt-12">
       <p className="font-display text-[0.8125rem] font-semibold tracking-[0.1em] text-accent uppercase">Product passport</p>
       <h1 className="h-display mt-1">{p.name}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -48,3 +48,6 @@ next-env.d.ts
 # local database (demo data)
 /.data/
 !.env.example
+
+# Higgsfield source clips and full-size stills (frames and webps in public/ are what ship)
+/tools/hero-frames/src/

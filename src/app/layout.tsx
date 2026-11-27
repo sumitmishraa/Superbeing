@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Sans, Instrument_Serif, Mukta } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter_Tight, Instrument_Serif, Mukta } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
@@ -14,10 +14,10 @@ import { GuideLauncher } from "@/components/sb/GuideLauncher";
 import { JsonLd, organizationLd, websiteLd } from "@/lib/jsonld";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
-// Headlines: Bricolage Grotesque (optical sizes, warm grotesk). Text: Instrument Sans. Short
+// Headlines: Plus Jakarta Sans (clean clinical-modern grotesk). Text: Inter Tight. Short
 // editorial accents: Instrument Serif italic. Hindi: Mukta, loaded only when Devanagari appears.
-const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"], axes: ["opsz"], display: "swap" });
-const instrument = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"], display: "swap" });
+const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap" });
+const interTight = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"], display: "swap" });
 const instrumentSerif = Instrument_Serif({ variable: "--font-instrument-serif", subsets: ["latin"], weight: "400", style: ["italic", "normal"], display: "swap" });
 const mukta = Mukta({ variable: "--font-mukta", subsets: ["devanagari"], weight: ["400", "600", "700"], display: "swap", preload: false });
 
@@ -70,14 +70,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f4ee",
+  themeColor: "#f5f8fd",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${bricolage.variable} ${instrument.variable} ${instrumentSerif.variable} ${mukta.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${jakarta.variable} ${interTight.variable} ${instrumentSerif.variable} ${mukta.variable}`} suppressHydrationWarning>
       <body>
         <JsonLd data={[organizationLd(), websiteLd()]} />
         <Providers>

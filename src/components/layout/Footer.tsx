@@ -60,7 +60,7 @@ export function Footer() {
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   return (
-    <footer className="band-grey pb-[var(--bottom-bar)]">
+    <footer className="footer-dark relative isolate overflow-hidden pb-[var(--bottom-bar)]">
       <div className="wrap grid gap-10 pt-16 pb-12 md:grid-cols-12">
         <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
           {COLS.map(([title, links]) => (
@@ -152,6 +152,9 @@ export function Footer() {
           </p>
         </div>
         <p className="wrap pb-6 text-[0.75rem] leading-relaxed text-graphite">{DISCLAIMER}</p>
+        <p aria-hidden className="pointer-events-none -mb-[0.18em] text-center font-display text-[21vw] leading-[0.8] font-extrabold tracking-[-0.06em] text-white/[0.07] select-none">
+          superbeing
+        </p>
       </div>
     </footer>
   );

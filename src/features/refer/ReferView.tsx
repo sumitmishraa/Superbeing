@@ -13,7 +13,7 @@ export function ReferView() {
   const { data } = useApi<{ code: string; stats: { ordered: number; rewarded: number; total: number }; rules: string[] }>("/api/referral");
   const url = data ? `/r/${data.code}` : "";
   return (
-    <div className="wrap max-w-[860px] pt-8 pb-24 md:pt-12">
+    <div className="wrap-narrow pt-8 pb-24 md:pt-12">
       <SectionHead as="h1" kicker="Refer a friend" title="Give 15%, get 15%" sub="Share your link. When your friend's first order is delivered, you both save." />
       {data && (
         <>
@@ -46,7 +46,7 @@ export function RefLanding() {
     track("referral_click", {});
   }, [code]);
   return (
-    <div className="wrap max-w-[720px] py-16 text-center">
+    <div className="wrap-narrow py-16 text-center">
       <p className="font-display text-[0.8125rem] font-semibold tracking-[0.1em] text-accent uppercase">A friend sent you</p>
       <h1 className="h-display mt-2">15% off your first order</h1>
       <p className="mx-auto mt-3 max-w-[48ch] text-[1.0625rem]">Superbeing makes formulas for one specific need, with every dose printed on the label. Your discount is saved for checkout.</p>

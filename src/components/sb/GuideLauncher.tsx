@@ -18,13 +18,14 @@ export function GuideLauncher() {
       <button
         type="button"
         onClick={() => (setOpen(true), track("guide_open", { from: path }))}
-        className="fixed right-4 bottom-[calc(var(--bottom-bar)+1rem)] z-40 flex items-center gap-2 rounded-full bg-charcoal py-3 pr-5 pl-4 font-display text-[0.875rem] font-semibold tracking-wide text-snow uppercase shadow-lg transition-transform hover:-translate-y-0.5"
+        className="fixed right-4 bottom-[calc(var(--bottom-bar)+var(--sticky-bar,0px)+1rem)] z-40 flex size-12 items-center justify-center gap-2 rounded-full bg-charcoal font-display text-[0.875rem] font-semibold tracking-wide text-snow uppercase shadow-lg transition-[transform,bottom] duration-300 hover:-translate-y-0.5 sm:size-auto sm:py-3 sm:pr-5 sm:pl-4"
         aria-haspopup="dialog"
+        aria-label="Ask SuperGuide"
       >
         <span className="grid size-6 place-items-center rounded-full bg-accent text-[0.75rem]" aria-hidden>
           ✦
         </span>
-        Ask SuperGuide
+        <span className="max-sm:hidden">Ask SuperGuide</span>
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title="SuperGuide" wide>
         <GuideChat compact />

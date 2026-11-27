@@ -69,7 +69,7 @@ export function ProductView({ slug }: { slug: string }) {
       <Breadcrumb p={p} />
 
       {/* Each product page takes its need's colour as a soft field behind the gallery and buy box. */}
-      <div className="grain" style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${NEED_BY_ID[p.need].colour} 34%, var(--snow)) 0%, var(--snow) 100%)` }}>
+      <div className="grain" style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${NEED_BY_ID[p.need].colour} 10%, #e3ecfa) 0%, var(--snow) 70%)` }}>
         <section className="wrap relative z-[2] grid gap-8 pt-8 pb-16 md:grid-cols-12 md:gap-10 md:pt-10">
           <Gallery p={p} />
           <BuyBox p={p} buyRef={buy} option={option} setOption={setOption} subscribe={subscribe} setSubscribe={setSubscribe} price={price} />

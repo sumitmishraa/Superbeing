@@ -15,7 +15,9 @@ export default function RangePage() {
   return (
     <>
       <JsonLd data={faqLd(RANGE_FAQ.flatMap((g) => g.items))} />
-      <div className="title-band">The Range</div>
+      <div className="wrap pt-8 md:pt-12">
+        <p className="page-title">The Range</p>
+      </div>
       <CompareTable />
       <RangeFaq />
     </>

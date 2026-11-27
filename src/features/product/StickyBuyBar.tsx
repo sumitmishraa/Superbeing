@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect } from "react";
 import { formatINR, type Product } from "@/data/products";
 import { plinthSrc } from "@/lib/media";
 import type { PackOption } from "@/lib/store";
@@ -8,9 +9,17 @@ import { AddToCart } from "@/components/ui";
 
 /**
  * Bar pinned to the bottom of the screen (above the phone tab bar) once the main buy button has
- * scrolled away. Slides out of view and becomes inert while hidden.
+ * scrolled away. Slides out of view and becomes inert while hidden. While it shows, it publishes
+ * its height as --sticky-bar so floating buttons (SuperGuide) sit above it instead of on it.
  */
 export function StickyBuyBar({ p, option, subscribe, price, visible }: { p: Product; option: PackOption; subscribe: boolean; price: number; visible: boolean }) {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--sticky-bar", visible ? "4.5rem" : "0px");
+    return () => {
+      root.style.removeProperty("--sticky-bar");
+    };
+  }, [visible]);
   return (
     <div
       className={`fixed inset-x-0 bottom-[calc(3.5rem+1px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-snow shadow-[0_-10px_30px_-20px_rgba(0,0,0,.3)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] lg:bottom-0 ${

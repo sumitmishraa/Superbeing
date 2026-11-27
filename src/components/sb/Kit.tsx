@@ -177,7 +177,7 @@ export function ShareRow({ text, url, story }: { text: string; url: string; stor
     c.width = 1080;
     c.height = 1920;
     const g = c.getContext("2d")!;
-    g.fillStyle = "#f2a13a";
+    g.fillStyle = "#5e9ff2";
     g.fillRect(0, 0, 1080, 1920);
     g.fillStyle = "#ffffff";
     g.font = "700 88px Oswald, 'Arial Narrow', sans-serif";

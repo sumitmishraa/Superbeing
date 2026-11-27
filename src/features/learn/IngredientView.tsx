@@ -13,7 +13,7 @@ export function IngredientView({ k }: { k: NutrientKey }) {
   const n = NUTRIENTS[k];
   const has = RECOMMENDABLE.filter((x) => x.perDay[k]).sort((a, b) => (b.perDay[k]!.amount ?? 0) - (a.perDay[k]!.amount ?? 0));
   return (
-    <div className="wrap max-w-[880px] pt-8 pb-24 md:pt-12">
+    <div className="wrap-narrow pt-8 pb-24 md:pt-12">
       <p className="crumbs"><Link href="/">Home</Link> / Ingredients</p>
       <h1 className="h-display mt-2">{n.label}</h1>
       <p className="mt-3 text-[1.125rem]">{n.purpose}</p>
@@ -48,7 +48,7 @@ export function LearnView({ slug }: { slug: string }) {
   const l = LEARN_BY_SLUG[slug];
   const goal = l.goal ? GOAL_BY_ID[l.goal] : null;
   return (
-    <article className="wrap max-w-[760px] pt-8 pb-24 md:pt-12">
+    <article className="wrap-narrow pt-8 pb-24 md:pt-12">
       <p className="crumbs"><Link href="/">Home</Link> / <Link href="/learn">Learn</Link></p>
       <h1 className="h-display mt-2">{l.question}</h1>
       <p className="mt-4 rounded-2xl bg-off p-5 text-[1.125rem] font-medium text-charcoal">{l.short}</p>

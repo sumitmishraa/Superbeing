@@ -86,7 +86,7 @@ export const SCENES = {
   heroSleep: { src: "/media/gen/hero-sleep.webp", alt: "Night Recovery Magnesium carton and sachet on a white podium", ai: false },
   heroHydration: { src: "/media/gen/hero-hydration.webp", alt: "Hydra Move and Hydra Zero stick sachets on white podiums", ai: false },
   feature: { src: "/media/gen/feature-new.webp", alt: "Collagen Glow Matrix carton and sachet on a podium", ai: false },
-  popup: { src: "/media/gen/popup.webp", alt: "Bloat + Gut Reset and Collagen Glow Matrix packs on podiums", ai: false },
+  popup: { src: "/media/v5/need-gut.webp", alt: "A woman stirring a glass of water in a sunlit kitchen", ai: true },
   collection: { src: "/media/gen/collection-hero.webp", alt: "Five Superbeing products on podiums", ai: false },
   labelBanner: { src: "/media/gen/label-banner.webp", alt: "Four Superbeing products on podiums", ai: false },
 } as const;

@@ -40,6 +40,11 @@ export function Header() {
   const setMenuOpen = useStore((s) => s.setMenuOpen);
   const count = hydrated ? cartTotals(cart, null).count : 0;
   const [compact, setCompact] = useState(false);
+  // Sticky bars below the header (shop toolbar) stick at --sticky-top, which follows the header's
+  // real height as it shrinks on scroll, so no gap opens between them.
+  useEffect(() => {
+    document.documentElement.style.setProperty("--sticky-top", compact ? "64px" : "var(--header-h)");
+  }, [compact]);
 
   useEffect(() => {
     const st = ScrollTrigger.create({ start: 80, end: "max", onToggle: (self) => setCompact(self.isActive) });
@@ -53,7 +58,7 @@ export function Header() {
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-snow">
           Skip to content
         </a>
-        <div className={`wrap-wide relative grid grid-cols-[1fr_auto_1fr] items-center transition-[height] duration-300 ${compact ? "h-[64px]" : "h-[var(--header-h)]"}`}>
+        <div className={`wrap relative grid grid-cols-[1fr_auto_1fr] items-center transition-[height] duration-300 ${compact ? "h-[64px]" : "h-[var(--header-h)]"}`}>
           <div className="flex items-center gap-2">
             <button type="button" className="icon-btn -ml-2 lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-haspopup="dialog">
               <Icon.Menu className="size-6" />

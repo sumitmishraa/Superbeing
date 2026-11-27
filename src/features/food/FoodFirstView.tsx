@@ -75,7 +75,7 @@ export function FoodFirstView() {
               );
             })}
             <circle r="12" fill="#fff" />
-            <text textAnchor="middle" y="1.5" fontSize="7" fontWeight="700" fill="#f2a13a">{on.length}/{n}</text>
+            <text textAnchor="middle" y="1.5" fontSize="7" fontWeight="700" fill="#5e9ff2">{on.length}/{n}</text>
           </svg>
         </div>
         <div className="space-y-6">

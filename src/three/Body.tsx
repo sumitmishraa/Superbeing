@@ -16,8 +16,8 @@ import * as THREE from "three";
 import { ZONES, type ZoneId } from "@/data/truth/goals";
 import type { Tier } from "@/lib/quality";
 
-const MINT = new THREE.Color("#8fe3c8");
-const SAFFRON = new THREE.Color("#f2a13a");
+const MINT = new THREE.Color("#9cc4ff");
+const GLOW = new THREE.Color("#5e9ff2");
 
 const holoVertex = /* glsl */ `
   varying vec3 vWorld;
@@ -93,12 +93,12 @@ function Hotspot({ id, label, position, active, onSelect, tier }: { id: ZoneId; 
         scale={on ? 1.5 : 1}
       >
         <sphereGeometry args={[0.026, 20, 20]} />
-        <meshBasicMaterial color={on ? "#ffd59a" : SAFFRON} toneMapped={false} />
+        <meshBasicMaterial color={on ? "#cfe0ff" : GLOW} toneMapped={false} />
       </mesh>
       {tier !== "lite" && (
         <mesh ref={ring}>
           <ringGeometry args={[0.03, 0.038, 40]} />
-          <meshBasicMaterial color={SAFFRON} transparent depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
+          <meshBasicMaterial color={GLOW} transparent depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
         </mesh>
       )}
       {/* Generous invisible hit area for fingers */}
@@ -128,7 +128,7 @@ export function BodyScene({ tier, active, onSelect, scrollProgress }: { tier: Ti
         uniforms: {
           uTime: { value: 0 },
           uBase: { value: MINT.clone() },
-          uHot: { value: SAFFRON.clone() },
+          uHot: { value: GLOW.clone() },
           uFocus: { value: new THREE.Vector3(0, 1.2, 0) },
           uFocusAmt: { value: 0 },
         },
@@ -223,7 +223,7 @@ export function BodyScene({ tier, active, onSelect, scrollProgress }: { tier: Ti
         </mesh>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.55, 0.553, 96, 1, 0, Math.PI * 1.4]} />
-          <meshBasicMaterial color={SAFFRON} transparent opacity={0.7} toneMapped={false} />
+          <meshBasicMaterial color={GLOW} transparent opacity={0.7} toneMapped={false} />
         </mesh>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.4, 64]} />

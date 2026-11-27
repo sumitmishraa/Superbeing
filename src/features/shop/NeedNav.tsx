@@ -20,7 +20,7 @@ export function NeedNav({ need, onChange }: { need: NeedId | ""; onChange: (need
         type="button"
         onClick={() => onChange(null)}
         aria-pressed={!need}
-        className="group relative flex w-[11.5rem] shrink-0 snap-start flex-col justify-between rounded-3xl bg-charcoal p-5 text-left text-snow transition-transform duration-300 hover:-translate-y-1 aria-pressed:ring-2 aria-pressed:ring-haldi aria-pressed:ring-offset-2 aria-pressed:ring-offset-snow"
+        className="group relative flex w-[9.5rem] shrink-0 snap-start sm:w-[11.5rem] flex-col justify-between rounded-3xl bg-charcoal p-5 text-left text-snow transition-transform duration-300 hover:-translate-y-1 aria-pressed:ring-2 aria-pressed:ring-sky-2 aria-pressed:ring-offset-2 aria-pressed:ring-offset-snow"
       >
         <span className="text-[0.75rem] tracking-[0.14em] text-snow/60 uppercase">Everything</span>
         <span>
@@ -36,7 +36,7 @@ export function NeedNav({ need, onChange }: { need: NeedId | ""; onChange: (need
             type="button"
             onClick={() => onChange(on ? null : n.id)}
             aria-pressed={on}
-            className="group relative flex w-[11.5rem] shrink-0 snap-start flex-col overflow-hidden rounded-3xl border border-line bg-off text-left transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-charcoal/30 aria-pressed:border-charcoal aria-pressed:bg-snow"
+            className="group relative flex w-[9.5rem] shrink-0 snap-start sm:w-[11.5rem] flex-col overflow-hidden rounded-3xl border border-line bg-off text-left transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-charcoal/30 aria-pressed:border-charcoal aria-pressed:bg-snow"
           >
             <span className="relative block aspect-[5/4] w-full">
               <Image src={packSrc(hero, "front")} alt={packAlt(hero)} fill sizes="184px" className="object-contain p-3 transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.06] group-hover:-rotate-2" />

@@ -104,7 +104,7 @@ function SleepClock() {
         })}
         {marks.map((m) => {
           const [x, y] = pos(m.h, 50);
-          return <circle key={m.h} cx={x} cy={y} r="3" fill="#f2a13a" />;
+          return <circle key={m.h} cx={x} cy={y} r="3" fill="#5e9ff2" />;
         })}
         <text textAnchor="middle" y="2" fontSize="6" fontWeight="700" fill="#4e5788">Sleep window</text>
       </svg>

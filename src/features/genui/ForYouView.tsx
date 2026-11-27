@@ -95,7 +95,7 @@ export function ForYouView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
   return (
-    <div className="wrap max-w-[920px] pt-8 pb-24 md:pt-12">
+    <div className="wrap-narrow pt-8 pb-24 md:pt-12">
       <div className="flex items-center gap-2"><p className="font-display text-[0.8125rem] font-semibold tracking-[0.1em] text-accent uppercase">Made for your moment</p><PreviewTag /></div>
       <form className="mt-3 flex gap-2" onSubmit={(e) => (e.preventDefault(), router.push(`/for-you?q=${encodeURIComponent(text)}`))}>
         <label htmlFor="fy" className="sr-only">Describe your day</label>

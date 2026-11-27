@@ -90,7 +90,7 @@ function BuyControls({ p, option, setOption, subscribe, setSubscribe, price, buy
         Deliver every month, 15% off. Skip or stop from your account.
       </label>
       <div className="flex items-stretch gap-2">
-        <div className="flex min-w-[150px] flex-1 flex-col justify-center rounded-xl border border-charcoal px-4 py-3 text-[0.875rem] text-charcoal">
+        <div className="flex min-w-[128px] flex-1 flex-col sm:min-w-[150px] justify-center rounded-xl border border-charcoal px-4 py-3 text-[0.875rem] text-charcoal">
           <span className="flex items-center gap-2 font-semibold">
             <Icon.Truck className="size-4 text-accent" /> Free delivery
           </span>
@@ -118,7 +118,7 @@ export function BuyBox({ p, buyRef, ...buy }: BuyState & { p: Product; buyRef: R
           <Icon.Flask className="size-4" /> {doseCount(p)} actives, every dose on the label
         </p>
       )}
-      <h1 className="mt-2 font-display text-[clamp(2.25rem,1.4rem+2.4vw,3.5rem)] leading-[0.92] font-extrabold uppercase">{p.name}</h1>
+      <h1 className="mt-2 font-display text-[clamp(1.875rem,1.2rem+2.4vw,3.25rem)] leading-[1] font-bold tracking-[-0.035em] text-balance">{p.name}</h1>
       {live && (
         <p className="tnum mt-3 flex items-baseline gap-3 text-charcoal">
           <span className="text-[1.75rem] font-semibold">{formatINR(buy.price)}</span>

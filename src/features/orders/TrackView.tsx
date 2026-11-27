@@ -90,7 +90,7 @@ export function TrackView({ id }: { id: string }) {
     track("reorder", { id: o.id });
   };
   return (
-    <div className="wrap max-w-[920px] pt-8 pb-24 md:pt-12">
+    <div className="wrap-narrow pt-8 pb-24 md:pt-12">
       <p className="crumbs"><Link href="/account" className="hover:text-accent">Account</Link> / Order</p>
       <h1 className="h-display mt-2">Order {o.id}</h1>
       <p className="mt-1 text-graphite">Placed {new Date(o.placedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · {formatINR(o.total)} · {o.payment.toUpperCase().replace("-", " ")}</p>
@@ -231,7 +231,7 @@ export function InvoiceView({ id }: { id: string }) {
   const r2 = (n: number) => n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const tax = rows.reduce((n, r) => n + r.tax, 0);
   return (
-    <div className="wrap max-w-[820px] py-10 print:py-0">
+    <div className="wrap-narrow py-10 print:py-0">
       <div className="flex items-start justify-between">
         <div>
           <p className="font-display text-[1.5rem] font-bold text-charcoal">TAX INVOICE</p>

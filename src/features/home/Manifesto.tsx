@@ -24,7 +24,7 @@ const TRUST = [
 export function TrustRow() {
   return (
     <section aria-label="Before you buy" className="border-y border-line bg-snow">
-      <ul className="wrap-wide grid grid-cols-2 lg:grid-cols-4">
+      <ul className="wrap grid grid-cols-2 lg:grid-cols-4">
         {TRUST.map((t, i) => (
           <li key={t.k} className={`py-6 pr-4 lg:py-8 ${i % 2 ? "pl-4 lg:pl-8" : "lg:pl-8"} ${i ? "lg:border-l" : ""} border-line ${i > 1 ? "border-t lg:border-t-0" : ""} ${i % 2 ? "border-l" : ""}`}>
             <p className="eyebrow">{t.k}</p>
@@ -59,7 +59,7 @@ export function Manifesto() {
     { scope: root },
   );
   return (
-    <section ref={root} className="grain bg-off py-24 md:py-36" aria-label="Why Superbeing">
+    <section ref={root} className="grain section bg-off" aria-label="Why Superbeing">
       <div className="wrap">
         <p className="eyebrow">Why we exist</p>
         <p data-fill className="font-display mt-6 max-w-[22ch] text-[clamp(2rem,1rem+3.6vw,4.5rem)] leading-[1] font-bold tracking-[-0.035em] text-charcoal">

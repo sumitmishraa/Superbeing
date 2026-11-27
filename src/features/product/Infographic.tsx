@@ -22,7 +22,7 @@ export function Infographic({ p }: { p: Product }) {
         <div className="grid items-center gap-6 p-6 md:grid-cols-2 md:p-12">
           <div>
             <p className="font-display text-[0.9375rem] tracking-[0.12em] uppercase opacity-80">Superbeing · {need.name}</p>
-            <h2 id="info-h" className="mt-2 font-display text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-none font-bold uppercase" style={{ color: need.ink }}>
+            <h2 id="info-h" className="mt-2 font-display text-[clamp(1.75rem,1.2rem+2.4vw,3.25rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance" style={{ color: need.ink }}>
               {plainName}
             </h2>
             <p className="mt-3 text-[1rem] opacity-90">{p.format}</p>

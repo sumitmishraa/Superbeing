@@ -7,7 +7,7 @@ export const metadata: Metadata = pageMeta({ title: "Learn", description: "Strai
 
 export default function Page() {
   return (
-    <div className="wrap max-w-[860px] pt-8 pb-24 md:pt-12">
+    <div className="wrap-narrow pt-8 pb-24 md:pt-12">
       <h1 className="h-display">Learn</h1>
       <ul className="mt-8 divide-y divide-line">
         {LEARN.map((l) => (

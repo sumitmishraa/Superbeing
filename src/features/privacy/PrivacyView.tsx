@@ -17,7 +17,7 @@ export function PrivacyView() {
   };
   const c = data?.consent;
   return (
-    <div className="wrap max-w-[860px] pt-8 pb-24 md:pt-12">
+    <div className="wrap-narrow pt-8 pb-24 md:pt-12">
       <SectionHead as="h1" kicker="Privacy centre" title="You decide what we remember" sub="Recommendations work without any of this. Turning personalisation on only saves the preferences you choose, and turning it off deletes them." />
       {c && (
         <div className="mt-8 space-y-4">

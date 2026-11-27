@@ -21,7 +21,7 @@ export function IngredientStrip() {
         <div className="flex w-max animate-[marquee_38s_linear_infinite] gap-14 pr-14 hover:[animation-play-state:paused]">
           {/* Two copies so the CSS loop is seamless; the second is hidden from screen readers. */}
           {[...BRANDS, ...BRANDS].map((brand, k) => (
-            <span key={k} className="font-display text-[1.5rem] font-semibold whitespace-nowrap text-[#8a8487]" aria-hidden={k >= BRANDS.length}>
+            <span key={k} className="font-display text-[clamp(1.125rem,0.9rem+0.8vw,1.5rem)] font-semibold whitespace-nowrap text-[#8592ab]" aria-hidden={k >= BRANDS.length}>
               {brand}
             </span>
           ))}

@@ -1,29 +1,35 @@
 @import "tailwindcss";
 
-/* ───────── Superbeing design tokens: 60 · 30 · 10 ─────────
-   60% ivory (page, cards) · 30% evergreen (text, dark chapters, links, chips) · 10% saffron (the
-   buy action only, with evergreen text). Need colours stay as soft product fields, never as UI.
-   Type: Bricolage Grotesque (headlines), Instrument Sans (text), Instrument Serif italic (accents),
+/* ───────── Superbeing design tokens v5 "Clear Blue": 60 · 30 · 10 ─────────
+   60% ice white (page, cards) · 30% navy #032859 (ink, dark chapters) with cobalt #447EF2 as the
+   accent · 10% terracotta #8C4A32 (the buy action only, white text). Need colours stay on packs.
+   Type: Plus Jakarta Sans (headlines), Inter Tight (text), Instrument Serif italic (accents),
    Mukta for Devanagari. */
 :root {
-  --snow: #f7f4ee; /* 60: ivory page and cards */
-  --off: #ece7dc; /* 60: sand bands */
-  --line: #dcd5c6;
-  --graphite: #59625c; /* muted text, 5.6:1 on ivory */
-  --body: #2c3833;
-  --charcoal: #0e2a23; /* 30: evergreen ink, 14:1 on ivory */
-  --accent: #1e5a47; /* 30: evergreen accent: links, chips, selected states */
-  --accent-hover: #154535;
-  --accent-soft: #dceae2;
-  --haldi: #f2a13a; /* 10: saffron, the buy action */
-  --haldi-hover: #e48d1c;
-  --night: #0b211c; /* dark chapters */
-  --night-2: #133029;
+  --snow: #f5f8fd; /* 60: ice-white page and cards */
+  --off: #e9f0fb; /* 60: pale blue bands */
+  --line: #d3def0;
+  --graphite: #4f607c; /* muted text, 6.3:1 on ice */
+  --body: #1b3156;
+  --charcoal: #032859; /* 30: navy ink, 13:1 on ice */
+  --accent: #2f66d6; /* 30: cobalt for links, chips, selected states (4.9:1 on ice) */
+  --accent-hover: #2452b4;
+  --accent-soft: #e3ecfd;
+  --cobalt: #447ef2; /* brand cobalt: large type, fills, hotspots */
+  --sky: #418ef2;
+  --sky-2: #5e9ff2; /* light blue on navy: eyebrows, italics (6:1 on night) */
+  --haldi: #8c4a32; /* 10: terracotta, the buy action (white text 6.9:1) */
+  --haldi-hover: #743b27;
+  --cta-ink: #ffffff;
+  --night: #021d42; /* dark chapters */
+  --night-2: #032859;
   --veg: #1e8a3a;
   --nonveg: #7a3e1d;
   /* Savings (green reads as "money kept" in Indian quick-commerce carts). */
   --save: #13733a;
   --save-soft: #e3f0e4;
+  --shadow-soft: 0 1px 2px rgb(3 40 89 / 0.06), 0 12px 32px -12px rgb(3 40 89 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(3 40 89 / 0.06), 0 24px 48px -16px rgb(3 40 89 / 0.28);
 
   --gutter: clamp(1rem, 0.4rem + 2vw, 2.5rem);
   --header-h: 76px;
@@ -58,10 +64,14 @@
   --color-save: var(--save);
   --color-save-soft: var(--save-soft);
   --color-haldi: var(--haldi);
+  --color-haldi-hover: var(--haldi-hover);
+  --color-cobalt: var(--cobalt);
+  --color-sky: var(--sky);
+  --color-sky-2: var(--sky-2);
   --color-night: var(--night);
   --color-night-2: var(--night-2);
-  --font-sans: var(--font-instrument), var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-mukta), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-inter-tight), var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-mukta), ui-sans-serif, sans-serif;
   --font-serif: var(--font-instrument-serif), Georgia, serif;
 }
 
@@ -126,12 +136,12 @@
   .wrap {
     padding-inline: var(--gutter);
     margin-inline: auto;
-    max-width: 1320px;
+    max-width: 1280px;
   }
   .wrap-wide {
     padding-inline: var(--gutter);
     margin-inline: auto;
-    max-width: 1600px;
+    max-width: 1440px;
   }
   .tnum {
     font-variant-numeric: tabular-nums;
@@ -209,10 +219,10 @@
     font-family: var(--font-display);
     font-weight: 700;
     color: var(--charcoal);
-    text-align: center;
     letter-spacing: -0.035em;
-    font-size: clamp(2.25rem, 1.2rem + 3.2vw, 4.25rem);
-    line-height: 0.92;
+    line-height: 1.02;
+    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem);
+    text-wrap: balance;
   }
   .label {
     font-family: var(--font-display);
@@ -256,7 +266,7 @@
     padding: 0 1.75rem;
     border-radius: 999px;
     background: var(--haldi);
-    color: var(--charcoal);
+    color: var(--cta-ink);
     font-family: var(--font-sans);
     font-weight: 600;
     font-size: 0.9375rem;
@@ -276,7 +286,7 @@
     cursor: progress;
   }
   .btn:disabled {
-    background: #cfc6b8;
+    background: #c3cfe2;
     cursor: not-allowed;
   }
   .btn-dark {
@@ -315,7 +325,7 @@
     min-height: 36px;
     padding: 0 0.875rem;
     border-radius: 999px;
-    box-shadow: inset 0 0 0 1px #d4c9b8;
+    box-shadow: inset 0 0 0 1px #c9d6ea;
     font-size: 0.9375rem;
     color: var(--charcoal);
     transition:
@@ -370,7 +380,7 @@
   .field {
     position: relative;
     display: block;
-    border: 1px solid #d8cdbb;
+    border: 1px solid #cdd9ec;
     border-radius: 8px;
     background: var(--snow);
     padding: 0.55rem 0.875rem 0.45rem;
@@ -467,7 +477,7 @@
     appearance: none;
     width: 18px;
     height: 18px;
-    border: 1.5px solid #998d7e;
+    border: 1.5px solid #8a9ab3;
     border-radius: 4px;
     margin: 0;
     display: grid;
@@ -546,24 +556,131 @@
   }
 }
 
-/* Label X-ray: the back of the pack shows only inside the lens at (--x, --y), radius --r. */
-.xray {
-  --x: 50%;
-  --y: 45%;
-  --r: 0px;
+/* Label X-ray: canvas turntable story on desktop with motion; a flip card everywhere else. */
+.xray-canvas {
+  display: none;
 }
-.xray-back {
-  -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 calc(var(--r) - 1.5px), transparent var(--r));
-  mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 calc(var(--r) - 1.5px), transparent var(--r));
+.xray-flip {
+  perspective: 1200px;
 }
-.xray-ring {
-  left: calc(var(--x) - var(--r));
-  top: calc(var(--y) - var(--r));
-  width: calc(var(--r) * 2);
-  height: calc(var(--r) * 2);
-  border-radius: 999px;
-  box-shadow:
-    0 0 0 2px var(--haldi),
-    0 0 0 10px rgb(242 161 58 / 0.18),
-    0 30px 60px -20px rgb(0 0 0 / 0.55);
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .xray-canvas {
+    display: block;
+  }
+  .xray-flip {
+    display: none;
+  }
+}
+
+/* ───────── Footer: the navy close (BLYTE / Lumora move). Tokens are re-pointed inside it so every
+   child (links, newsletter field, dark button, borders) flips without its own dark styles. ───────── */
+.footer-dark {
+  --charcoal: #ffffff;
+  --body: rgb(255 255 255 / 0.8);
+  --graphite: #a9b9d6;
+  --line: rgb(255 255 255 / 0.14);
+  --snow: #021d42;
+  --off: #0a2a57;
+  --accent: #8fb8ff;
+  --night-2: #e3ecfd;
+  background: radial-gradient(70% 60% at 85% 0%, rgb(68 126 242 / 0.25), transparent 70%), var(--night);
+  color: var(--body);
+}
+.footer-dark .btn-dark {
+  background: #ffffff;
+  color: #032859;
+}
+.footer-dark .btn-dark:hover {
+  background: #e3ecfd;
+}
+
+/* ───────── Home hero (v5.1): real pack render placed on the Higgsfield scene ───────── */
+/* Pack renders carry ~9% transparent space under the pack, so the slot sits that much lower to
+   land the pack on the scene's plinth. */
+.hero-pack {
+  aspect-ratio: 4 / 5;
+  height: 54%;
+  left: var(--mx, 50%);
+  bottom: calc(var(--pb, 6%) - 5%);
+  translate: -50% 0;
+}
+.hero-scene {
+  object-position: var(--focus, 70% 50%);
+}
+@media (min-width: 640px) {
+  .hero-pack {
+    left: var(--sx, 50%);
+    height: var(--ph);
+    bottom: calc(var(--pb, 6%) - var(--ph) * 0.09);
+  }
+}
+/* Dose callouts: all on the right of the pack until there is room for both sides (xl). */
+.hero-chip {
+  left: 90%;
+}
+.hero-chip-row {
+  flex-direction: row-reverse;
+}
+.hero-chip-line {
+  transform-origin: right center;
+}
+@media (min-width: 1280px) {
+  .hero-chip[data-side="left"] {
+    left: auto;
+    right: 90%;
+  }
+  .hero-chip[data-side="left"] .hero-chip-row {
+    flex-direction: row;
+  }
+  .hero-chip[data-side="left"] .hero-chip-line {
+    transform-origin: left center;
+  }
+}
+@media (min-width: 1024px) {
+  .hero-pack {
+    left: var(--px);
+  }
+  .hero-scene {
+    object-position: center;
+  }
+}
+
+/* ───────── One spacing and type system (v5.1) ─────────
+   .section / .section-tight: the only vertical rhythm for page sections.
+   .h2 / .lead: the only section heading and intro paragraph. */
+@layer components {
+  .section {
+    padding-block: clamp(3.5rem, 2rem + 5vw, 6.5rem);
+  }
+  .section-tight {
+    padding-block: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  }
+  .wrap-narrow {
+    padding-inline: var(--gutter);
+    margin-inline: auto;
+    max-width: 880px;
+  }
+  .h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--charcoal);
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem);
+    text-wrap: balance;
+  }
+  .page-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--charcoal);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem);
+  }
+  .lead {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--body);
+    max-width: 60ch;
+  }
 }

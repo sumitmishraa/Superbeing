@@ -235,8 +235,8 @@ export function PackHero() {
             </div>
             {/* Orbit guides */}
             <svg aria-hidden viewBox="0 0 600 220" className="pointer-events-none absolute top-1/2 left-1/2 w-[min(92%,640px)] -translate-x-1/2 -translate-y-[38%] opacity-30">
-              <ellipse cx="300" cy="110" rx="290" ry="98" fill="none" stroke="#f7f4ee" strokeDasharray="2 8" />
-              <ellipse cx="300" cy="110" rx="220" ry="74" fill="none" stroke="#f7f4ee" strokeOpacity=".5" />
+              <ellipse cx="300" cy="110" rx="290" ry="98" fill="none" stroke="#f5f8fd" strokeDasharray="2 8" />
+              <ellipse cx="300" cy="110" rx="220" ry="74" fill="none" stroke="#f5f8fd" strokeOpacity=".5" />
             </svg>
 
             <p className="absolute top-5 left-5 z-40 rounded-full bg-snow/10 px-3 py-1.5 text-[0.75rem] text-snow/85 backdrop-blur" aria-live="polite">

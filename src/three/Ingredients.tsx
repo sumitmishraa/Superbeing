@@ -56,7 +56,7 @@ export function IngredientOrbit({ lines, selected, onSelect }: { lines: FormulaL
         ))}
         <mesh>
           <sphereGeometry args={[0.16, 32, 32]} />
-          <meshStandardMaterial color="#f2a13a" roughness={0.3} />
+          <meshStandardMaterial color="#5e9ff2" roughness={0.3} />
         </mesh>
       </group>
       <OrbitControls enablePan={false} enableZoom={false} />

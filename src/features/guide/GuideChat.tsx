@@ -204,7 +204,7 @@ export function GuideChat({ initial, compact }: { initial?: string; compact?: bo
 export function GuidePage() {
   const q = useSearchParams().get("q") ?? undefined;
   return (
-    <div className="wrap max-w-[820px] pt-8 pb-10 md:pt-12">
+    <div className="wrap-narrow pt-8 pb-10 md:pt-12">
       <p className="font-display text-[0.8125rem] font-semibold tracking-[0.1em] text-accent uppercase">SuperGuide</p>
       <h1 className="h-display mt-1">Ask anything, in any language</h1>
       <div className="mt-6">
