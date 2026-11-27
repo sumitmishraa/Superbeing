@@ -70,7 +70,21 @@ function useResetOnNavigate(lenis: React.RefObject<Lenis | null>, pathname: stri
 function useScrollEntrances(pathname: string) {
   useEffect(() => {
     if (reduceMotion()) return;
-    const ctx = gsap.context(() => {
+    // The page segment hydrates in its own Suspense boundary, often after this layout effect.
+    // Styling server-rendered nodes before React has claimed them causes a hydration mismatch, so
+    // wait until every animated node carries React's fiber key (max ~3s), then start.
+    let ctx: gsap.Context | null = null;
+    let refresh = 0;
+    let start = 0;
+    let tries = 0;
+    const hydrated = () =>
+      [...document.querySelectorAll("[data-rise],[data-stagger],[data-split]")].every((el) => Object.keys(el).some((k) => k.startsWith("__reactFiber")));
+    const wait = () => {
+      if (!hydrated() && tries++ < 30) start = window.setTimeout(wait, 100);
+      else run();
+    };
+    const run = () => {
+    ctx = gsap.context(() => {
       document.querySelectorAll<HTMLElement>("[data-split]").forEach((el) => {
         SplitText.create(el, {
           type: "lines",
@@ -106,10 +120,13 @@ function useScrollEntrances(pathname: string) {
         });
       });
     });
-    const refresh = window.setTimeout(() => ScrollTrigger.refresh(), 400);
+    refresh = window.setTimeout(() => ScrollTrigger.refresh(), 400);
+    };
+    start = window.setTimeout(wait, 0);
     return () => {
+      window.clearTimeout(start);
       window.clearTimeout(refresh);
-      ctx.revert();
+      ctx?.revert();
     };
   }, [pathname]);
 }

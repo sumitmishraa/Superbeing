@@ -11,6 +11,7 @@ import { BuyBox } from "./BuyBox";
 import { Infographic } from "./Infographic";
 import { DoseSummary } from "./DoseSummary";
 import { StickyBuyBar } from "./StickyBuyBar";
+import { BeforeIBuy, Perspectives, PincodeCheck, ScienceLayers, TruthPanel, TwinSection, usePdpView } from "./TruthSections";
 
 /**
  * The product page, composed from the pieces in this folder. Owns the shared buy state (pack size,
@@ -53,6 +54,7 @@ export function ProductView({ slug }: { slug: string }) {
   const price = unitPrice(p, option, subscribe);
 
   useEffect(() => pushRecent(p.slug), [p.slug, pushRecent]);
+  usePdpView(p);
 
   // The sticky buy bar appears once the main buy controls have scrolled up out of view.
   useEffect(() => {
@@ -66,13 +68,26 @@ export function ProductView({ slug }: { slug: string }) {
     <div className={showBar ? "pb-24 lg:pb-20" : ""}>
       <Breadcrumb p={p} />
 
-      <section className="wrap grid gap-8 pt-8 pb-16 md:grid-cols-12 md:gap-10 md:pt-10">
-        <Gallery p={p} />
-        <BuyBox p={p} buyRef={buy} option={option} setOption={setOption} subscribe={subscribe} setSubscribe={setSubscribe} price={price} />
-      </section>
+      {/* Each product page takes its need's colour as a soft field behind the gallery and buy box. */}
+      <div className="grain" style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${NEED_BY_ID[p.need].colour} 34%, var(--snow)) 0%, var(--snow) 100%)` }}>
+        <section className="wrap relative z-[2] grid gap-8 pt-8 pb-16 md:grid-cols-12 md:gap-10 md:pt-10">
+          <Gallery p={p} />
+          <BuyBox p={p} buyRef={buy} option={option} setOption={setOption} subscribe={subscribe} setSubscribe={setSubscribe} price={price} />
+        </section>
+      </div>
 
+      {live && (
+        <div className="wrap -mt-8 pb-6 md:w-1/2 md:ml-auto">
+          <PincodeCheck p={p} />
+        </div>
+      )}
+      {live && <ScienceLayers p={p} />}
+      {live && <TwinSection p={p} />}
       {live && <Infographic p={p} />}
       {live && <DoseSummary p={p} />}
+      {live && <TruthPanel p={p} />}
+      {live && <BeforeIBuy p={p} />}
+      {live && <Perspectives p={p} />}
 
       <section className="wrap pb-24" aria-labelledby="same-h">
         <h2 id="same-h" className="sec-title" data-rise>

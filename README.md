@@ -97,3 +97,22 @@ Ingredient pictures in `public/ingredients/` are either those studio renders or 
 - **Login is a preview.** Details stay in the browser. Connect real authentication.
 - **The notify-me, contact and newsletter forms** send nothing. Wire them to email or a CRM.
 - **Real photography** can replace the renders file by file in `public/packs/` (same names).
+
+
+## Platform build (Phase-1 P0 + P1 previews)
+
+The store now includes the discovery, stack intelligence, retention and profit features from the
+head's 66-module brief. Start with [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
+[docs/FEATURE-MATRIX.md](docs/FEATURE-MATRIX.md).
+
+```bash
+npm install
+npm run dev          # http://localhost:3000 — the SQLite db (.data/) is created and demo-seeded on first request
+npm test             # 32 engine tests (node:test via tsx)
+npm run typecheck
+```
+
+- Optional `.env.local` (see `.env.example`): `ANTHROPIC_API_KEY` turns on multilingual SuperGuide and label-photo reading; without it the rules engine answers.
+- `/admin` password defaults to `superbeing-admin` locally.
+- `?quality=full|lite|motion|static` forces a 3D tier for QA.
+- Demo data (orders, costs, batches, serviceability) is flagged in the UI and in the database (`demo = 1`).

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PLATE_CREDITS } from "@/lib/media";
+import { DISCLAIMER } from "@/lib/compliance";
 import { Icon, Logo } from "@/components/ui";
 import { MAX, cleanEmail } from "@/lib/validate";
 
@@ -19,8 +20,22 @@ const COLS: [string, [string, string][]][] = [
     ],
   ],
   [
+    "Tools",
+    [
+      ["/find", "Find my fit"],
+      ["/scan", "Scan my stack"],
+      ["/together", "Can I take these together?"],
+      ["/flow", "Build my flow"],
+      ["/pantry", "My pantry"],
+      ["/food-first", "Food First"],
+    ],
+  ],
+  [
     "Learn",
     [
+      ["/learn", "Questions answered"],
+      ["/worlds", "Worlds"],
+      ["/body", "Body explorer"],
       ["/the-range#faq", "FAQs"],
       ["/the-range#compare", "Compare formulas"],
       ["/contact", "About us"],
@@ -32,6 +47,9 @@ const COLS: [string, [string, string][]][] = [
       ["/contact#delivery", "Delivery"],
       ["/contact#returns", "Returns"],
       ["/account", "Manage my account"],
+      ["/today", "My today"],
+      ["/refer", "Refer a friend"],
+      ["/privacy", "Privacy centre"],
       ["/contact", "Contact us"],
     ],
   ],
@@ -108,7 +126,7 @@ export function Footer() {
             </p>
           )}
           <p className="mt-5 inline-flex items-center gap-2 rounded-full bg-snow px-4 py-2 text-[0.875rem] text-charcoal">
-            <Icon.Shield className="size-4 text-accent" /> Cash or UPI on delivery · card payments at launch
+            <Icon.Shield className="size-4 text-accent" /> UPI, cards, or cash on delivery (+₹49)
           </p>
         </div>
       </div>
@@ -133,6 +151,7 @@ export function Footer() {
             , public domain. Prices and offers are samples.
           </p>
         </div>
+        <p className="wrap pb-6 text-[0.75rem] leading-relaxed text-graphite">{DISCLAIMER}</p>
       </div>
     </footer>
   );

@@ -37,8 +37,13 @@ export function SuccessView() {
           </p>
         )}
         <div className="mt-8 flex flex-wrap gap-2">
-          <Link href="/account" className="btn">
-            View your orders
+          {order && (
+            <Link href={"/track/" + order.id} className="btn">
+              Track this order
+            </Link>
+          )}
+          <Link href="/pantry" className="btn btn-outline">
+            See it in my pantry
           </Link>
           <Link href="/shop" className="btn btn-off">
             Keep shopping

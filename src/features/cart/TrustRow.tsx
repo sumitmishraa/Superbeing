@@ -1,7 +1,7 @@
 import { Icon } from "@/components/ui";
 
 const ITEMS = [
-  { icon: Icon.Truck, text: "Cash or UPI on delivery" },
+  { icon: Icon.Truck, text: "Cash on delivery (+₹49)" },
   { icon: Icon.Shield, text: "7-day returns on unopened packs" },
   { icon: Icon.Flask, text: "Every dose on the label" },
 ];

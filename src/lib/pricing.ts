@@ -18,6 +18,13 @@ import type { CartLine, PackOption } from "@/lib/store";
 export const DELIVERY_FEE = 79;
 export const EXPRESS_FEE = 149;
 export const MONTHLY_OFF = 0.15;
+/**
+ * Cash-handling fee on full cash on delivery (₹49, confirmed by the owner 2026-11-27). Prepaid and
+ * ₹99-now part-prepaid orders pay none, which is the prepaid incentive shown in rupees. Shown
+ * on the product page, the cart and every payment option, never first at the last step.
+ */
+export const COD_FEE = 49;
+export type PaymentKind = "upi" | "card" | "wallet" | "netbanking" | "cod" | "partial-cod";
 
 export type Delivery = "standard" | "express";
 
@@ -220,13 +227,15 @@ export interface Quote {
   /** Standard delivery fee charged (0 when free). */
   deliveryFee: number;
   expressFee: number;
+  /** Cash-handling fee, only when paying fully on delivery. */
+  codFee: number;
   total: number;
   savings: Savings;
   next: ReturnType<typeof nextTier>;
 }
 
 /** The full bill used by every surface and by placeOrder. */
-export function quote(cart: CartLine[], coupon: string | null, delivery: Delivery = "standard"): Quote {
+export function quote(cart: CartLine[], coupon: string | null, delivery: Delivery = "standard", payment?: PaymentKind): Quote {
   const savings = savingsBreakdown(cart, coupon);
   const listTotal = cart.reduce((n, l) => n + lineListPrice(l), 0);
   const itemTotal = listTotal - savings.monthly;
@@ -234,6 +243,7 @@ export function quote(cart: CartLine[], coupon: string | null, delivery: Deliver
   const empty = itemTotal === 0;
   const deliveryFee = empty || savings.delivery > 0 ? 0 : DELIVERY_FEE;
   const expressFee = !empty && delivery === "express" ? EXPRESS_FEE : 0;
+  const codFee = !empty && payment === "cod" ? COD_FEE : 0;
   return {
     count: cart.reduce((n, l) => n + l.qty, 0),
     listTotal,
@@ -244,7 +254,8 @@ export function quote(cart: CartLine[], coupon: string | null, delivery: Deliver
     discount: savings.coupon,
     deliveryFee,
     expressFee,
-    total: itemTotal - savings.coupon + deliveryFee + expressFee,
+    codFee,
+    total: itemTotal - savings.coupon + deliveryFee + expressFee + codFee,
     savings,
     next: empty ? null : nextTier(itemTotal, savings.coupon > 0 && offer ? offer.rate : 0),
   };

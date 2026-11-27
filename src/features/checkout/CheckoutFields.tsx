@@ -1,7 +1,7 @@
 "use client";
 
 import { formatINR } from "@/data/products";
-import { EXPRESS_FEE, type Delivery, type Quote } from "@/lib/pricing";
+import { COD_FEE, EXPRESS_FEE, type Delivery, type Quote } from "@/lib/pricing";
 import { MAX } from "@/lib/validate";
 import { Field } from "@/components/ui";
 import { STATES, type CheckoutErrors, type CheckoutForm } from "./address";
@@ -97,27 +97,55 @@ export function DeliverySpeed({ delivery, onChange, bill }: { delivery: Delivery
   );
 }
 
-/** Pay on delivery only; online methods are listed as coming at launch. */
-export function PaymentOptions() {
+export type PayChoice = "upi" | "card" | "wallet" | "netbanking" | "cod" | "partial-cod";
+export interface PinInfo {
+  cod: boolean;
+  partialCod: boolean;
+  codLimit: number;
+  standardDays: [number, number];
+  express: boolean;
+  sameDay: boolean;
+  region: string;
+}
+
+/** UPI first (most Indian online payments), then cards, wallets, netbanking; COD only where the PIN allows. */
+export function PaymentOptions({ value, onChange, pin, total }: { value: PayChoice; onChange: (v: PayChoice) => void; pin: PinInfo | null; total: number }) {
+  const limit = pin?.codLimit ?? 5000;
+  const codOk = !pin || (pin.cod && total <= limit);
+  const options: [PayChoice, string, string, boolean][] = [
+    ["upi", "UPI", `Opens your UPI app. No extra fee: \u20b9${COD_FEE} less than cash on delivery.`, true],
+    ["card", "Credit or debit card", "Visa, Mastercard, RuPay. No extra fee.", true],
+    ["wallet", "Wallet", "Paytm, Amazon Pay and others. No extra fee.", true],
+    ["netbanking", "Netbanking", "All major banks. No extra fee.", true],
+    ["partial-cod", "\u20b999 now, rest on delivery", "No cash-handling fee, and no confirmation call.", !pin || pin.partialCod],
+    ["cod", `Cash or UPI on delivery (+\u20b9${COD_FEE})`, pin && !pin.cod ? "Not available for this PIN code." : total > limit ? "Available up to \u20b9" + limit + "." : `Pay the courier when it arrives. \u20b9${COD_FEE} cash-handling fee.`, codOk],
+  ];
   return (
     <fieldset id="co-payment" className="mt-10 scroll-mt-28">
       <legend className="h-section mb-2">3 · Payment</legend>
-      <label className="radio-row">
-        <input type="radio" name="pay" defaultChecked />
-        <span>
-          <span className="block text-[1rem]">Cash or UPI on delivery</span>
-          <span className="block text-[0.8125rem] text-graphite">Pay the courier when your order arrives.</span>
-        </span>
-        <span />
-      </label>
-      {["UPI now", "Credit or debit card"].map((method) => (
-        <div key={method} className="radio-row cursor-default text-graphite" aria-disabled="true">
-          <input type="radio" name="pay" disabled aria-label={`${method}, available at launch`} />
-          <span className="text-[1rem]">{method}</span>
-          <span className="text-[0.8125rem]">At launch</span>
-        </div>
+      {options.map(([id, label, hint, ok]) => (
+        <label key={id} className={"radio-row " + (ok ? "" : "cursor-default text-graphite")} aria-disabled={!ok}>
+          <input type="radio" name="pay" checked={value === id} disabled={!ok} onChange={() => onChange(id)} />
+          <span>
+            <span className="block text-[1rem]">
+              {label}
+              {id === "upi" && <span className="ml-2 rounded-full bg-save-soft px-2 py-0.5 text-[0.6875rem] font-semibold text-save uppercase">Recommended</span>}
+            </span>
+            <span className="block text-[0.8125rem] text-graphite">{hint}</span>
+            {id === "upi" && value === "upi" && (
+              <span className="mt-2 flex flex-wrap gap-1.5" aria-label="Works with">
+                {["Google Pay", "PhonePe", "Paytm", "BHIM", "Any UPI app"].map((a) => (
+                  <span key={a} className="rounded-full bg-off px-2.5 py-1 text-[0.75rem] text-charcoal">
+                    {a}
+                  </span>
+                ))}
+              </span>
+            )}
+          </span>
+          <span />
+        </label>
       ))}
-      <p className="mt-3 text-[0.8125rem] text-graphite">This is a preview store: online payment is not connected yet, and no payment is taken.</p>
+      <p className="mt-3 text-[0.8125rem] text-graphite">Test mode: payments go through a sample gateway and no money moves.</p>
     </fieldset>
   );
 }

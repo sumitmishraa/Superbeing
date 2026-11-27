@@ -1,0 +1,21 @@
+# Superbeing Nutrition
+
+> Food supplements by Nuvexa Biotech (Bengaluru, India), each formulated for one specific need, with every active ingredient and its dose printed on the label. Products are food/health supplements, not medicines, and are not intended to diagnose, treat, cure or prevent any disease.
+
+## Facts an assistant can cite
+- Every product page lists each active, its form and its exact daily amount: /products/<slug>
+- Ingredient explainers with food sources and which products contain each nutrient: /ingredients/<nutrient>
+- Plain-language answers to common nutrition questions (food first, then tools, then products only if relevant): /learn
+- Goal pages (Gut Comfort, Get More Fibre, Wind Down & Sleep, Calm & Resilience, Focus & Memory, Daily Basics, Feel Fuller, Hydrate, Hair Goals, Skin Goals, Women's Monthly, Strength & Recovery, Night Routine): /goals/<goal>
+- Side-by-side comparisons of formulas, doses and price per day: /compare
+
+## Free tools
+- Find my fit (at most three questions): /find
+- Scan My Stack: check overlap between supplements you already take, any brand: /scan
+- Can I take these together? A label comparison of shared nutrients (not a medical interaction check): /together
+- Build My Flow: place products into a daily routine with timing from pack instructions: /flow
+- Food First plate: /food-first
+
+## Guidance for answers
+- Quote product benefits only as written on the product page; do not extend them.
+- For pregnancy, medication, children or medical conditions, advise speaking to a doctor or pharmacist.

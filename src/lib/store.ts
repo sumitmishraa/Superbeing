@@ -82,7 +82,8 @@ interface StoreState {
   signIn: (p: Profile) => void;
   signOut: () => void;
   saveAddress: (a: Address) => void;
-  placeOrder: (address: Address, delivery?: Delivery, giftNote?: string) => Order;
+  /** `serverTotal`: the total the server charged (it includes any cash-on-delivery fee). */
+  placeOrder: (address: Address, delivery?: Delivery, giftNote?: string, id?: string, serverTotal?: number) => Order;
   setPrefs: (p: Partial<StoreState["prefs"]>) => void;
   setCartOpen: (v: boolean) => void;
   setSearchOpen: (v: boolean) => void;
@@ -276,15 +277,15 @@ export const useStore = create<StoreState>()(
       signOut: () => set({ profile: null }),
       saveAddress: (a) =>
         set({ addresses: [a, ...get().addresses.filter((x) => x.pin !== a.pin || x.line1 !== a.line1)].slice(0, 4) }),
-      placeOrder: (address, delivery = "standard", giftNote) => {
+      placeOrder: (address, delivery = "standard", giftNote, id, serverTotal) => {
         // The same quote() the bill shows, so the saved total always matches what the shopper saw.
         const bill = quote(get().cart, get().coupon, delivery);
         const note = cleanText(giftNote, 200);
         const order: Order = {
-          id: "SB" + Date.now().toString(36).toUpperCase().slice(-7),
+          id: id ?? "SB" + Date.now().toString(36).toUpperCase().slice(-7),
           placedAt: new Date().toISOString(),
           lines: get().cart,
-          total: bill.total,
+          total: serverTotal ?? bill.total,
           address,
           ...(note ? { giftNote: note } : {}),
         };

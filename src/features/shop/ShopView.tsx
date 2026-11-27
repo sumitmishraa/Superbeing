@@ -1,19 +1,19 @@
 "use client";
 
-import Image from "next/image";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { NEED_BY_ID, type NeedId } from "@/data/products";
-import { SCENES } from "@/lib/media";
 import { Flip, gsap, reduceMotion } from "@/lib/gsap";
 import { Icon, ProductCard } from "@/components/ui";
-import { FILTER_KEYS, PER_PAGE, SORTS, filterProducts, type FilterDraft } from "./filters";
+import { FILTER_KEYS, FORMATS, LINES, PER_PAGE, SORTS, filterProducts, type FilterDraft } from "./filters";
 import { FilterDrawer } from "./FilterDrawer";
 import { NeedNav } from "./NeedNav";
 import { Pagination } from "./Pagination";
 
 /**
- * /shop: hero, need chips, toolbar (filters, count, sort), the product grid and pagination.
+ * /shop: editorial header, need cards, a sticky toolbar (who it is for, format, filters, sort), the
+ * grid with two guidance tiles, and pagination.
  * Every change rewrites the URL query; the grid re-sorts with a GSAP Flip animation.
  */
 export function ShopView() {
@@ -79,62 +79,140 @@ export function ShopView() {
     setDrawerOpen(false);
   };
 
+  const line = get("line");
+  const format = get("format");
+  const liveCount = list.filter((p) => p.status === "live").length;
+
   return (
     <div className="pb-24">
-      <section className="relative overflow-hidden bg-[#f3e6eb]" aria-labelledby="shop-title">
-        <div className="relative aspect-[16/9] md:aspect-[24/7]">
-          <Image src={SCENES.collection.src} alt={SCENES.collection.alt} fill priority sizes="100vw" className="object-cover object-right" />
-        </div>
-        <div className="wrap-wide absolute inset-0 flex items-center">
-          <div className="max-w-[460px]">
-            <h1 id="shop-title" className="font-display text-[clamp(2rem,1.2rem+3vw,3.75rem)] leading-none font-bold uppercase">
-              {title}
+      {/* Editorial header: no stock banner, the range speaks for itself. */}
+      <section className="wrap pt-10 md:pt-16" aria-labelledby="shop-title">
+        <div className="grid gap-6 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-8">
+            <p className="text-[0.75rem] font-semibold tracking-[0.16em] text-accent uppercase">{needInfo ? "Shop by need" : "The range"}</p>
+            <h1 id="shop-title" className="h-hero mt-3 text-[clamp(2.75rem,1.4rem+4.4vw,5.5rem)]">
+              {needInfo ? (
+                needInfo.name
+              ) : (
+                <>
+                  Every formula, <em className="font-serif font-normal text-accent">every dose.</em>
+                </>
+              )}
             </h1>
-            <p className="mt-3 text-[1rem] text-charcoal">{needInfo ? needInfo.question : "Every formula is built for one specific need, with every dose printed on the pack."}</p>
           </div>
+          <p className="max-w-[28rem] text-[1rem] leading-relaxed text-body md:col-span-4 md:justify-self-end">
+            {needInfo ? needInfo.question : title === "All products" ? "Built for one specific need each, with every active printed on the pack." : title}
+          </p>
+        </div>
+
+        <div className="mt-10">
+          <NeedNav need={need} onChange={(n) => setParam("need", n)} />
         </div>
       </section>
 
-      <div className="wrap">
-        <NeedNav need={need} onChange={(n) => setParam("need", n)} />
-
-        <h2 className="sec-title">Explore our full range</h2>
-
-        <div className="mt-8 flex items-center justify-between gap-6">
-          <button type="button" onClick={openFilters} className="flex min-h-11 items-center gap-2 text-[0.9375rem] text-charcoal" aria-haspopup="dialog">
-            <Icon.Filters className="size-5" />
-            Filter{activeFilters ? ` (${activeFilters})` : ""}
+      {/* Sticky toolbar: who it is for, format, filters, sort. */}
+      <div className="sticky top-[var(--header-h)] z-30 mt-8 border-y border-line bg-snow/90 backdrop-blur-md">
+        <div className="wrap flex items-center gap-3 py-3">
+          <div role="group" aria-label="Who it is for" className="hidden shrink-0 rounded-full bg-off p-1 md:flex">
+            {[{ id: "", label: "All" }, ...LINES].map((l) => (
+              <button
+                key={l.id || "all"}
+                type="button"
+                onClick={() => setParam("line", l.id || null)}
+                aria-pressed={line === l.id}
+                className="rounded-full px-3.5 py-1.5 text-[0.8125rem] text-charcoal transition-colors aria-pressed:bg-charcoal aria-pressed:text-snow"
+              >
+                {l.label.replace("For everyone", "Everyone")}
+              </button>
+            ))}
+          </div>
+          <div className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto">
+            {FORMATS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setParam("format", format === f.id ? null : f.id)}
+                aria-pressed={format === f.id}
+                className="shrink-0 rounded-full border border-line px-3.5 py-1.5 text-[0.8125rem] whitespace-nowrap text-charcoal transition-colors hover:border-charcoal aria-pressed:border-charcoal aria-pressed:bg-charcoal aria-pressed:text-snow"
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={openFilters} className="flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-line px-3.5 text-[0.8125rem] text-charcoal hover:border-charcoal" aria-haspopup="dialog">
+            <Icon.Filters className="size-4" />
+            Filters{activeFilters ? ` · ${activeFilters}` : ""}
           </button>
-          <p className="tnum hidden text-[0.875rem] sm:block" aria-live="polite">
-            {list.length} {list.length === 1 ? "product" : "products"}
-          </p>
-          <label className="relative flex items-center rounded-full border border-line px-4 py-2 text-[0.875rem] text-charcoal has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-3 has-[select:focus-visible]:outline-accent">
+          <label className="relative hidden shrink-0 items-center rounded-full border border-line px-3.5 py-2 text-[0.8125rem] text-charcoal sm:flex has-[select:focus-visible]:outline-2 has-[select:focus-visible]:outline-offset-3 has-[select:focus-visible]:outline-accent">
             <span className="sr-only">Sort</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} className="appearance-none bg-transparent pr-6 outline-none">
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className="appearance-none bg-transparent pr-5 outline-none">
               {SORTS.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.label}
                 </option>
               ))}
             </select>
-            <Icon.Chevron className="pointer-events-none absolute right-3 size-3.5" />
+            <Icon.Chevron className="pointer-events-none absolute right-3 size-3" />
           </label>
         </div>
+      </div>
+
+      <div className="wrap">
+        <p className="tnum mt-6 text-[0.875rem] text-graphite" aria-live="polite">
+          {list.length} {list.length === 1 ? "formula" : "formulas"}
+          {liveCount < list.length ? ` · ${liveCount} available now` : ""}
+        </p>
 
         {list.length === 0 ? (
-          <div className="mt-10 rounded-xl bg-off p-8 text-center">
-            <p className="text-[1.25rem] text-charcoal">Nothing matches all of those filters.</p>
+          <div className="mt-6 rounded-3xl bg-off p-10 text-center">
+            <p className="font-display text-[1.5rem] font-bold text-charcoal">Nothing matches all of those.</p>
             <button type="button" onClick={() => replaceQuery(new URLSearchParams(need ? { need } : {}))} className="btn mt-6">
               Clear filters
             </button>
           </div>
         ) : (
-          <ul ref={grid} className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4" data-stagger>
-            {pageList.map((p, i) => (
-              <li key={p.slug} data-flip-id={p.slug}>
-                <ProductCard product={p} priority={i < 4} />
-              </li>
-            ))}
+          <ul ref={grid} className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
+            {pageList.flatMap((p, i) => {
+              const card = (
+                <li key={p.slug} data-flip-id={p.slug}>
+                  <ProductCard product={p} priority={i < 4} featured />
+                </li>
+              );
+              // Guidance tiles sit inside the grid, where people stop to decide.
+              if (i === 3 && page === 1 && !need)
+                return [
+                  card,
+                  <li key="tile-fit" data-flip-id="tile-fit" className="col-span-2">
+                    <Link href="/find" className="group grain relative flex h-full min-h-64 flex-col justify-between overflow-hidden rounded-3xl bg-charcoal p-7 text-snow">
+                      <span className="relative z-[2] text-[0.75rem] tracking-[0.16em] text-haldi uppercase">Not sure where to start?</span>
+                      <span className="relative z-[2]">
+                        <span className="font-display block text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] leading-[0.98] font-bold tracking-[-0.035em] text-snow">
+                          Three questions. <em className="font-serif font-normal text-haldi">One</em> place to start.
+                        </span>
+                        <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-haldi px-5 py-3 text-[0.9375rem] font-semibold text-charcoal transition-transform group-hover:translate-x-1">
+                          Find my fit →
+                        </span>
+                      </span>
+                    </Link>
+                  </li>,
+                ];
+              if (i === 9 && page === 1 && !need)
+                return [
+                  card,
+                  <li key="tile-trial" data-flip-id="tile-trial" className="col-span-2">
+                    <Link href="/shop?sort=price-asc" className="flex h-full min-h-64 flex-col justify-between rounded-3xl border border-line bg-off p-7">
+                      <span className="text-[0.75rem] tracking-[0.16em] text-accent uppercase">Start small</span>
+                      <span>
+                        <span className="font-display block text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] leading-[0.98] font-bold tracking-[-0.035em] text-charcoal">
+                          Trial packs on most formulas.
+                        </span>
+                        <span className="mt-3 block max-w-[30rem] text-[0.9375rem] text-body">Half the pack, to see if the routine fits your day before you commit to a month.</span>
+                      </span>
+                    </Link>
+                  </li>,
+                ];
+              return [card];
+            })}
           </ul>
         )}
 

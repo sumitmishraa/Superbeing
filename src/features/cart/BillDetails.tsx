@@ -39,6 +39,7 @@ export function BillDetails({ bill, className = "" }: { bill: Quote; className?:
           )}
         </Row>
         {bill.expressFee > 0 && <Row label="Express delivery" value={bill.expressFee} />}
+        {bill.codFee > 0 && <Row label="Cash-handling fee (pay online to skip)" value={bill.codFee} />}
         <Row label="GST">
           <span className="text-graphite">Included</span>
         </Row>

@@ -5,15 +5,15 @@ import { usePathname } from "next/navigation";
 import { useHydrated, useStore, cartTotals } from "@/lib/store";
 import { Icon } from "@/components/ui";
 
-/** Phone bottom tab bar (Shop, Gut, Sleep, Cart): 56px tall (h-14) plus the home-indicator inset. Hidden on desktop. */
+/** Phone bottom tab bar (Shop, Find, Today, Cart): 56px tall (h-14) plus the home-indicator inset. Hidden on desktop. */
 
 /** Pages whose own pay bar takes the tab bar's place at the bottom of the screen. */
 const PAY_BAR_PAGES = ["/cart", "/checkout"];
 
 const TABS: [href: string, label: string, icon: (className: string) => React.ReactNode][] = [
   ["/shop", "Shop", (c) => <Icon.Bag className={c} />],
-  ["/shop?need=gut", "Gut", (c) => <Icon.Leaf className={c} />],
-  ["/shop?need=sleep", "Sleep", (c) => <Icon.Target className={c} />],
+  ["/find", "Find", (c) => <Icon.Target className={c} />],
+  ["/today", "Today", (c) => <Icon.Leaf className={c} />],
 ];
 
 export function MobileTabBar() {

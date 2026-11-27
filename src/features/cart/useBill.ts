@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { bestOffer, quote, type Delivery } from "@/lib/pricing";
+import { bestOffer, quote, type Delivery, type PaymentKind } from "@/lib/pricing";
 import { useHydrated, useStore } from "@/lib/store";
 
 /** The cart and its bill, empty until saved state has loaded so server and client HTML match. */
-export function useBill(delivery: Delivery = "standard") {
+export function useBill(delivery: Delivery = "standard", payment?: PaymentKind) {
   const hydrated = useHydrated();
   const cart = useStore((s) => s.cart);
   const coupon = useStore((s) => s.coupon);
   const lines = useMemo(() => (hydrated ? cart : []), [hydrated, cart]);
-  const bill = useMemo(() => quote(lines, hydrated ? coupon : null, delivery), [lines, hydrated, coupon, delivery]);
+  const bill = useMemo(() => quote(lines, hydrated ? coupon : null, delivery, payment), [lines, hydrated, coupon, delivery, payment]);
   return { hydrated, lines, bill };
 }
 

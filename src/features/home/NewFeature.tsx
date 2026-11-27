@@ -35,7 +35,7 @@ export function NewFeature() {
             <Icon.Truck className="size-5" /> Get it by <span className="underline">{eta || "in 3–5 days"}</span> <span className="text-[0.8125rem] text-graphite">(estimate)</span>
           </p>
           <p className="mt-2 flex items-center gap-2 text-[0.9375rem] text-charcoal">
-            <Icon.Check className="size-5 text-veg" /> Cash or UPI on delivery
+            <Icon.Check className="size-5 text-veg" /> UPI or card, or cash on delivery (+₹49)
           </p>
           <PackSizePicker product={p} option={option} onChange={setOption} className="mt-5" />
           <AddToCart product={p} option={option} className="mt-6 w-full" />

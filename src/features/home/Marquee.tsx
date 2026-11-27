@@ -1,6 +1,6 @@
 /** Raspberry band of store promises scrolling sideways. Decorative: the same facts appear elsewhere as text. */
 
-const PROMISES = ["Every dose on the label", "Branded ingredients", "Free delivery over ₹999", "Monthly delivery: save 15%", "Cash or UPI on delivery"];
+const PROMISES = ["Every dose on the label", "Branded ingredients", "Free delivery over ₹999", "Monthly delivery: save 15%", "UPI first · COD +₹49"];
 
 export function Marquee() {
   return (

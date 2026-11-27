@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { NEED_BY_ID, PRODUCTS, PRODUCT_BY_SLUG } from "@/data/products";
 import { ProductView } from "@/features/product/ProductView";
@@ -23,7 +24,16 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   });
 }
 
-export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
+export default function ProductPage({ params }: PageProps<"/products/[slug]">) {
+  // Params are read inside Suspense so client navigations stay instant (Cache Components).
+  return (
+    <Suspense>
+      <Content params={params} />
+    </Suspense>
+  );
+}
+
+async function Content({ params }: { params: PageProps<"/products/[slug]">["params"] }) {
   const { slug } = await params;
   const p = PRODUCT_BY_SLUG[slug];
   if (!p) notFound();

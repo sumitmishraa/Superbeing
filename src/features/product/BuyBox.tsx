@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FREE_SHIPPING_AT, doseCount, formatINR, type Product } from "@/data/products";
 import { doseFor, etaLabel, ingredientImage } from "@/lib/media";
 import { useHydrated, type PackOption } from "@/lib/store";
+import { packDays, packLabel, perDayLabel } from "@/lib/pricing";
 import { AddToCart, Icon, PackSizePicker, VegMark, WishlistButton } from "@/components/ui";
 import { Accordion } from "./Accordion";
 import { DoseLabel } from "./DoseLabel";
@@ -75,13 +76,13 @@ function BuyControls({ p, option, setOption, subscribe, setSubscribe, price, buy
   // The date depends on the visitor's clock, so it is only filled in after hydration.
   const eta = hydrated ? etaLabel() : "";
   return (
-    <div ref={buyRef} className="mt-6 space-y-4">
+    <div ref={buyRef} className="mt-5 space-y-4">
       <p className="flex flex-wrap items-center gap-2 text-[0.9375rem] text-charcoal">
         <Icon.Truck className="size-5" /> Get it by <span className="underline">{eta || "in 3 to 5 days"}</span>
         <span className="text-[0.8125rem] text-graphite">(estimate)</span>
       </p>
       <p className="flex items-center gap-2 text-[0.9375rem] text-charcoal">
-        <Icon.Check className="size-5 text-veg" /> Cash or UPI on delivery
+        <Icon.Check className="size-5 text-veg" /> UPI or card, or cash on delivery (+₹49)
       </p>
       <PackSizePicker product={p} option={option} onChange={setOption} />
       <label className="check !py-0">
@@ -117,15 +118,26 @@ export function BuyBox({ p, buyRef, ...buy }: BuyState & { p: Product; buyRef: R
           <Icon.Flask className="size-4" /> {doseCount(p)} actives, every dose on the label
         </p>
       )}
-      <h1 className="mt-2 font-display text-[clamp(1.75rem,1.3rem+1.4vw,2.5rem)] leading-tight font-semibold">{p.name}</h1>
-      {live && <p className="tnum mt-2 text-[1.5rem] text-charcoal">{formatINR(buy.price)}</p>}
-      <p className="mt-2 text-[0.9375rem]">{p.format}</p>
+      <h1 className="mt-2 font-display text-[clamp(2.25rem,1.4rem+2.4vw,3.5rem)] leading-[0.92] font-extrabold uppercase">{p.name}</h1>
+      {live && (
+        <p className="tnum mt-3 flex items-baseline gap-3 text-charcoal">
+          <span className="text-[1.75rem] font-semibold">{formatINR(buy.price)}</span>
+          <span className="text-[0.9375rem] text-graphite">
+            {perDayLabel(buy.price / packDays(p, buy.option))} · {packLabel(p, buy.option)} · incl. GST
+          </span>
+        </p>
+      )}
+      <p className="mt-2 text-[0.9375rem]">{live ? p.tagline : p.format}</p>
+
+      {/* Buy controls sit straight under the price, so Add to cart is on the first screen. Detail follows. */}
+      {live && <BuyControls p={p} buyRef={buyRef} {...buy} />}
 
       {live && keys.length > 0 && <KeyIngredients p={p} keys={keys} />}
 
       {live ? (
         <>
-          <ul className="mt-6 space-y-1 text-[0.875rem]">
+          <p className="mt-6 text-[0.9375rem]">{p.format}</p>
+          <ul className="mt-3 space-y-1 text-[0.875rem]">
             {p.claims.map((c) => (
               <li key={c} className="flex gap-2">
                 <span aria-hidden>•</span>
@@ -133,7 +145,6 @@ export function BuyBox({ p, buyRef, ...buy }: BuyState & { p: Product; buyRef: R
               </li>
             ))}
           </ul>
-          <p className="mt-5 max-w-[52ch] text-[1rem] leading-snug">{p.tagline}</p>
         </>
       ) : (
         <p className="mt-6 max-w-[52ch] text-[1rem] leading-snug">{p.availabilityNote ?? "This formula is in label review. We will share its full label when it is ready."}</p>
@@ -156,9 +167,7 @@ export function BuyBox({ p, buyRef, ...buy }: BuyState & { p: Product; buyRef: R
 
       <SafetyNote p={p} />
 
-      {live ? (
-        <BuyControls p={p} buyRef={buyRef} {...buy} />
-      ) : (
+      {!live && (
         <div className="mt-8">
           <NotifyForm slug={p.slug} />
         </div>

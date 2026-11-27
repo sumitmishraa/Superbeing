@@ -8,9 +8,14 @@ import { MAX, cleanEmail, cleanName } from "@/lib/validate";
 import { Icon } from "@/components/ui";
 import { useModalAnimation } from "./useModalAnimation";
 
-/** "Get 10% off your first order": opens once, 6 seconds into the first visit, and reveals the FIRSTLABEL code. */
+/**
+ * "Get 10% off your first order": opens once per visitor, and only after they have shown interest
+ * (scrolled past 60% of a page, or 40 s on site), never over the hero or during checkout. An
+ * overlay that lands on the first screen blocks the very buttons we want tapped.
+ */
 
-const DELAY_MS = 6000;
+const DELAY_MS = 40000;
+const DEPTH = 0.6;
 
 export function NewsletterPopup() {
   const hydrated = useHydrated();
@@ -25,8 +30,18 @@ export function NewsletterPopup() {
 
   useEffect(() => {
     if (!hydrated || seen) return;
-    const t = window.setTimeout(() => setOpen(true), DELAY_MS);
-    return () => window.clearTimeout(t);
+    if (/^\/(cart|checkout|find)/.test(window.location.pathname)) return;
+    const show = () => setOpen(true);
+    const t = window.setTimeout(show, DELAY_MS);
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      if (max > 0 && scrollY / max > DEPTH) show();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [hydrated, seen]);
 
   const close = () => {

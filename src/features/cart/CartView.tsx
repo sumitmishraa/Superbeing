@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Icon, PackMarquee, PageTitle } from "@/components/ui";
 import { AddOnRail } from "./AddOnRail";
+import { PredictiveCart } from "./PredictiveCart";
 import { BillDetails } from "./BillDetails";
 import { LineItem } from "./LineItem";
 import { OffersSheet } from "./OffersSheet";
@@ -63,6 +64,7 @@ export function CartView() {
                 <LineItem key={l.slug + l.option} line={l} />
               ))}
             </ul>
+            <PredictiveCart lines={lines} />
             <AddOnRail lines={lines} />
           </div>
           <div className="min-w-0 lg:col-span-4 lg:col-start-9">

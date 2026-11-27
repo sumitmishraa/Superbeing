@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { formatINR, type Product } from "@/data/products";
 import { packAlt, plinthSrc, priceRange } from "@/lib/media";
+import { perDayLabel, perServe } from "@/lib/pricing";
 import { useStore } from "@/lib/store";
 import { Icon } from "./icons";
 import { WishlistButton } from "./WishlistButton";
@@ -22,7 +23,7 @@ export function ProductCard({ product: p, priority, featured }: { product: Produ
 
   return (
     <article className="group relative flex h-full flex-col">
-      <div className="relative overflow-hidden rounded-lg bg-snow">
+      <div className="relative overflow-hidden rounded-2xl bg-off">
         <Link href={`/products/${p.slug}`} className="relative block aspect-square" aria-label={`${p.name}, ${live ? priceRange(p, formatINR) : "coming soon"}`}>
           <Image
             src={plinthSrc(p)}
@@ -43,7 +44,7 @@ export function ProductCard({ product: p, priority, featured }: { product: Produ
             />
           )}
         </Link>
-        {!live && <span className="absolute top-3 left-3 rounded-full bg-[#7a7678] px-3 py-1 text-[0.75rem] text-snow">Coming soon</span>}
+        {!live && <span className="absolute top-3 left-3 rounded-full bg-charcoal px-3 py-1 text-[0.75rem] text-snow">Coming soon</span>}
         <div className="absolute top-3 right-3 flex flex-col gap-2 transition-[transform,opacity] duration-300 lg:translate-x-3 lg:opacity-0 lg:group-focus-within:translate-x-0 lg:group-focus-within:opacity-100 lg:group-hover:translate-x-0 lg:group-hover:opacity-100">
           <WishlistButton slug={p.slug} name={p.name} className="!size-9 rounded-full bg-snow text-charcoal shadow-sm hover:text-accent" />
           {live && (
@@ -65,13 +66,26 @@ export function ProductCard({ product: p, priority, featured }: { product: Produ
             {p.name}
           </Link>
         </h3>
-        <p className="tnum mt-1 text-[0.875rem] text-body">{live ? priceRange(p, formatINR) : "Coming soon"}</p>
+        <p className="tnum mt-1 text-[0.875rem] text-body">
+          {live ? (
+            <>
+              {priceRange(p, formatINR)} <span className="text-graphite">· {perDayLabel(perServe(p, "standard"))}</span>
+            </>
+          ) : (
+            "Coming soon"
+          )}
+        </p>
         {featured && (
-          <div className="mt-3">
+          <div className="mt-3 flex flex-wrap gap-2">
             {live ? (
-              <button type="button" onClick={() => openQuickShop(p.slug)} className="btn btn-sm">
-                Quick shop
-              </button>
+              <>
+                <button type="button" onClick={() => add(p.slug, { option: "standard", open: true })} className="btn btn-sm">
+                  Add to cart
+                </button>
+                <button type="button" onClick={() => openQuickShop(p.slug)} className="btn btn-sm btn-outline">
+                  Quick view
+                </button>
+              </>
             ) : (
               <Link href={`/products/${p.slug}`} className="btn btn-sm btn-outline">
                 Read more
