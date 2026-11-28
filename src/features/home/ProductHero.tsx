@@ -11,12 +11,13 @@ import { gsap, reduceMotion, useGSAP } from "@/lib/gsap";
 import { AddToCart } from "@/components/ui/AddToCart";
 
 /**
- * Home hero (v5.1): a product spotlight, after SuperYou's bold product banners. Each slide is a
- * cinematic Higgsfield scene (no pack in it) with our real transparent pack render layered on
- * top, so the pack text is always exact. Around the pack, the lead actives with the dose printed
- * on the label. Left: who we are (the H1), the everyday problem, the product, what it does,
- * price per day and Add. Bottom: four product tabs with an autoplay progress bar.
- * Autoplay pauses on hover, focus and hidden tabs; reduced motion gets a crossfade and no autoplay.
+ * Home hero (v5.1): a full-bleed product spotlight, after SuperYou's bold product banners. Each
+ * slide is a cinematic Higgsfield scene (no pack in it) running edge to edge, with our real
+ * transparent pack render layered on the scene's plinth, so the pack text is always exact. Around
+ * the pack, the lead actives with the dose printed on the label. Left: who we are (the H1), the
+ * everyday problem, the product, what it does, price per day and Add.
+ * Slides change on their own every 4 s. Small dots and a pause button sit on the scene (WCAG 2.2.2);
+ * keyboard focus inside and hidden tabs hold it too. Reduced motion: no autoplay, crossfade only.
  */
 
 interface Slide {
@@ -24,13 +25,12 @@ interface Slide {
   problem: string;
   /** Text tone over the desktop scene. */
   tone: "light" | "dark";
-  /** Pack placement on the desktop stage, in % of the stage: centre x, bottom y, height. */
+  /** Plinth in the scene image, in % of the image: centre x, top surface from the bottom, pack height. */
   pack: { x: number; bottom: number; h: number };
   /** object-position for the scene on narrow screens, keeping the plinth in frame. */
   focus: string;
 }
 
-// Pack positions are measured from each scene's plinth (centre x, top surface).
 const SLIDES: Slide[] = [
   { slug: "bloat-gut-reset", problem: "Bloated after meals?", tone: "light", pack: { x: 68, bottom: 29, h: 54 }, focus: "72% 50%" },
   { slug: "night-recovery-magnesium", problem: "Hard to switch off at night?", tone: "dark", pack: { x: 67.5, bottom: 32, h: 52 }, focus: "72% 50%" },
@@ -48,7 +48,11 @@ const ITEMS = SLIDES.flatMap((s) => {
   return [{ ...s, p, chips }];
 });
 
-const SLIDE_MS = 7000;
+const SLIDE_S = 3.6; // + ~0.4 s entrance = a new slide every ~4 s
+/** Scene images are 2000 × 1130. */
+const SCENE_RATIO = 2000 / 1130;
+/** Pack renders carry ~9% transparent space under the pack. */
+const PACK_FOOT = 0.09;
 // Callout spots around the pack (desktop): side and vertical position in % of the pack box.
 const CHIP_SPOTS = [
   { side: "left", top: 18 },
@@ -58,13 +62,48 @@ const CHIP_SPOTS = [
 
 export function ProductHero() {
   const root = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [idx, setIdx] = useState(0);
+  const [playing, setPlaying] = useState(true);
   const prev = useRef(0);
-  const paused = useRef(false);
-  const bar = useRef<gsap.core.Tween | null>(null);
+  const timer = useRef<gsap.core.Tween | null>(null);
+  const held = useRef(false); // held by keyboard focus or a hidden tab (not by the button)
+  const playingRef = useRef(true);
   const cur = ITEMS[idx];
 
   const go = (n: number) => setIdx(((n % ITEMS.length) + ITEMS.length) % ITEMS.length);
+
+  // The stage is full-bleed, so its shape changes with the window and object-cover crops the scene
+  // differently. Re-project each plinth from image space to stage space on resize.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const place = () => {
+      const r = stage.clientWidth / Math.max(1, stage.clientHeight);
+      stage.querySelectorAll<HTMLElement>("[data-pack-slot]").forEach((el, n) => {
+        const s = ITEMS[n].pack;
+        let x = s.x / 100;
+        let top = 1 - s.bottom / 100; // plinth top, from the top of the image
+        let h = s.h / 100;
+        if (r >= SCENE_RATIO) {
+          const v = SCENE_RATIO / r; // visible share of the image height (centred crop)
+          top = (top - (1 - v) / 2) / v;
+          h = h / v;
+        } else {
+          const w = r / SCENE_RATIO; // visible share of the image width (crop at the focus point)
+          const fx = window.innerWidth >= 1024 ? 0.5 : 0.72;
+          x = (x - (1 - w) * fx) / w;
+        }
+        el.style.setProperty("--lx", `${x * 100}%`);
+        el.style.setProperty("--lb", `${(1 - top - h * PACK_FOOT) * 100}%`);
+        el.style.setProperty("--lh", `${Math.min(h, 0.78) * 100}%`);
+      });
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(stage);
+    return () => ro.disconnect();
+  }, []);
 
   // Slide change: scene wipes in, pack rises, text lines and dose chips follow.
   useGSAP(
@@ -84,32 +123,36 @@ export function ProductHero() {
         packs.forEach((el, n) => gsap.set(el, { autoAlpha: n === idx ? 1 : 0 }));
       } else {
         if (!first) {
-          tl.fromTo(scenes[idx], { clipPath: "inset(0% 0% 0% 100%)", scale: 1.08 }, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 1.2, ease: "expo.inOut" }, 0);
-          tl.to(packs[from], { yPercent: -14, rotate: 6, autoAlpha: 0, duration: 0.6, ease: "power3.in" }, 0);
+          tl.fromTo(scenes[idx], { clipPath: "inset(0% 0% 0% 100%)", scale: 1.08 }, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 1.1, ease: "expo.inOut" }, 0);
+          tl.to(packs[from], { yPercent: -14, rotate: 6, autoAlpha: 0, duration: 0.5, ease: "power3.in" }, 0);
         } else {
           tl.fromTo(scenes[idx], { scale: 1.06 }, { scale: 1, duration: 1.6 }, 0);
         }
-        tl.fromTo(packs[idx], { yPercent: 16, rotate: -5, autoAlpha: 0 }, { yPercent: 0, rotate: 0, autoAlpha: 1, duration: 1.1 }, first ? 0.2 : 0.45)
-          .from("[data-copy] [data-l]", { yPercent: 105, autoAlpha: 0, duration: 0.9, stagger: 0.06 }, first ? 0.1 : 0.35)
-          .from("[data-chip]", { scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.09, ease: "back.out(1.8)" }, first ? 0.7 : 0.85)
-          .from("[data-chip-line]", { scaleX: 0, duration: 0.6, stagger: 0.09 }, first ? 0.75 : 0.9);
+        tl.fromTo(packs[idx], { yPercent: 16, rotate: -5, autoAlpha: 0 }, { yPercent: 0, rotate: 0, autoAlpha: 1, duration: 1 }, first ? 0.2 : 0.4)
+          .from("[data-copy] [data-l]", { yPercent: 105, autoAlpha: 0, duration: 0.8, stagger: 0.05 }, first ? 0.1 : 0.3)
+          .from("[data-chip]", { scale: 0.6, autoAlpha: 0, duration: 0.6, stagger: 0.08, ease: "back.out(1.8)" }, first ? 0.7 : 0.75)
+          .from("[data-chip-line]", { scaleX: 0, duration: 0.5, stagger: 0.08 }, first ? 0.75 : 0.8);
       }
       prev.current = idx;
 
-      // Autoplay progress on the active tab.
-      bar.current?.kill();
-      const fill = scope.querySelector<HTMLElement>(`[data-bar="${idx}"]`);
-      scope.querySelectorAll<HTMLElement>("[data-bar]").forEach((el) => el !== fill && gsap.set(el, { scaleX: 0 }));
-      if (fill) {
-        if (still) gsap.set(fill, { scaleX: 1 });
-        else {
-          bar.current = gsap.fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: SLIDE_MS / 1000, ease: "none", onComplete: () => go(idx + 1) });
-          if (paused.current) bar.current.pause();
-        }
+      // Next slide 4 s after this one has settled.
+      timer.current?.kill();
+      timer.current = null;
+      if (!still) {
+        timer.current = gsap.delayedCall(SLIDE_S + (first ? 0.6 : 0.4), () => go(idx + 1));
+        if (!playingRef.current || held.current) timer.current.pause();
       }
     },
     { scope: root, dependencies: [idx] },
   );
+
+  // Pause / play button.
+  useEffect(() => {
+    playingRef.current = playing;
+    if (!timer.current) return;
+    if (playing && !held.current) timer.current.resume();
+    else timer.current.pause();
+  }, [playing]);
 
   // Pack floats gently; on desktop the packs lean a little away from the pointer.
   useGSAP(
@@ -118,7 +161,7 @@ export function ProductHero() {
       gsap.to("[data-float]", { y: -12, duration: 3.2, ease: "sine.inOut", yoyo: true, repeat: -1 });
       const mm = gsap.matchMedia();
       mm.add("(hover: hover) and (pointer: fine) and (min-width: 1024px)", () => {
-        const stage = root.current?.querySelector<HTMLElement>("[data-stage]");
+        const stage = stageRef.current;
         if (!stage) return;
         const px = gsap.quickTo("[data-parallax]", "x", { duration: 1, ease: "power3" });
         const py = gsap.quickTo("[data-parallax]", "y", { duration: 1, ease: "power3" });
@@ -135,42 +178,33 @@ export function ProductHero() {
     { scope: root },
   );
 
-  // Pause autoplay while the pointer or focus is inside, or the tab is hidden.
+  // Keyboard focus inside the hero and hidden tabs hold the slide; leaving resumes it.
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const pause = () => {
-      paused.current = true;
-      bar.current?.pause();
+    const hold = () => {
+      held.current = true;
+      timer.current?.pause();
     };
-    const resume = () => {
-      if (el.matches(":hover") || el.contains(document.activeElement)) return;
-      paused.current = false;
-      bar.current?.resume();
+    const release = () => {
+      if (el.querySelector(":focus-visible")) return;
+      held.current = false;
+      if (playingRef.current) timer.current?.resume();
     };
-    const blur = () => window.setTimeout(resume, 0);
-    const vis = () => (document.visibilityState === "visible" ? resume() : pause());
-    el.addEventListener("pointerenter", pause);
-    el.addEventListener("pointerleave", resume);
-    el.addEventListener("focusin", pause);
-    el.addEventListener("focusout", blur);
+    const focusIn = () => {
+      if (el.querySelector(":focus-visible")) hold();
+    };
+    const focusOut = () => window.setTimeout(release, 0);
+    const vis = () => (document.visibilityState === "visible" ? release() : hold());
+    el.addEventListener("focusin", focusIn);
+    el.addEventListener("focusout", focusOut);
     document.addEventListener("visibilitychange", vis);
     return () => {
-      el.removeEventListener("pointerenter", pause);
-      el.removeEventListener("pointerleave", resume);
-      el.removeEventListener("focusin", pause);
-      el.removeEventListener("focusout", blur);
+      el.removeEventListener("focusin", focusIn);
+      el.removeEventListener("focusout", focusOut);
       document.removeEventListener("visibilitychange", vis);
     };
   }, []);
-
-  const onTabKey = (e: React.KeyboardEvent) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    e.preventDefault();
-    const n = (((idx + (e.key === "ArrowRight" ? 1 : -1)) % ITEMS.length) + ITEMS.length) % ITEMS.length;
-    go(n);
-    root.current?.querySelectorAll<HTMLButtonElement>("[role=tab]")[n]?.focus();
-  };
 
   const dark = cur.tone === "dark";
   const need = NEED_BY_ID[cur.p.need];
@@ -179,13 +213,13 @@ export function ProductHero() {
   const soft = dark ? "text-graphite lg:text-white/75" : "text-graphite";
 
   return (
-    <section ref={root} aria-labelledby="hero-title" aria-roledescription="carousel" className="wrap-wide pt-3 pb-8 sm:pt-5 lg:pb-10">
-      <div className="relative lg:h-[min(82svh,48rem)] lg:min-h-[36rem] lg:overflow-hidden lg:rounded-[2.25rem]">
-        {/* Stage: scenes, packs, dose callouts. */}
-        <div data-stage className="relative aspect-square overflow-hidden rounded-[1.75rem] bg-night sm:aspect-[16/11] lg:absolute lg:inset-0 lg:aspect-auto lg:rounded-none">
+    <section ref={root} aria-labelledby="hero-title" aria-roledescription="carousel" className="relative">
+      <div className="relative lg:h-[calc(100svh-var(--header-h)-2.5rem)] lg:min-h-[38rem] lg:max-h-[58rem]">
+        {/* Stage: full-bleed scenes, packs, dose callouts. */}
+        <div ref={stageRef} data-stage className="relative aspect-square overflow-hidden bg-night sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto">
           {ITEMS.map((s, n) => (
             <div key={s.slug} data-scene className="absolute inset-0" style={{ opacity: n === 0 ? 1 : 0 }} aria-hidden>
-              <Image src={`/media/v5/hero/${s.slug}.webp`} alt="" fill priority={n === 0} sizes="(min-width: 1440px) 1440px, 100vw" className="hero-scene object-cover" style={{ ["--focus" as string]: s.focus }} />
+              <Image src={`/media/v5/hero/${s.slug}.webp`} alt="" fill priority={n === 0} sizes="100vw" className="hero-scene object-cover" style={{ ["--focus" as string]: s.focus }} />
             </div>
           ))}
           {/* Desktop scrim behind the copy, toned to the scene. */}
@@ -194,28 +228,15 @@ export function ProductHero() {
             className="pointer-events-none absolute inset-0 z-[3] hidden lg:block"
             style={{
               background: dark
-                ? "linear-gradient(90deg, rgb(2 29 66 / .82) 0%, rgb(2 29 66 / .55) 34%, transparent 58%)"
-                : "linear-gradient(90deg, rgb(245 248 253 / .92) 0%, rgb(245 248 253 / .62) 34%, transparent 58%)",
+                ? "linear-gradient(90deg, rgb(2 29 66 / .84) 0%, rgb(2 29 66 / .55) 36%, transparent 60%)"
+                : "linear-gradient(90deg, rgb(245 248 253 / .92) 0%, rgb(245 248 253 / .62) 36%, transparent 60%)",
               transition: "background .7s",
             }}
           />
 
           <div data-parallax className="absolute inset-0 z-[4]">
             {ITEMS.map((s, n) => (
-              <div
-                key={s.slug}
-                data-pack-slot
-                className="hero-pack absolute"
-                style={{
-                  ["--px" as string]: `${s.pack.x}%`,
-                  ["--mx" as string]: `${((s.pack.x / 100 - 0.4375 * 0.72) / 0.5625) * 100}%`,
-                  ["--sx" as string]: `${((s.pack.x / 100 - 0.182 * 0.72) / 0.818) * 100}%`,
-                  ["--pb" as string]: `${s.pack.bottom}%`,
-                  ["--ph" as string]: `${s.pack.h}%`,
-                  opacity: n === 0 ? 1 : 0,
-                }}
-                aria-hidden={n !== idx}
-              >
+              <div key={s.slug} data-pack-slot className="hero-pack absolute" style={{ opacity: n === 0 ? 1 : 0 }} aria-hidden={n !== idx}>
                 <div data-float className="relative h-full">
                   <Image
                     src={packSrc(s.p, "front")}
@@ -252,10 +273,40 @@ export function ProductHero() {
           </div>
 
           <p className="absolute top-4 left-4 z-[5] rounded-full bg-white/85 px-3 py-1.5 text-[0.75rem] font-semibold text-charcoal backdrop-blur lg:hidden">{need.name}</p>
+
+          {/* Slide dots and pause: small, on the scene (no product tabs). */}
+          <div className="absolute bottom-4 left-1/2 z-[6] flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white/70 px-2.5 py-1.5 shadow-[var(--shadow-soft)] backdrop-blur-md lg:bottom-6">
+            {ITEMS.map((s, n) => (
+              <button
+                key={s.slug}
+                type="button"
+                onClick={() => go(n)}
+                aria-label={`Show ${s.p.name}`}
+                aria-current={n === idx}
+                className={`h-2 rounded-full transition-all duration-300 ${n === idx ? "w-6 bg-charcoal" : "w-2 bg-charcoal/30 hover:bg-charcoal/60"}`}
+              />
+            ))}
+            <button type="button" onClick={() => setPlaying((v) => !v)} aria-label={playing ? "Pause slides" : "Play slides"} className="ml-1 grid size-6 place-items-center rounded-full text-charcoal hover:bg-white">
+              {playing ? (
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden fill="currentColor">
+                  <rect x="1.5" y="1" width="2.4" height="8" rx="0.6" />
+                  <rect x="6.1" y="1" width="2.4" height="8" rx="0.6" />
+                </svg>
+              ) : (
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden fill="currentColor">
+                  <path d="M2.5 1.2v7.6L8.8 5z" />
+                </svg>
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* Copy: below the stage on phones, over the scene's calm side on desktop. */}
-        <div data-copy key={cur.slug} className="relative z-[5] pt-6 lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:w-[46%] lg:flex-col lg:justify-center lg:pt-0 lg:pr-4 lg:pl-[clamp(2rem,4vw,4rem)]">
+        {/* Copy: below the scene on phones, over the scene's calm side on desktop (aligned to the page grid). */}
+        <div
+          data-copy
+          key={cur.slug}
+          className="relative z-[5] px-[var(--gutter)] pt-6 pb-10 lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:w-[calc(max(var(--gutter),calc((100vw-1280px)/2+var(--gutter)))+min(40rem,46vw))] lg:flex-col lg:justify-center lg:pt-0 lg:pr-4 lg:pb-0 lg:pl-[max(var(--gutter),calc((100vw-1280px)/2+var(--gutter)))]"
+        >
           <h1 id="hero-title" className="overflow-hidden">
             <span
               data-l
@@ -275,7 +326,7 @@ export function ProductHero() {
             </span>
           </p>
           <h2 className="mt-1 overflow-hidden pb-[0.08em]">
-            <span data-l className={`block font-display text-[clamp(2.4rem,1.3rem+3.6vw,4.5rem)] leading-[0.95] font-bold tracking-[-0.045em] ${ink}`}>
+            <span data-l className={`block font-display text-[clamp(2.4rem,1.3rem+3.6vw,4.75rem)] leading-[0.95] font-bold tracking-[-0.045em] ${ink}`}>
               {cur.p.name}
             </span>
           </h2>
@@ -313,32 +364,6 @@ export function ProductHero() {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Product tabs with autoplay progress. */}
-      <div role="tablist" aria-label="Featured formulas" onKeyDown={onTabKey} className="no-scrollbar -mx-[var(--gutter)] mt-4 flex snap-x gap-2 overflow-x-auto scroll-px-[var(--gutter)] px-[var(--gutter)] lg:mx-0 lg:grid lg:grid-cols-4 lg:px-0">
-        {ITEMS.map((s, n) => (
-          <button
-            key={s.slug}
-            type="button"
-            role="tab"
-            aria-selected={n === idx}
-            tabIndex={n === idx ? 0 : -1}
-            onClick={() => go(n)}
-            className={`relative flex min-w-[15rem] shrink-0 snap-start items-center gap-3 overflow-hidden rounded-2xl p-2.5 pr-4 text-left transition-colors lg:min-w-0 ${n === idx ? "bg-white shadow-[var(--shadow-soft)] ring-1 ring-line" : "bg-off/70 hover:bg-white"}`}
-          >
-            <span className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-white">
-              <Image src={packSrc(s.p)} alt="" fill sizes="48px" className="object-contain p-1" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[0.6875rem] font-semibold tracking-[0.1em] text-accent uppercase">{NEED_BY_ID[s.p.need].short}</span>
-              <span className="block truncate text-[0.875rem] font-semibold text-charcoal">{s.p.name}</span>
-            </span>
-            <span aria-hidden className="absolute inset-x-3 bottom-1 h-0.5 overflow-hidden rounded-full bg-line/70">
-              <span data-bar={n} className="block h-full origin-left scale-x-0 rounded-full bg-cobalt" />
-            </span>
-          </button>
-        ))}
       </div>
       <p className="sr-only" aria-live="polite">
         Showing {cur.p.name}, {idx + 1} of {ITEMS.length}

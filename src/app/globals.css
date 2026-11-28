@@ -595,23 +595,21 @@
 }
 
 /* ───────── Home hero (v5.1): real pack render placed on the Higgsfield scene ───────── */
-/* Pack renders carry ~9% transparent space under the pack, so the slot sits that much lower to
-   land the pack on the scene's plinth. */
+/* Pack slot: --lx / --lb / --lh are measured by ProductHero from the scene's plinth and the stage's
+   real shape (the full-bleed stage crops the scene differently at every width). */
 .hero-pack {
   aspect-ratio: 4 / 5;
-  height: 54%;
-  left: var(--mx, 50%);
-  bottom: calc(var(--pb, 6%) - 5%);
+  height: var(--lh, 54%);
+  left: var(--lx, 60%);
+  bottom: var(--lb, 24%);
   translate: -50% 0;
 }
 .hero-scene {
   object-position: var(--focus, 70% 50%);
 }
-@media (min-width: 640px) {
-  .hero-pack {
-    left: var(--sx, 50%);
-    height: var(--ph);
-    bottom: calc(var(--pb, 6%) - var(--ph) * 0.09);
+@media (min-width: 1024px) {
+  .hero-scene {
+    object-position: center;
   }
 }
 /* Dose callouts: all on the right of the pack until there is room for both sides (xl). */
@@ -634,14 +632,6 @@
   }
   .hero-chip[data-side="left"] .hero-chip-line {
     transform-origin: left center;
-  }
-}
-@media (min-width: 1024px) {
-  .hero-pack {
-    left: var(--px);
-  }
-  .hero-scene {
-    object-position: center;
   }
 }
 
