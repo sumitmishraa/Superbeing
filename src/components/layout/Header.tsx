@@ -74,14 +74,14 @@ export function Header() {
             </Link>
             <ShopMenu />
             <RangeMenu />
-            <Link href="/find" className="nav-link" aria-current={pathname === "/find" ? "page" : undefined}>
-              Find my fit
+            <Link href="/subscribe" className="nav-link" aria-current={pathname === "/subscribe" ? "page" : undefined}>
+              Subscribe
             </Link>
-            <Link href="/worlds" className="nav-link" aria-current={pathname.startsWith("/worlds") ? "page" : undefined}>
-              Worlds
+            <Link href="/superhero" className="nav-link" aria-current={pathname === "/superhero" ? "page" : undefined}>
+              Superheroes
             </Link>
-            <Link href="/scan" className="nav-link" aria-current={pathname === "/scan" ? "page" : undefined}>
-              Scan my stack
+            <Link href="/bulk" className="nav-link" aria-current={pathname === "/bulk" ? "page" : undefined}>
+              Bulk orders
             </Link>
             <Link href="/contact" className="nav-link" aria-current={pathname === "/contact" ? "page" : undefined}>
               Contact

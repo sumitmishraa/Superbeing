@@ -82,11 +82,4 @@ export function captureAttribution(search: string) {
   }
 }
 
-/** wa.me link with a prefilled message (no WhatsApp Business API needed for click-to-chat). */
-export const WHATSAPP_NUMBER = "919000000000"; // PLACEHOLDER: support number to be confirmed
-export function whatsappLink(text: string) {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-}
-export function shareOnWhatsApp(text: string) {
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
-}
+export { WHATSAPP_NUMBER, whatsappLink, shareOnWhatsApp } from "./whatsapp-link";

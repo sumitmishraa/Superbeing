@@ -11,7 +11,7 @@ import { gsap, reduceMotion, useGSAP } from "@/lib/gsap";
 import { AddToCart } from "@/components/ui/AddToCart";
 
 /**
- * Home hero (v5.1): a full-bleed product spotlight, after SuperYou's bold product banners. Each
+ * Home hero (v6): a full-bleed product spotlight, after SuperYou's bold product banners. Each
  * slide is a cinematic Higgsfield scene (no pack in it) running edge to edge, with our real
  * transparent pack render layered on the scene's plinth, so the pack text is always exact. Around
  * the pack, the lead actives with the dose printed on the label. Left: who we are (the H1), the
@@ -32,10 +32,12 @@ interface Slide {
 }
 
 const SLIDES: Slide[] = [
-  { slug: "bloat-gut-reset", problem: "Bloated after meals?", tone: "light", pack: { x: 68, bottom: 29, h: 54 }, focus: "72% 50%" },
-  { slug: "night-recovery-magnesium", problem: "Hard to switch off at night?", tone: "dark", pack: { x: 67.5, bottom: 32, h: 52 }, focus: "72% 50%" },
-  { slug: "hydra-move", problem: "Drained by heat and sweat?", tone: "light", pack: { x: 70, bottom: 29, h: 54 }, focus: "72% 50%" },
-  { slug: "collagen-glow-matrix", problem: "Skin feeling dry or dull?", tone: "light", pack: { x: 71.5, bottom: 36, h: 50 }, focus: "72% 50%" },
+  { slug: "hair-root", problem: "More hair in the brush?", tone: "light", pack: { x: 68.7, bottom: 38, h: 38 }, focus: "72% 50%" },
+  { slug: "massbuild", problem: "Training hard, recovering slowly?", tone: "dark", pack: { x: 68.7, bottom: 31, h: 38 }, focus: "72% 50%" },
+  { slug: "stresscalm-nutrition", problem: "Wired all day, tired at night?", tone: "light", pack: { x: 68.5, bottom: 29, h: 38 }, focus: "72% 50%" },
+  { slug: "indian-vegetarian-complete", problem: "Gaps on a vegetarian plate?", tone: "light", pack: { x: 68, bottom: 30, h: 38 }, focus: "72% 50%" },
+  { slug: "super-men-cleartone", problem: "Skin feeling dry or sun-stressed?", tone: "light", pack: { x: 66.5, bottom: 31, h: 38 }, focus: "72% 50%" },
+  { slug: "women-monthly-nutrition", problem: "Low on iron through your cycle?", tone: "light", pack: { x: 67.2, bottom: 29, h: 38 }, focus: "72% 50%" },
 ];
 
 const ITEMS = SLIDES.flatMap((s) => {
@@ -219,7 +221,7 @@ export function ProductHero() {
         <div ref={stageRef} data-stage className="relative aspect-square overflow-hidden bg-night sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto">
           {ITEMS.map((s, n) => (
             <div key={s.slug} data-scene className="absolute inset-0" style={{ opacity: n === 0 ? 1 : 0 }} aria-hidden>
-              <Image src={`/media/v5/hero/${s.slug}.webp`} alt="" fill priority={n === 0} sizes="100vw" className="hero-scene object-cover" style={{ ["--focus" as string]: s.focus }} />
+              <Image src={`/media/v6/hero/${s.slug}.webp`} alt="" fill priority={n === 0} sizes="100vw" className="hero-scene object-cover" style={{ ["--focus" as string]: s.focus }} />
             </div>
           ))}
           {/* Desktop scrim behind the copy, toned to the scene. */}
@@ -260,8 +262,8 @@ export function ProductHero() {
                               <span className="tnum block font-display text-[1.125rem] leading-none font-bold text-charcoal">{c.dose}</span>
                               <span className="mt-1 block max-w-[11rem] truncate text-[0.75rem] leading-none text-graphite">{c.name}</span>
                             </span>
-                            <span data-chip-line aria-hidden className="hero-chip-line h-px w-10 bg-white" />
-                            <span aria-hidden className="size-2 rounded-full bg-white shadow" />
+                            <span data-chip-line aria-hidden className="hero-chip-line h-px w-10 bg-surface" />
+                            <span aria-hidden className="size-2 rounded-full bg-surface shadow" />
                           </span>
                         </li>
                       );
@@ -286,7 +288,7 @@ export function ProductHero() {
                 className={`h-2 rounded-full transition-all duration-300 ${n === idx ? "w-6 bg-charcoal" : "w-2 bg-charcoal/30 hover:bg-charcoal/60"}`}
               />
             ))}
-            <button type="button" onClick={() => setPlaying((v) => !v)} aria-label={playing ? "Pause slides" : "Play slides"} className="ml-1 grid size-6 place-items-center rounded-full text-charcoal hover:bg-white">
+            <button type="button" onClick={() => setPlaying((v) => !v)} aria-label={playing ? "Pause slides" : "Play slides"} className="ml-1 grid size-6 place-items-center rounded-full text-charcoal hover:bg-surface">
               {playing ? (
                 <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden fill="currentColor">
                   <rect x="1.5" y="1" width="2.4" height="8" rx="0.6" />
@@ -310,7 +312,7 @@ export function ProductHero() {
           <h1 id="hero-title" className="overflow-hidden">
             <span
               data-l
-              className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.75rem] font-semibold sm:text-[0.8125rem] ${dark ? "bg-white text-charcoal shadow-[var(--shadow-soft)] lg:bg-white/12 lg:text-white lg:shadow-none lg:ring-1 lg:ring-white/25" : "bg-white text-charcoal shadow-[var(--shadow-soft)]"}`}
+              className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.75rem] font-semibold sm:text-[0.8125rem] ${dark ? "bg-surface text-charcoal shadow-[var(--shadow-soft)] lg:bg-white/12 lg:text-white lg:shadow-none lg:ring-1 lg:ring-white/25" : "bg-surface text-charcoal shadow-[var(--shadow-soft)]"}`}
             >
               <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-cobalt" />
               <span>
@@ -339,7 +341,7 @@ export function ProductHero() {
           {/* Dose chips on phones and tablets (desktop shows them around the pack). */}
           <ul className="mt-5 grid grid-cols-3 gap-2 lg:hidden" aria-label={`Key actives in ${cur.p.name}`}>
             {cur.chips.map((c) => (
-              <li key={c.name} className="rounded-2xl bg-white p-3 shadow-[var(--shadow-soft)] ring-1 ring-line/60">
+              <li key={c.name} className="rounded-2xl bg-surface p-3 shadow-[var(--shadow-soft)] ring-1 ring-line/60">
                 <span className="tnum block font-display text-[1rem] leading-none font-bold text-charcoal">{c.dose}</span>
                 <span className="mt-1 block truncate text-[0.6875rem] text-graphite">{c.name}</span>
               </li>
@@ -358,7 +360,7 @@ export function ProductHero() {
             </p>
             <div className="flex flex-wrap gap-2.5">
               <AddToCart product={cur.p} />
-              <Link href={`/products/${cur.p.slug}`} className={`btn btn-outline ${dark ? "lg:!text-white lg:![box-shadow:inset_0_0_0_1.5px_rgb(255_255_255/.6)] lg:hover:!bg-white lg:hover:!text-charcoal" : ""}`}>
+              <Link href={`/products/${cur.p.slug}`} className={`btn btn-outline ${dark ? "lg:!text-white lg:![box-shadow:inset_0_0_0_1.5px_rgb(255_255_255/.6)] lg:hover:!bg-surface lg:hover:!text-charcoal" : ""}`}>
                 See every dose
               </Link>
             </div>

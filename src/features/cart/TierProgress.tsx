@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui";
 import { gsap, reduceMotion } from "@/lib/gsap";
 
 /**
- * "Add ₹210 to unlock free delivery — you'll save ₹79", then a ticked "unlocked" line that
+ * "Add ₹210 to unlock free delivery: you'll save ₹79", then a ticked "unlocked" line that
  * pulses once when the threshold is crossed. Shows the next tier only while one is left.
  */
 export function TierProgress({ bill, className = "" }: { bill: Quote; className?: string }) {

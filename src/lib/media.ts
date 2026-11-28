@@ -19,6 +19,7 @@ export const turnSrc = (p: Product, i: number) =>
   `/packs/${p.slug}/turn/${String(((i % TURN_FRAMES) + TURN_FRAMES) % TURN_FRAMES).padStart(2, "0")}.webp`;
 
 function packKind(p: Product) {
+  if (p.capsule || /capsule/i.test(p.format)) return "capsule bottle";
   return p.shape === "bottle" ? "tablet bottle" : p.shape === "tub" ? "softgel jar" : p.shape === "stick" ? "stick sachet" : p.shape === "melt" ? "mouth-melt sachet" : "sachet";
 }
 export function packAlt(p: Product, view: PackView = "front") {
@@ -75,7 +76,7 @@ export function plinthSrc(p: Product, back = false) {
   return `/packs/${p.slug}/${back ? "plinth-back" : "plinth"}.webp`;
 }
 
-/** "₹799 – ₹1,499" when a trial pack exists, else the single price. */
+/** "₹799 to ₹1,499" when a trial pack exists, else the single price. */
 export function priceRange(p: Product, fmt: (n: number) => string) {
   return p.trialPack ? `${fmt(p.trialPack.price)} – ${fmt(p.price)}` : fmt(p.price);
 }
@@ -90,12 +91,14 @@ export const SCENES = {
   collection: { src: "/media/gen/collection-hero.webp", alt: "Five Superbeing products on podiums", ai: false },
   labelBanner: { src: "/media/gen/label-banner.webp", alt: "Four Superbeing products on podiums", ai: false },
 } as const;
+/** One photograph per need (v6 range), made in Higgsfield with no product in frame. */
 export const NEED_TILE: Partial<Record<Product["need"], { src: string; alt: string }>> = {
-  gut: { src: "/media/gen/tile-gut.webp", alt: "Bloat + Gut Reset with ginger, fennel and mint" },
-  sleep: { src: "/media/gen/tile-sleep.webp", alt: "Night Recovery Magnesium on a podium" },
-  stress: { src: "/media/gen/tile-stress.webp", alt: "StressCalm Nutrition bottle on a desk with tea and saffron" },
-  hydration: { src: "/media/gen/tile-hydration.webp", alt: "Hydra Zero stick sachets on a podium" },
-  beauty: { src: "/media/gen/tile-beauty.webp", alt: "Collagen Glow Matrix on a podium" },
+  skin: { src: "/media/v6/need-skin.webp", alt: "A man splashing water on his face at a bathroom sink in morning light" },
+  muscle: { src: "/media/v6/need-muscle.webp", alt: "A man resting between sets in a quiet gym" },
+  stress: { src: "/media/v6/need-stress.webp", alt: "A woman pausing with a cup of tea by a window after work" },
+  foundational: { src: "/media/v6/need-foundational.webp", alt: "A home-cooked vegetarian thali with dal, greens and rice" },
+  hair: { src: "/media/v6/need-hair.webp", alt: "A woman running her fingers through her hair" },
+  womens: { src: "/media/v6/need-womens.webp", alt: "A woman stretching on a yoga mat in her living room" },
 };
 
 /** Public-domain plates used for ingredient pictures (credited in the footer). */

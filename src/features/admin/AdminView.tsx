@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { api, useApi } from "@/lib/api";
 import { SampleBadge, Verdict } from "@/components/sb/Kit";
+import { CommunityAdmin } from "./CommunityAdmin";
 
 interface Rollup { key: string; label?: string; orders: number; revenue: number; contribution: number; margin: number; aov: number }
 interface Admin {
@@ -139,6 +140,8 @@ export function AdminView() {
         ))}
       </dl>
 
+      <CommunityAdmin />
+
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="rounded-2xl border border-line p-4">
           <h3 className="font-display text-[1.125rem] font-semibold text-charcoal">Contribution waterfall (all orders)</h3>
@@ -174,7 +177,7 @@ export function AdminView() {
             <tbody className="divide-y divide-line">
               {data.cac.map((c) => (
                 <tr key={c.campaign.id}>
-                  <td className="py-1.5 text-charcoal">{c.campaign.name}</td><td>{c.campaign.channel}</td><td className="tnum text-right">{inr(c.campaign.spend)}</td><td className="tnum text-right">{c.newCustomers}</td><td className="tnum text-right">{c.cac != null ? inr(c.cac) : "—"}</td><td className="tnum text-right">{inr(c.firstOrderContribution)}</td><td className="tnum text-right">{pct(c.day45Repeat)}</td><td className="tnum text-right">{inr(c.day90ContributionPerCustomer)}</td><td className="tnum text-right">{c.paybackOrders ?? "—"}</td>
+                  <td className="py-1.5 text-charcoal">{c.campaign.name}</td><td>{c.campaign.channel}</td><td className="tnum text-right">{inr(c.campaign.spend)}</td><td className="tnum text-right">{c.newCustomers}</td><td className="tnum text-right">{c.cac != null ? inr(c.cac) : "n/a"}</td><td className="tnum text-right">{inr(c.firstOrderContribution)}</td><td className="tnum text-right">{pct(c.day45Repeat)}</td><td className="tnum text-right">{inr(c.day90ContributionPerCustomer)}</td><td className="tnum text-right">{c.paybackOrders ?? "n/a"}</td>
                   <td className="text-right"><Verdict tone={c.verdict === "scale" ? "good" : c.verdict === "cut" ? "stop" : "warn"}>{c.verdict}</Verdict></td>
                 </tr>
               ))}

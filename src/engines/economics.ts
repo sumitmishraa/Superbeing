@@ -39,9 +39,9 @@ export const DEFAULT_COSTS: CostConfig = {
   gstRate: 0.18,
   cogs: {
     "bloat-gut-reset": 390, "daily-fibre-gap": 300, "gut-brain-nutrition": 430, "night-recovery-magnesium": 320,
-    "stresscalm-nutrition": 330, "brain-age-40-plus": 480, "indian-vegetarian-complete": 210, "omega-precision": 420,
-    "satiety-craving-control": 340, "hydra-move": 160, "hydra-zero": 150, "hair-root": 350,
-    "women-monthly-nutrition": 190, "collagen-glow-matrix": 560, massbuild: 380,
+    "stresscalm-nutrition": 600, "brain-age-40-plus": 480, "indian-vegetarian-complete": 520, "omega-precision": 420,
+    "satiety-craving-control": 340, "hydra-move": 160, "hydra-zero": 150, "hair-root": 600,
+    "women-monthly-nutrition": 560, "collagen-glow-matrix": 560, massbuild: 640, "super-men-cleartone": 760,
   },
   trialCogsRatio: 0.56,
   packagingPerOrder: 28,
@@ -268,8 +268,8 @@ export interface FirewallResult {
 }
 
 export const TYPICAL_BASKET: OrderEconLine[] = [
-  { slug: "bloat-gut-reset", option: "standard", qty: 1, unitPrice: 1499 },
-  { slug: "hydra-zero", option: "standard", qty: 1, unitPrice: 549 },
+  { slug: "hair-root", option: "standard", qty: 1, unitPrice: 1899 },
+  { slug: "indian-vegetarian-complete", option: "standard", qty: 1, unitPrice: 1799 },
 ];
 
 export function firewall(p: PromoProposal, c: CostConfig = DEFAULT_COSTS): FirewallResult {

@@ -12,7 +12,13 @@
 import { PRODUCTS, PRODUCT_BY_SLUG, type Product } from "@/data/products";
 
 /** SKUs the compliance check blocks from any public claim or recommendation. */
-export const BLOCKED_SKUS = new Set(["U05", "U10", "U12", "U15", "U16", "U17", "U18", "W02", "M01", "M03"]);
+export const BLOCKED_SKUS = new Set(["U05", "U10", "U12", "U15", "U16", "U17", "U18", "W02", "M03"]);
+
+/**
+ * Release-timing claims for the bead capsules ("multi-release", "releases over 8 hours") may be used only after
+ * three consecutive batches meet the dissolution targets (CM handoff, section 9). Flip this only on QA sign-off.
+ */
+export const RELEASE_CLAIMS_VALIDATED = false;
 
 export function isRecommendable(p: Product | undefined): p is Product {
   return !!p && !p.hidden && p.status === "live" && !BLOCKED_SKUS.has(p.code);
@@ -36,6 +42,18 @@ const BANNED: { re: RegExp; why: string }[] = [
   { re: /\bclinically (proven|tested|shown)\b/gi, why: "finished-product clinical claim" },
   { re: /\b(fix(es|ed)?|no more|finally sleep)\b/gi, why: "implied claim" },
   { re: /\bGLP[- ]?1?\b/g, why: "GLP naming blocked" },
+  {
+    re: /\b(skin[- ]lighten\w*|lighten(s|ing)? (your |the )?skin|brighten(s|ing)? (your |the )?skin|even(s|ing)? (out )?(your )?skin tone|skin[- ]tone)\b/gi,
+    why: "cosmetic claim",
+  },
+  ...(RELEASE_CLAIMS_VALIDATED
+    ? []
+    : [
+        {
+          re: /\b(multi[- ]release|time[d]?[- ]release[ds]?|releases? over \d+|\d+[- ]hours? release|all[- ]day release|\d+[- ]hour)\b/gi,
+          why: "release-timing claim (not yet validated)",
+        },
+      ]),
 ];
 
 export interface LintResult {

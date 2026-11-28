@@ -46,7 +46,7 @@ describe("truth graph", () => {
   });
   it("sums split doses per day (KSM-66 morning + evening = 600mg)", () => {
     expect(TRUTH_BY_SLUG["stresscalm-nutrition"].perDay.ashwagandha?.amount).toBe(600);
-    expect(TRUTH_BY_SLUG["omega-precision"].perDay["omega-3"]?.amount).toBe(1000);
+    expect(TRUTH_BY_SLUG["massbuild"].perDay.ashwagandha?.amount).toBe(600);
   });
   it("never includes hidden GLP Arc SKUs", () => {
     expect(PRODUCTS.some((p) => p.code.startsWith("U16") || p.name.includes("GLP"))).toBe(false);
@@ -54,8 +54,8 @@ describe("truth graph", () => {
   });
   it("science layers only exist for live products and use permitted claims", () => {
     expect(scienceFor("hydra-heat")).toBeNull();
-    const s = scienceFor("bloat-gut-reset")!;
-    expect(TRUTH_BY_SLUG["bloat-gut-reset"].product.claims).toContain(s.three.what);
+    const s = scienceFor("hair-root")!;
+    expect(TRUTH_BY_SLUG["hair-root"].product.claims).toContain(s.three.what);
   });
 });
 
@@ -105,17 +105,14 @@ describe("find my fit", () => {
     expect(parseIntent("something for a hot office commute").medical).toBe(false);
   });
   it("prefers what's already in the pantry", () => {
-    const r = giveMeOne({ goal: "gut-comfort", pantry: [{ slug: "bloat-gut-reset", remainingServings: 20 }] });
+    const r = giveMeOne({ goal: "hair", pantry: [{ slug: "hair-root", remainingServings: 20 }] });
     expect(r.outcome).toBe("finish-current");
   });
-  it("parses a hot office commute into hydration", () => {
-    const i = parseIntent("Something easy for a hot office commute");
-    expect(i.goals).toContain("hydrate");
-    expect(i.format).toBe("on-the-go");
-    const plan = planPage("Something easy for a hot office commute");
+  it("parses a stressful week into calm", () => {
+    const plan = planPage("Something for a stressful week at work");
     expect(plan.sections.map((s) => s.kind)).toContain("product");
     const product = plan.sections.find((s) => s.kind === "product")!;
-    expect(["hydra-zero", "hydra-move"]).toContain(product.ref);
+    expect(product.ref).toBe("stresscalm-nutrition");
   });
 });
 
@@ -132,7 +129,7 @@ describe("overlap engine", () => {
     expect(a.overlaps.find((o) => o.key === "ashwagandha")?.total).toBe("1,800mg");
   });
   it("never says 'safe': medication always produces review reasons", () => {
-    const a = analyzeStack(items("hydra-zero"), { takesMedication: true });
+    const a = analyzeStack(items("massbuild"), { takesMedication: true });
     expect(a.review.needed).toBe(true);
   });
   it("reads another brand's label", () => {
@@ -141,22 +138,22 @@ describe("overlap engine", () => {
     expect(a.overlaps.map((o) => o.key)).toContainAll(["iron", "vitamin-d"]);
   });
   it("detects a duplicate product", () => {
-    const a = analyzeStack([itemFromSlug("hydra-zero", { id: "a" })!, itemFromSlug("hydra-zero", { id: "b" })!]);
+    const a = analyzeStack([itemFromSlug("massbuild", { id: "a" })!, itemFromSlug("massbuild", { id: "b" })!]);
     expect(a.duplicates).toHaveLength(1);
   });
 });
 
 describe("no-buy, cart, flow, refill, simplify", () => {
-  it("finish current when plenty left", () => expect(noBuy({ slug: "hydra-zero", pantry: [{ slug: "hydra-zero", remainingServings: 12 }] }).outcome).toBe("finish-current"));
-  it("suggests the trial pack first time", () => expect(noBuy({ slug: "bloat-gut-reset" }).outcome).toBe("try-smaller"));
+  it("finish current when plenty left", () => expect(noBuy({ slug: "massbuild", pantry: [{ slug: "massbuild", remainingServings: 12 }] }).outcome).toBe("finish-current"));
+  it("capsules have no trial pack, so a first order is a plain buy", () => expect(noBuy({ slug: "hair-root" }).outcome).toBe("buy"));
   it("blocks coming-soon products", () => expect(noBuy({ slug: "hydra-heat" }).outcome).toBe("no-product"));
   it("predictive cart removes what you already have", () => {
-    const r = predictiveCart([{ slug: "hydra-zero", option: "standard" }], [{ slug: "hydra-zero", remainingServings: 30 }]);
+    const r = predictiveCart([{ slug: "massbuild", option: "standard" }], [{ slug: "massbuild", remainingServings: 60 }]);
     expect(r.lines[0].advice).toBe("remove");
   });
-  it("flow warns about satiety before bed", () => {
-    const r = checkFlow([{ slug: "satiety-craving-control", slot: "sleep" }]);
-    expect(r.issues.some((i) => /choking/i.test(i.text))).toBe(true);
+  it("flow warns when a fixed-time capsule is moved", () => {
+    const r = checkFlow([{ slug: "massbuild", slot: "breakfast" }]);
+    expect(r.issues.some((i) => /before sleep/i.test(i.text))).toBe(true);
   });
   it("refill predicts run-out", () => {
     const now = Date.parse("2026-11-26T00:00:00Z");
@@ -165,13 +162,13 @@ describe("no-buy, cart, flow, refill, simplify", () => {
     expect(r.status).toBe("refill-soon");
   });
   it("simplify drops duplicates", () => {
-    const r = simplify(["hydra-zero", "hydra-zero"]);
+    const r = simplify(["massbuild", "massbuild"]);
     expect(r.after.products).toBeLessThanOrEqual(r.before.products);
   });
 });
 
 describe("economics", () => {
-  const base = { lines: [{ slug: "bloat-gut-reset", option: "standard" as const, qty: 1, unitPrice: 1499 }], discount: 0, deliveryFee: 0, payment: "upi" as const, zone: "metro" as const, channel: "organic" as const };
+  const base = { lines: [{ slug: "massbuild", option: "standard" as const, qty: 1, unitPrice: 1499 }], discount: 0, deliveryFee: 0, payment: "upi" as const, zone: "metro" as const, channel: "organic" as const };
   it("computes contribution with GST removed", () => {
     const c = contribution(base);
     expect(c.netRevenue).toBeCloseTo(1499 / 1.18, 1);
@@ -181,13 +178,13 @@ describe("economics", () => {
   it("COD costs more than UPI", () => {
     expect(contribution({ ...base, payment: "cod" }).contribution).toBeLessThan(contribution(base).contribution);
   });
-  it("firewall rejects a 50% coupon and approves a modest one", () => {
-    expect(firewall({ kind: "coupon", name: "half", rate: 0.5 }).verdict).toBe("reject");
+  it("firewall rejects a 60% coupon and approves a modest one", () => {
+    expect(firewall({ kind: "coupon", name: "deep", rate: 0.6 }).verdict).toBe("reject");
     expect(firewall({ kind: "coupon", name: "small", rate: 0.05, payment: "upi", zone: "metro" }).verdict).toBe("approve");
   });
   it("CAC per campaign", () => {
     const c = contribution(base);
-    const rows: EconRow[] = [{ id: "o1", customerId: "c1", placedAt: "2026-08-01T00:00:00Z", firstOrder: true, pin: "560001", zone: "local", channel: "paid-social", campaignId: "m", creatorId: null, payment: "upi", slugs: ["bloat-gut-reset"], status: "delivered", c }];
+    const rows: EconRow[] = [{ id: "o1", customerId: "c1", placedAt: "2026-08-01T00:00:00Z", firstOrder: true, pin: "560001", zone: "local", channel: "paid-social", campaignId: "m", creatorId: null, payment: "upi", slugs: ["massbuild"], status: "delivered", c }];
     const [r] = cacByCampaign(rows, [{ id: "m", name: "Meta", channel: "paid-social", creatorId: null, slug: null, spend: 500 }], Date.parse("2026-11-26T00:00:00Z"));
     expect(r.cac).toBe(500);
     expect(r.newCustomers).toBe(1);

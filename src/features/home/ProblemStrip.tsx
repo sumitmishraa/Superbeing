@@ -8,11 +8,11 @@ import { Icon } from "@/components/ui";
  */
 
 const PROBLEMS = [
-  { q: "Heavy and bloated after meals?", goal: "gut-comfort", img: "/media/v5/problem-bloat.webp", alt: "A man at the table after a heavy meal, hand on his stomach" },
-  { q: "Lying awake at 2am?", goal: "wind-down", img: "/media/v5/problem-sleep.webp", alt: "A man awake in bed at night, looking at the ceiling" },
   { q: "More hair in the brush?", goal: "hair", img: "/media/v5/problem-hair.webp", alt: "A woman pulling a clump of shed hair from her brush" },
+  { q: "Lying awake at 2am?", goal: "wind-down", img: "/media/v5/problem-sleep.webp", alt: "A man awake in bed at night, looking at the ceiling" },
+  { q: "Training hard, recovering slowly?", goal: "strength", img: "/media/v6/need-muscle.webp", alt: "A man resting on a bench between sets in a quiet gym" },
   { q: "Running on empty by 4pm?", goal: "daily-basics", img: "/media/v5/problem-energy.webp", alt: "A tired man at his desk in the afternoon, rubbing his eyes" },
-  { q: "Wiped out by the heat?", goal: "hydrate", img: "/media/v5/problem-heat.webp", alt: "A woman on a sunny city street shading her eyes, sweat on her forehead" },
+  { q: "Skin feeling dry or sun-stressed?", goal: "skin", img: "/media/v6/need-skin.webp", alt: "A man patting his face dry with a towel by a bathroom window" },
 ];
 
 export function ProblemStrip() {
@@ -40,7 +40,7 @@ export function ProblemStrip() {
               <span aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,rgb(2_29_66/0.85))]" />
               <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
                 <span className="font-display text-[1.25rem] leading-tight font-semibold text-white">{p.q}</span>
-                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-white/90 text-charcoal transition-transform duration-300 group-hover:translate-x-1 group-hover:bg-white">
+                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-white/90 text-charcoal transition-transform duration-300 group-hover:translate-x-1 group-hover:bg-surface">
                   <Icon.ChevronRight className="size-4" />
                 </span>
               </span>

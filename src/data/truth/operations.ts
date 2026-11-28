@@ -78,7 +78,7 @@ export interface Stock {
   demo: true;
 }
 
-const LOW = new Set(["collagen-glow-matrix", "hydra-move"]);
+const LOW = new Set<string>([]);
 
 export function stockFor(slug: string): Stock {
   const p = PRODUCT_BY_SLUG[slug];

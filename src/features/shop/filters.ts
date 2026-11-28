@@ -5,24 +5,19 @@
 
 import { NEEDS, PRODUCTS, type Line, type PackShape, type Product } from "@/data/products";
 
-export const FORMATS: { id: string; label: string; shapes: PackShape[] }[] = [
-  { id: "sachet", label: "Powder sachet", shapes: ["carton"] },
-  { id: "stick", label: "Stick sachet", shapes: ["stick"] },
-  { id: "melt", label: "Mouth melt", shapes: ["melt"] },
-  { id: "tablet", label: "Tablet", shapes: ["bottle"] },
-  { id: "softgel", label: "Softgel", shapes: ["tub"] },
-];
+/** v6: the whole range is vegetarian HPMC capsules in white HDPE bottles. */
+export const FORMATS: { id: string; label: string; shapes: PackShape[] }[] = [{ id: "capsule", label: "Capsule", shapes: ["bottle"] }];
 
 export const LINES: { id: Line; label: string }[] = [
-  { id: "everyone", label: "For everyone" },
+  { id: "everyone", label: "Unisex" },
   { id: "women", label: "For her" },
   { id: "men", label: "For him" },
 ];
 
 export const PRICES = [
-  { id: "u1000", label: "Under ₹1,000", test: (n: number) => n < 1000 },
-  { id: "1000-1500", label: "₹1,000 – ₹1,500", test: (n: number) => n >= 1000 && n <= 1500 },
-  { id: "o1500", label: "Over ₹1,500", test: (n: number) => n > 1500 },
+  { id: "u1900", label: "Under ₹1,900", test: (n: number) => n < 1900 },
+  { id: "1900-2000", label: "₹1,900 to ₹2,000", test: (n: number) => n >= 1900 && n <= 2000 },
+  { id: "o2000", label: "Over ₹2,000", test: (n: number) => n > 2000 },
 ];
 
 export const SORTS = [

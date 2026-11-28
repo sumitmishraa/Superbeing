@@ -122,6 +122,12 @@ export const subscriptions = sqliteTable("subscriptions", {
   status: text("status").notNull(), // active | paused | cancelled
   createdAt: text("created_at").notNull(),
   skips: integer("skips").notNull().default(0),
+  /** WhatsApp alert before each dispatch (needs consents.whatsapp too). */
+  whatsappAlerts: integer("whatsapp_alerts", { mode: "boolean" }).notNull().default(true),
+  /** UPI Autopay / e-mandate state from the payment gateway: pending | active | failed. */
+  mandate: text("mandate").notNull().default("pending"),
+  /** The nextShipAt a reminder was last sent for, so each dispatch gets one reminder. */
+  remindedFor: text("reminded_for"),
 });
 
 export interface PantryIngredient {
@@ -260,4 +266,50 @@ export const waitlist = sqliteTable("waitlist", {
 export const settings = sqliteTable("settings", {
   key: text("key").primaryKey(),
   value: json<unknown>("value").notNull(),
+});
+
+/** Superhero wall: customers share their experience and photos; approved stories earn store credit. */
+export interface StoryPhoto {
+  key: string;
+  label: "before" | "now";
+  type: string;
+}
+export const superheroStories = sqliteTable("superhero_stories", {
+  id: text("id").primaryKey(),
+  userId: text("user_id"),
+  name: text("name").notNull(),
+  city: text("city"),
+  slug: text("slug").notNull(),
+  weeks: integer("weeks").notNull(),
+  story: text("story").notNull(),
+  photos: json<StoryPhoto[]>("photos").notNull().default([]),
+  phone: text("phone").notNull(),
+  blurFace: integer("blur_face", { mode: "boolean" }).notNull().default(false),
+  consents: json<Record<string, boolean>>("consents").notNull(),
+  /** Lint hits on the story, for the moderator (never shown publicly). */
+  flags: json<string[]>("flags").notNull().default([]),
+  status: text("status").notNull().default("pending"), // pending | approved | rejected
+  rewardCode: text("reward_code"),
+  createdAt: text("created_at").notNull(),
+  reviewedAt: text("reviewed_at"),
+});
+
+/** Bulk and business enquiries (gyms, clinics, corporate wellness, retail, gifting). */
+export const bulkEnquiries = sqliteTable("bulk_enquiries", {
+  id: text("id").primaryKey(),
+  business: text("business").notNull(),
+  contact: text("contact").notNull(),
+  phone: text("phone").notNull(),
+  email: text("email").notNull(),
+  buyerType: text("buyer_type").notNull(),
+  gstin: text("gstin"),
+  pan: text("pan"),
+  city: text("city").notNull(),
+  state: text("state").notNull(),
+  pin: text("pin").notNull(),
+  lines: json<{ slug: string; qty: number }[]>("lines").notNull(),
+  neededBy: text("needed_by"),
+  notes: text("notes"),
+  status: text("status").notNull().default("new"), // new | quoted | won | lost
+  createdAt: text("created_at").notNull(),
 });

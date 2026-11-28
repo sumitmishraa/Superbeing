@@ -9,6 +9,8 @@ import { Carousel, Icon, ProductCard } from "@/components/ui";
 import { Gallery } from "./Gallery";
 import { BuyBox } from "./BuyBox";
 import { Infographic } from "./Infographic";
+import { CapsuleDiagram } from "@/components/sb/CapsuleDiagram";
+import { capsuleGroups } from "@/data/capsules";
 import { DoseSummary } from "./DoseSummary";
 import { StickyBuyBar } from "./StickyBuyBar";
 import { BeforeIBuy, Perspectives, PincodeCheck, ScienceLayers, TruthPanel, TwinSection, usePdpView } from "./TruthSections";
@@ -69,7 +71,7 @@ export function ProductView({ slug }: { slug: string }) {
       <Breadcrumb p={p} />
 
       {/* Each product page takes its need's colour as a soft field behind the gallery and buy box. */}
-      <div className="grain" style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${NEED_BY_ID[p.need].colour} 10%, #e3ecfa) 0%, var(--snow) 70%)` }}>
+      <div className="grain" style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${NEED_BY_ID[p.need].colour} 10%, var(--off)) 0%, var(--snow) 70%)` }}>
         <section className="wrap relative z-[2] grid gap-8 pt-8 pb-16 md:grid-cols-12 md:gap-10 md:pt-10">
           <Gallery p={p} />
           <BuyBox p={p} buyRef={buy} option={option} setOption={setOption} subscribe={subscribe} setSubscribe={setSubscribe} price={price} />
@@ -82,6 +84,11 @@ export function ProductView({ slug }: { slug: string }) {
         </div>
       )}
       {live && <ScienceLayers p={p} />}
+      {live && p.capsule && (
+        <div id="capsule" className="wrap section-tight scroll-mt-28">
+          <CapsuleDiagram groups={capsuleGroups(p)} seed={p.slug} productName={p.name} />
+        </div>
+      )}
       {live && <TwinSection p={p} />}
       {live && <Infographic p={p} />}
       {live && <DoseSummary p={p} />}

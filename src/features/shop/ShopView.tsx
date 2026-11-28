@@ -89,7 +89,7 @@ export function ShopView() {
       {/* Hero banner: real people on the right, the promise on a navy wash on the left. */}
       <section className="wrap pt-6 md:pt-10" aria-labelledby="shop-title">
         <div className="relative isolate overflow-hidden rounded-[2rem] bg-night">
-          <Image src="/media/v5/shop-hero.webp" alt="Three adults sharing a bright morning in the kitchen" fill priority sizes="(min-width: 1320px) 1272px, 100vw" className="-z-10 object-cover object-right" />
+          <Image src="/media/v6/hero/indian-vegetarian-complete.webp" alt="Lentils, spinach, lemon and algae in a sunlit splash of water" fill priority sizes="(min-width: 1320px) 1272px, 100vw" className="-z-10 object-cover object-right" />
           <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(2_29_66/0.94)_0%,rgb(2_29_66/0.78)_38%,rgb(2_29_66/0.05)_75%)] max-md:bg-[linear-gradient(180deg,rgb(2_29_66/0.25),rgb(2_29_66/0.92)_70%)]" />
           <div className="flex min-h-[19rem] flex-col justify-end gap-4 p-6 text-white md:min-h-[24rem] md:max-w-[58%] md:justify-center md:p-12">
             <p className="text-[0.75rem] font-semibold tracking-[0.16em] text-sky-2 uppercase">{needInfo ? "Shop by need" : "The range"}</p>

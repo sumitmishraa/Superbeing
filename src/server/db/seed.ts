@@ -32,11 +32,11 @@ const CREATORS = [
 ];
 
 const CAMPAIGNS: { id: string; name: string; channel: Channel; creatorId: string | null; slug: string | null; spend: number }[] = [
-  { id: "cmp_meta_gut", name: "Meta: Gut Comfort video", channel: "paid-social", creatorId: null, slug: "bloat-gut-reset", spend: 96000 },
-  { id: "cmp_meta_hydra", name: "Meta: Hot Day hydration", channel: "paid-social", creatorId: null, slug: "hydra-zero", spend: 54000 },
+  { id: "cmp_meta_gut", name: "Meta: Hair Root video", channel: "paid-social", creatorId: null, slug: "hair-root", spend: 96000 },
+  { id: "cmp_meta_hydra", name: "Meta: StressCalm workday", channel: "paid-social", creatorId: null, slug: "stresscalm-nutrition", spend: 54000 },
   { id: "cmp_google_brand", name: "Google: brand + ingredient search", channel: "search", creatorId: null, slug: null, spend: 38000 },
-  { id: "cmp_cr_ananya", name: "Creator: Ananya gym routine", channel: "creator", creatorId: "cr_ananya", slug: "hydra-move", spend: 25000 },
-  { id: "cmp_cr_rahul", name: "Creator: Rahul long-run kit", channel: "creator", creatorId: "cr_rahul", slug: "hydra-move", spend: 18000 },
+  { id: "cmp_cr_ananya", name: "Creator: Ananya gym routine", channel: "creator", creatorId: "cr_ananya", slug: "massbuild", spend: 25000 },
+  { id: "cmp_cr_rahul", name: "Creator: Rahul long-run kit", channel: "creator", creatorId: "cr_rahul", slug: "massbuild", spend: 18000 },
   { id: "cmp_cr_meera", name: "Creator: Meera veg gaps", channel: "creator", creatorId: "cr_meera", slug: "indian-vegetarian-complete", spend: 30000 },
 ];
 
@@ -78,7 +78,7 @@ export async function seed(db: Db) {
   const userRows: (typeof users.$inferInsert)[] = [];
   const orderRows: (typeof orders.$inferInsert)[] = [];
   const referralRows: (typeof referrals.$inferInsert)[] = [];
-  const weights = LIVE_PRODUCTS.map((p) => (p.slug === "bloat-gut-reset" ? 5 : p.slug.startsWith("hydra") ? 4 : p.slug === "indian-vegetarian-complete" ? 3 : 1.5));
+  const weights = LIVE_PRODUCTS.map((p) => (p.slug === "hair-root" ? 5 : p.slug === "massbuild" ? 4 : p.slug === "indian-vegetarian-complete" ? 3 : 1.5));
   const totalW = weights.reduce((a, b) => a + b, 0);
   const pickProduct = () => {
     let r = rand() * totalW;

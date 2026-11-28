@@ -25,7 +25,7 @@ export function GoalStrip() {
           const need = NEED_BY_ID[g.need];
           return (
             <li key={g.id} className="snap-start">
-              <Link href={`/goals/${g.id}`} className="flex h-32 w-40 flex-col justify-between rounded-2xl bg-white p-4 text-charcoal shadow-[var(--shadow-soft)] ring-1 ring-line/60 transition-transform hover:-translate-y-0.5 sm:w-44" onClick={() => track("goal_tap", { goal: g.id })}>
+              <Link href={`/goals/${g.id}`} className="flex h-32 w-40 flex-col justify-between rounded-2xl bg-surface p-4 text-charcoal shadow-[var(--shadow-soft)] ring-1 ring-line/60 transition-transform hover:-translate-y-0.5 sm:w-44" onClick={() => track("goal_tap", { goal: g.id })}>
                 <span className="text-[0.6875rem] font-semibold tracking-[0.1em] text-accent uppercase">{need.short}</span>
                 <span className="font-display text-[1.0625rem] leading-tight font-semibold">{g.label}</span>
               </Link>
@@ -52,7 +52,7 @@ function Tools() {
       <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {TOOLS.map((t) => (
           <li key={t.href}>
-            <Link href={t.href} className="flex h-full flex-col rounded-3xl bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-line/60 transition-shadow hover:shadow-[var(--shadow-lift)]">
+            <Link href={t.href} className="flex h-full flex-col rounded-3xl bg-surface p-6 shadow-[var(--shadow-soft)] ring-1 ring-line/60 transition-shadow hover:shadow-[var(--shadow-lift)]">
               <span className="font-display text-[1.25rem] font-semibold text-charcoal">{t.title}</span>
               <span className="mt-2 text-[0.9375rem] text-body">{t.body}</span>
               <span className="mt-auto pt-4 text-[0.875rem] font-medium text-accent">Open →</span>

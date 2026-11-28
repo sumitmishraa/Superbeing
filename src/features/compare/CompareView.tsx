@@ -67,9 +67,8 @@ export function CompareView() {
                 ["Moments a day", (s: string) => String(ROUTINE_META[s]?.actions ?? 1)],
                 ["Pack", (s: string) => `${PRODUCT_BY_SLUG[s].packCount} · ${formatINR(PRODUCT_BY_SLUG[s].price)}`],
                 ["Price per day", (s: string) => <span className="tnum font-semibold">{perDayLabel(perServe(PRODUCT_BY_SLUG[s], "standard"))}</span>],
-                ["Trial pack", (s: string) => (PRODUCT_BY_SLUG[s].trialPack ? `${PRODUCT_BY_SLUG[s].trialPack!.packCount} · ${formatINR(PRODUCT_BY_SLUG[s].trialPack!.price)}` : "—")],
                 ["Diet", (s: string) => PRODUCT_BY_SLUG[s].diet],
-                ["Warnings", (s: string) => <span className="text-[0.8125rem]">{PRODUCT_BY_SLUG[s].safety.join(" ") || "—"}</span>],
+                ["Warnings", (s: string) => <span className="text-[0.8125rem]">{PRODUCT_BY_SLUG[s].safety.join(" ") || "None"}</span>],
               ].map(([label, cell]) => (
                 <tr key={label as string}>
                   <th scope="row" className="sticky left-0 border-t border-line bg-snow p-3 align-top text-[0.8125rem] font-medium text-graphite">{label as string}</th>
@@ -89,7 +88,7 @@ export function CompareView() {
                   </th>
                   {slugs.map((s) => {
                     const v = TRUTH_BY_SLUG[s].perDay[k];
-                    return <td key={s} className="tnum border-t border-line p-3">{v ? formatAmount(v.amount, v.unit) : <span className="text-line">—</span>}</td>;
+                    return <td key={s} className="tnum border-t border-line p-3">{v ? formatAmount(v.amount, v.unit) : <span className="text-line">None</span>}</td>;
                   })}
                 </tr>
               ))}

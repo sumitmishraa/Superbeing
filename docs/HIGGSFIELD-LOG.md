@@ -1,7 +1,7 @@
 # Higgsfield credit log: v5 "Clear Blue" redesign
 
-Budget set by the user: **≤ 300 credits**. Balance before: **647.06**. Balance now: **605.22**.
-**Spent: 41.84 credits** (v5: 33.84, v5.1: 8.00).
+Budget set by the user: **≤ 300 credits**. Balance before: **647.06**. Balance now: **586.14**.
+**Spent: 60.92 credits** (v5: 33.84, v5.1: 8.00, v6: 19.08).
 
 | Batch | Model | Jobs | Credits (approx.) | Used for |
 |---|---|---|---|---|
@@ -10,6 +10,10 @@ Budget set by the user: **≤ 300 credits**. Balance before: **647.06**. Balance
 | Problem cards, need tiles, shop hero, how-it-works, real days | `soul_2` 2k | 18 + 2 retries | ~2.5 | `public/media/v5/*.webp` |
 | Replacements (garbled sachet text, odd hairbrush pose, unclear bloat shot) | `soul_2` 2k | 6 | ~0.7 | `problem-bloat`, `problem-hair`, `how-routine` |
 | v5.1 hero product scenes (empty plinth, no pack, no text; real pack layered in code) | `gpt_image_2_6` high 2k 16:9 | 4 | 8 | `public/media/v5/hero/{slug}.webp` |
+| v6 hero scenes for the six capsules (ingredients from each formula, empty plinth) | `gpt_image_2_6` high 2k 16:9 | 6 | ~12 | `public/media/v6/hero/{slug}.webp` |
+| v6 need tiles (5 used) and one rejected skin tile | `soul_2` 2k 3:4 | 7 | ~1 | `public/media/v6/need-*.webp` |
+| v6 banners: first try rejected (fake text on boxes), redone without text | `soul_2` then `gpt_image_2_6` 16:9 | 2 + 2 | ~4.3 | `public/media/v6/{subscribe,bulk}.webp` |
+| v6 skin tile redo (the soul tile had a printed t-shirt) | `gpt_image_2_6` high 2k 3:4 | 1 | ~2 | `public/media/v6/need-skin.webp` |
 
 Not used: the Seedance fallback (MAGI's turntables were clean on the first try) and GPT Image pack-in-hand shots.
 

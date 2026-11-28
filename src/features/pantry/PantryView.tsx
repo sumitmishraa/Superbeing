@@ -33,6 +33,8 @@ interface PantryItem {
 }
 interface Sub {
   id: string;
+  whatsappAlerts?: boolean;
+  mandate?: string;
   slug: string;
   option: string;
   qty: number;
@@ -110,7 +112,7 @@ function Subscriptions() {
     <section className="mt-14" aria-labelledby="subs-h">
       <SectionHead id="subs-h" kicker="Stay stocked" title="Deliveries that wait for you" sub="Before each delivery we check what you still have. Skip, delay, change or cancel in one tap. No calls, no maze." />
       {subs.length === 0 ? (
-        <div className="mt-5"><Empty title="No regular deliveries">Tick &ldquo;Deliver monthly&rdquo; in your cart to save 15% and let us time refills to your pantry.</Empty></div>
+        <div className="mt-5"><Empty title="No regular deliveries">Choose monthly auto-delivery on any product, or build a mix on the <a className="link-u" href="/subscribe">Subscribe</a> page, to save 15% and get a WhatsApp heads-up before each dispatch.</Empty></div>
       ) : (
         <ul className="mt-5 space-y-3">
           {subs.map((s) => (
@@ -135,6 +137,13 @@ function Subscriptions() {
                 </select>
                 {PRODUCT_BY_SLUG[s.slug]?.trialPack && <button type="button" className="link-u text-[0.8125rem]" onClick={() => act(s.id, "pack", s.option === "trial" ? "standard" : "trial")}>Switch to {s.option === "trial" ? "full pack" : "trial pack"}</button>}
                 <button type="button" className="link-u text-[0.8125rem] text-accent" onClick={() => act(s.id, "cancel")}>Cancel</button>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-3 text-[0.8125rem]">
+                <label className="check !py-0">
+                  <input type="checkbox" checked={s.whatsappAlerts !== false} onChange={(e) => act(s.id, "alerts", e.target.checked)} />
+                  WhatsApp heads-up 3 days before each dispatch
+                </label>
+                <span className="text-graphite">UPI Autopay: {s.mandate === "active" ? "active" : s.mandate === "failed" ? "needs attention" : "set up at your next payment"}</span>
               </div>
             </li>
           ))}

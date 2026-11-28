@@ -47,7 +47,17 @@ const securityHeaders = [
   { key: "X-DNS-Prefetch-Control", value: "off" },
 ];
 
+/** Product slugs from earlier ranges that are no longer sold (kept in src/data/products.ts, not shown). */
+const RETIRED = [
+  "bloat-gut-reset", "daily-fibre-gap", "gut-brain-nutrition", "night-recovery-magnesium", "deep-sleep-mouth-melt",
+  "brain-age-40-plus", "omega-precision", "healthy-waist-muscle", "satiety-craving-control", "hydra-heat", "hydra-move",
+  "hydra-zero", "hydra-night-out-recovery", "glp-prime", "sarcoanchor", "sarcobridge", "eat-sleep-burn-pm-women",
+  "collagen-glow-matrix", "eat-sleep-burn-pm-men",
+];
+
 const nextConfig: NextConfig = {
+  // Lets a verification build run beside a live `next start` (NEXT_DIST_DIR=.next-verify next build).
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   cacheComponents: true,
   partialPrefetching: true,
   // Do not advertise the framework, and never ship readable source maps to browsers.
@@ -63,6 +73,10 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  // v6 sells six capsules. Old product URLs (shared links, search results) land on the shop instead of a 404.
+  async redirects() {
+    return RETIRED.map((slug) => ({ source: `/products/${slug}`, destination: "/shop", permanent: true }));
   },
 };
 

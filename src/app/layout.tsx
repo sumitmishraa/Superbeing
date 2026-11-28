@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Inter_Tight, Instrument_Serif, Mukta } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter_Tight, Instrument_Serif, Mukta, Fraunces } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { MobileTabBar } from "@/components/layout/MobileTabBar";
@@ -11,6 +11,8 @@ import { NewsletterPopup } from "@/components/layout/NewsletterPopup";
 import { QuickShop } from "@/components/layout/QuickShop";
 import { Providers } from "@/components/layout/Providers";
 import { GuideLauncher } from "@/components/sb/GuideLauncher";
+import { ThemePicker } from "@/components/sb/ThemePicker";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { JsonLd, organizationLd, websiteLd } from "@/lib/jsonld";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -19,6 +21,8 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap" });
 const interTight = Inter_Tight({ variable: "--font-inter-tight", subsets: ["latin"], display: "swap" });
 const instrumentSerif = Instrument_Serif({ variable: "--font-instrument-serif", subsets: ["latin"], weight: "400", style: ["italic", "normal"], display: "swap" });
+// Beadlet Warm theme headlines. Not preloaded: only that theme uses it.
+const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], display: "swap", preload: false });
 const mukta = Mukta({ variable: "--font-mukta", subsets: ["devanagari"], weight: ["400", "600", "700"], display: "swap", preload: false });
 
 export const metadata: Metadata = {
@@ -77,7 +81,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${jakarta.variable} ${interTight.variable} ${instrumentSerif.variable} ${mukta.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${jakarta.variable} ${interTight.variable} ${instrumentSerif.variable} ${fraunces.variable} ${mukta.variable}`} data-theme="blue" suppressHydrationWarning>
+      <head>
+        {/* Applies the saved or shared theme before first paint (see src/lib/theme.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <JsonLd data={[organizationLd(), websiteLd()]} />
         <Providers>
@@ -91,6 +99,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <QuickShop />
           <NewsletterPopup />
           <GuideLauncher />
+          <ThemePicker />
         </Providers>
       </body>
     </html>

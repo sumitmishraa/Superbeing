@@ -86,7 +86,7 @@ export function Gallery({ p }: { p: Product }) {
           ))}
         </div>
       )}
-      <div ref={stage} className="relative order-1 aspect-square overflow-hidden rounded-[1.75rem] bg-white shadow-[var(--shadow-soft)]" style={view === "macro" ? { background: need.shade } : undefined}>
+      <div ref={stage} className="relative order-1 aspect-square overflow-hidden rounded-[1.75rem] bg-surface shadow-[var(--shadow-soft)]" style={view === "macro" ? { background: need.shade } : undefined}>
         {view === "plinth" ? (
           <Image key="plinth" src={plinthSrc(p)} alt={packAlt(p)} fill priority sizes="(min-width:768px) 50vw, 100vw" data-pack={p.slug} className="object-cover motion-safe:animate-[fadein_.5s_ease-out]" />
         ) : view === "turn" && live ? (

@@ -48,6 +48,7 @@ export async function PATCH(req: Request) {
     case "pause": set.status = "paused"; break;
     case "resume": set.status = "active"; break;
     case "cancel": set.status = "cancelled"; break;
+    case "alerts": set.whatsappAlerts = b.value === true; break;
     case "frequency": set.everyDays = Math.max(15, Math.min(90, Number(b.value) || 30)); break;
     case "qty": set.qty = Math.max(1, Math.min(4, Number(b.value) || 1)); break;
     case "pack": if (PRODUCT_BY_SLUG[s.slug]?.trialPack) set.option = b.value === "trial" ? "trial" : "standard"; break;

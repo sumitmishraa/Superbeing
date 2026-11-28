@@ -156,7 +156,7 @@ export function GiftNote({ gift, setGift, note, setNote }: { gift: boolean; setG
       <legend className="sr-only">Extras</legend>
       <label className="check min-h-11">
         <input type="checkbox" checked={gift} onChange={(e) => setGift(e.target.checked)} aria-controls="co-gift" />
-        This is a gift — add a note
+        This is a gift, add a note
       </label>
       {gift && (
         <Field id="co-gift" label="Gift note (printed on the packing slip)" className="mt-2">

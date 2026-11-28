@@ -22,7 +22,10 @@ export function MenuOverlay() {
 
   const pages = [
     ["/shop", "Shop all"],
-    ["/shop?status=coming-soon", "Coming soon"],
+    ["/subscribe", "Subscribe and save"],
+    ["/superhero", "Superheroes"],
+    ["/bulk", "Bulk orders"],
+    ["/find", "Find my fit"],
     ["/wishlist", "Wishlist"],
     ["/cart", "Cart"],
     [profile ? "/account" : "/login", profile ? "Account" : "Log in"],

@@ -18,12 +18,9 @@ import { track } from "@/lib/analytics";
 import { PreviewTag, ProductMini, SectionHead, ShareRow } from "@/components/sb/Kit";
 
 export const CATEGORY_WORLDS: Record<string, { label: string; intro: string; goals: string[]; flag?: "glpArc" }> = {
-  hydra: { label: "HYDRA", intro: "Four sticks for four kinds of day. Pick yours.", goals: ["hydrate"] },
-  sleep: { label: "Sleep", intro: "Sleep is built across the whole 24 hours, not just at bedtime.", goals: ["wind-down", "night-routine"] },
-  gut: { label: "Gut", intro: "Three gut formulas, three different jobs. Food first, then the one that fits.", goals: ["gut-comfort", "more-fibre", "feel-fuller"] },
-  stress: { label: "Stress & focus", intro: "Mental load builds through the workday. Small resets through the day add up.", goals: ["calm", "focus"] },
-  women: { label: "Women", intro: "Hair, skin, monthly nutrition and a night routine, in one place.", goals: ["hair", "skin", "monthly", "night-routine"] },
-  men: { label: "Men", intro: "Strength, recovery and a night routine. Appearance range coming soon.", goals: ["strength", "fuller-stronger", "night-routine"] },
+  stress: { label: "Stress & sleep", intro: "Mental load builds through the workday. Small resets through the day add up, and so does a steady evening.", goals: ["calm", "wind-down"] },
+  women: { label: "Women", intro: "Hair and monthly nutrition, in one place.", goals: ["hair", "monthly"] },
+  men: { label: "Men", intro: "Strength, overnight recovery and skin support.", goals: ["strength", "night-routine", "skin"] },
   // GLP Arc™ world is intentionally absent from client code until counsel clears the naming (FLAGS.glpArc).
 };
 
@@ -54,32 +51,6 @@ function ProductsFor({ slugs }: { slugs: string[] }) {
       ))}
       {soon.length > 0 && <p className="text-[0.875rem] text-graphite">Coming soon: {soon.map((s) => PRODUCT_BY_SLUG[s].name).join(", ")}.</p>}
     </div>
-  );
-}
-
-const DAY_TYPES = [
-  { id: "heat", label: "Long, hot day outdoors", want: "hydra-heat", now: "hydra-zero", why: "Hydra Heat is made for this and is coming soon. Until then, a zero-sugar stick and kitchen options cover most hot days." },
-  { id: "sweat", label: "Heavy sweat or training", want: "hydra-move", now: "hydra-move", why: "The highest-sodium stick in the range, for when you sweat hard." },
-  { id: "desk", label: "Desk day, no sugar", want: "hydra-zero", now: "hydra-zero", why: "Zero sugar, high sodium. Sip through the day." },
-  { id: "late", label: "Late night or travel", want: "hydra-night-out-recovery", now: "hydra-zero", why: "Night Out Recovery is coming soon. Water and a zero-sugar stick are a sensible start." },
-];
-
-function HydraSelector() {
-  const [day, setDay] = useState(DAY_TYPES[0]);
-  return (
-    <section className="rounded-2xl bg-[#e8f4f5] p-5 md:p-7">
-      <h2 className="h-section">What kind of day is it?</h2>
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        {DAY_TYPES.map((d) => (
-          <button key={d.id} type="button" aria-pressed={day.id === d.id} onClick={() => (setDay(d), track("hydra_day", { day: d.id }))} className="rounded-xl border border-line bg-snow px-4 py-3 text-left font-medium text-charcoal aria-pressed:border-charcoal aria-pressed:bg-charcoal aria-pressed:text-snow">
-            {d.label}
-          </button>
-        ))}
-      </div>
-      <p className="mt-5 text-[0.9375rem]">{day.why}</p>
-      <div className="mt-3"><ProductsFor slugs={[day.now]} /></div>
-      <div className="mt-4"><ShareRow text={`My HYDRA day: ${day.label}.`} url="/worlds/hydra" story={{ title: "My HYDRA day", lines: [day.label, PRODUCT_BY_SLUG[day.now].name] }} /></div>
-    </section>
   );
 }
 
@@ -166,9 +137,8 @@ export function WorldView({ id }: { id: string }) {
         <h1 className="h-hero mt-3 text-charcoal">{cat.label}</h1>
         <p className="mt-3 max-w-[56ch] text-[1.125rem]">{cat.intro}</p>
         <div className="mt-10 space-y-10">
-          {id === "hydra" && <HydraSelector />}
-          {id === "sleep" && <SleepClock />}
           {id === "stress" && <StressTimeline />}
+          {id === "stress" && <SleepClock />}
           {goals.map((g) => (
             <section key={g.id} className="grid gap-6 border-t border-line pt-8 lg:grid-cols-2">
               <div>

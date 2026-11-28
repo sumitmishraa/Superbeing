@@ -94,7 +94,7 @@ export interface RoutineMeta {
   /** Pack instructions say "as needed" or "once a day" with no fixed time. */
   flexible?: boolean;
   needsWater?: number;
-  format: "sachet" | "stick" | "melt" | "tablet" | "softgel";
+  format: "sachet" | "stick" | "melt" | "tablet" | "softgel" | "capsule";
 }
 
 /** Timing taken from each SKU's "How to take" in the brief. Kept beside the graph so Build My Flow never guesses. */
@@ -103,17 +103,18 @@ export const ROUTINE_META: Record<string, RoutineMeta> = {
   "daily-fibre-gap": { slots: ["dinner"], actions: 1, servingsPerDay: 1, note: "After your main meal, in 200ml water", needsWater: 200, format: "sachet" },
   "gut-brain-nutrition": { slots: ["night"], actions: 1, servingsPerDay: 1, note: "Once a day, stirred into water", flexible: true, format: "sachet" },
   "night-recovery-magnesium": { slots: ["sleep"], actions: 1, servingsPerDay: 1, note: "Before bed, in warm water (60–70°C)", needsWater: 200, format: "sachet" },
-  "stresscalm-nutrition": { slots: ["breakfast", "dinner"], actions: 2, servingsPerDay: 2, note: "One tablet at breakfast, one at dinner", format: "tablet" },
+  "stresscalm-nutrition": { slots: ["breakfast", "dinner"], actions: 2, servingsPerDay: 2, note: "One capsule at breakfast, one at dinner", format: "capsule" },
   "brain-age-40-plus": { slots: ["lunch"], actions: 1, servingsPerDay: 1, note: "Straight after a meal that contains some fat", format: "melt" },
-  "indian-vegetarian-complete": { slots: ["breakfast"], actions: 1, servingsPerDay: 1, note: "Keep two hours apart from chai", flexible: true, format: "tablet" },
+  "indian-vegetarian-complete": { slots: ["breakfast", "dinner"], actions: 2, servingsPerDay: 2, note: "One capsule at breakfast, one at dinner, two hours apart from chai", format: "capsule" },
   "omega-precision": { slots: ["lunch"], actions: 1, servingsPerDay: 1, note: "With a meal that contains some fat", format: "softgel" },
   "satiety-craving-control": { slots: ["lunch"], actions: 1, servingsPerDay: 1, note: "30 minutes before a meal, with at least 250ml water. Not before lying down", needsWater: 250, format: "sachet" },
   "hydra-move": { slots: ["activity"], actions: 1, servingsPerDay: 1, note: "Around heavy-sweat activity. Mind the daily stick limit", format: "stick" },
   "hydra-zero": { slots: ["work"], actions: 1, servingsPerDay: 1, note: "As needed through the day", flexible: true, format: "stick" },
-  "hair-root": { slots: ["breakfast", "dinner"], actions: 2, servingsPerDay: 2, note: "One at breakfast, one at dinner", format: "tablet" },
-  "women-monthly-nutrition": { slots: ["breakfast"], actions: 1, servingsPerDay: 2, note: "Two tablets together", flexible: true, format: "tablet" },
+  "hair-root": { slots: ["breakfast", "dinner"], actions: 2, servingsPerDay: 2, note: "One capsule at breakfast, one at dinner", format: "capsule" },
+  "super-men-cleartone": { slots: ["breakfast", "dinner"], actions: 2, servingsPerDay: 2, note: "One capsule at breakfast, one at dinner, with food", format: "capsule" },
+  "women-monthly-nutrition": { slots: ["breakfast", "dinner"], actions: 2, servingsPerDay: 2, note: "One capsule at breakfast, one at dinner", format: "capsule" },
   "collagen-glow-matrix": { slots: ["breakfast"], actions: 1, servingsPerDay: 1, note: "Once a day in 150ml water", flexible: true, needsWater: 150, format: "sachet" },
-  massbuild: { slots: ["sleep"], actions: 1, servingsPerDay: 2, note: "Two tablets before sleep", format: "tablet" },
+  massbuild: { slots: ["sleep"], actions: 1, servingsPerDay: 2, note: "Two capsules together before sleep, after the evening meal", format: "capsule" },
 };
 
 export interface TruthNode {

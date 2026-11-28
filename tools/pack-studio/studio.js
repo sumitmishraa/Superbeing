@@ -205,7 +205,7 @@ async function drawFront(p, w, h, o = {}) {
 async function drawBack(p, w, h, o = {}) {
   const c = canvas(w, h);
   const ctx = c.getContext("2d");
-  ctx.fillStyle = p.need.colour;
+  ctx.fillStyle = p.capsule ? "#FFFFFF" : p.need.colour;
   ctx.fillRect(0, 0, w, h);
   const sealT = (o.sealTop || 0) * h;
   if (sealT) {
@@ -300,6 +300,157 @@ async function drawWrap(p, w, h, frac = 0.3) {
   ctx.drawImage(back, -bw / 2, 0);
   ctx.drawImage(back, w - bw / 2, 0);
   return c;
+}
+
+/* ---------------- v6 capsule bottle label (white HDPE, white label) ---------------- */
+const NAVY = "#032859";
+const lineLabel = (p) => (p.line === "men" ? "FOR HIM" : p.line === "women" ? "FOR HER" : "UNISEX");
+const childResistant = (p) => (p.safety || []).some((s) => /child-resistant/i.test(s));
+
+/** Front panel of the capsule bottle (about square): logo and line, need stripe, name, bead colours, pack count. */
+async function drawCapsuleFront(p, w, h) {
+  const c = canvas(w, h);
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, w, h);
+  const u = Math.min(w, h);
+  const m = w * 0.085;
+  const inner = w - 2 * m;
+  let y = h * 0.08;
+
+  const logo = await logoImage(NAVY);
+  const lw = inner * 0.5;
+  ctx.drawImage(logo, m, y, lw, lw * LOGO_RATIO);
+  ctx.fillStyle = NAVY;
+  ctx.font = font(700, u * 0.034);
+  ctx.letterSpacing = `${u * 0.004}px`;
+  ctx.textAlign = "right";
+  ctx.fillText(lineLabel(p), m + inner, y + u * 0.04);
+  ctx.textAlign = "left";
+  ctx.letterSpacing = "0px";
+  y += lw * LOGO_RATIO + h * 0.05;
+
+  const sh = u * 0.058;
+  ctx.fillStyle = p.need.colour;
+  ctx.fillRect(m, y, inner, sh);
+  ctx.fillStyle = p.need.ink;
+  ctx.font = font(700, sh * 0.46);
+  ctx.letterSpacing = `${sh * 0.07}px`;
+  ctx.fillText(p.need.name.toUpperCase(), m + sh * 0.4, y + sh * 0.66);
+  ctx.letterSpacing = "0px";
+  y += sh + h * 0.03;
+
+  ctx.fillStyle = NAVY;
+  let size = u * 0.115;
+  ctx.font = font(700, size);
+  let lines = wrap(ctx, cleanName(p.name).toUpperCase(), inner);
+  while ((lines.length > 2 || lines.some((l) => ctx.measureText(l).width > inner)) && size > u * 0.06) {
+    size *= 0.92;
+    ctx.font = font(700, size);
+    lines = wrap(ctx, cleanName(p.name).toUpperCase(), inner);
+  }
+  ctx.letterSpacing = `${-size * 0.015}px`;
+  for (const l of lines) {
+    y += size * 0.98;
+    ctx.fillText(l, m, y);
+  }
+  ctx.letterSpacing = "0px";
+  y += u * 0.055;
+  ctx.font = font(500, u * 0.036);
+  ctx.fillStyle = "#33415c";
+  ctx.fillText(`${doseCount(p)} actives. Every dose on the back.`, m, y);
+
+  // bead colours: powder plus each coated bead group
+  const by = h * 0.8;
+  if (p.capsule) {
+    const r = u * 0.024;
+    const dots = ["#F1ECE1", ...p.capsule.beads.map((b) => b.colour)];
+    dots.forEach((col, i) => {
+      const cx = m + r + i * r * 2.6;
+      const g = ctx.createRadialGradient(cx - r * 0.35, by - r * 0.35, r * 0.1, cx, by, r);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.4, col);
+      g.addColorStop(1, col);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, by, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(3,40,89,.28)";
+      ctx.lineWidth = Math.max(1, r * 0.09);
+      ctx.stroke();
+    });
+    ctx.fillStyle = "#33415c";
+    ctx.font = font(600, u * 0.028);
+    ctx.letterSpacing = `${u * 0.002}px`;
+    ctx.fillText(`HYBRID-FILL CAPSULE · ${p.capsule.beads.length} BEAD GROUPS`, m + dots.length * r * 2.6 + r * 0.3, by + u * 0.01);
+    ctx.letterSpacing = "0px";
+  }
+
+  const fy = h * 0.93;
+  ctx.fillStyle = NAVY;
+  ctx.fillRect(m, h * 0.855, inner, Math.max(2, h * 0.003));
+  const vs = u * 0.045;
+  vegMark(ctx, m, fy - vs, vs, p.diet);
+  ctx.font = font(500, u * 0.028);
+  ctx.fillStyle = "#33415c";
+  ctx.fillText("HEALTH SUPPLEMENT", m + vs * 1.4, fy - vs * 0.28);
+  ctx.fillStyle = NAVY;
+  ctx.font = font(700, u * 0.036);
+  ctx.textAlign = "right";
+  ctx.fillText(`${p.packCount.toUpperCase()} · ${p.days} DAYS`, m + inner, fy - vs * 0.25);
+  ctx.textAlign = "left";
+  return c;
+}
+
+/** Wrap for the capsule bottle: white label, front at u=0.5, dose table round the back. */
+async function drawCapsuleWrap(p, w, h) {
+  const c = canvas(w, h);
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, w, h);
+  const fw = Math.round(w * 0.34);
+  ctx.drawImage(await drawCapsuleFront(p, fw, h), w * 0.5 - fw / 2, 0);
+  const bw = Math.round(w * 0.34);
+  const back = await drawBack(p, bw, h);
+  ctx.drawImage(back, -bw / 2, 0);
+  ctx.drawImage(back, w - bw / 2, 0);
+  // thin need-colour rule at the top and bottom edges of the label
+  ctx.fillStyle = p.need.colour;
+  ctx.fillRect(0, 0, w, h * 0.012);
+  ctx.fillRect(0, h - h * 0.012, w, h * 0.012);
+  return c;
+}
+
+/** White opaque HDPE bottle with an induction-sealed neck; child-resistant cap where the product has iron. */
+async function buildCapsuleBottle(p) {
+  const R = 0.42;
+  const H = 1.1;
+  const V = (a, b) => new THREE.Vector2(a, b);
+  const pts = [V(0, 0), V(R * 0.93, 0), V(R, R * 0.07), V(R, H), V(R * 0.97, H + 0.05), V(R * 0.8, H + 0.12), V(R * 0.66, H + 0.15), V(R * 0.66, H + 0.21)];
+  const hdpe = new THREE.MeshPhysicalMaterial({ color: "#F4F3EF", roughness: 0.38, clearcoat: 0.25, clearcoatRoughness: 0.5, sheen: 0.2 });
+  const grp = new THREE.Group();
+  grp.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 160), hdpe));
+  const lh = H * 0.84;
+  const tw = 3072;
+  const thh = Math.round((tw * lh) / (2 * Math.PI * R));
+  const sleeve = new THREE.Mesh(
+    new THREE.CylinderGeometry(R * 1.004, R * 1.004, lh, 200, 1, true, -Math.PI, Math.PI * 2),
+    new THREE.MeshPhysicalMaterial({ map: tex(await drawCapsuleWrap(p, tw, thh)), roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.4 }),
+  );
+  sleeve.position.y = H * 0.48;
+  grp.add(sleeve);
+  const cr = childResistant(p);
+  const capH = cr ? 0.27 : 0.23;
+  const cap = ribbedCap(R * (cr ? 0.76 : 0.71), capH, "#F7F6F2");
+  cap.position.y = H + 0.15 + capH / 2;
+  grp.add(cap);
+  if (cr) {
+    // push-and-turn ring: a slightly wider band at the cap's base
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.79, R * 0.79, 0.05, 160), new THREE.MeshPhysicalMaterial({ color: "#ECEBE6", roughness: 0.5 }));
+    ring.position.y = H + 0.155;
+    grp.add(ring);
+  }
+  return grp;
 }
 
 function tex(c) {
@@ -570,6 +721,7 @@ function frame(obj, aspect, fill = 0.86, fov = 20) {
 }
 
 async function heroObject(p, shape) {
+  if (p && p.capsule) return buildCapsuleBottle(p);
   if (shape === "carton" || shape === "stick" || shape === "melt") return buildSachet(p, shape);
   return buildJar(p, shape);
 }
@@ -680,7 +832,7 @@ async function render({ slug, blank, view = "front", frame: fi = 0, frames = 36,
     } else if (view === "back") obj.rotation.y = Math.PI - 0.22;
     else if (view === "macro") {
       obj.rotation.set(0.18, shape === "bottle" || shape === "tub" ? -0.05 : -0.62, 0.42);
-      scene.background = new THREE.Color(p.need.shade);
+      scene.background = new THREE.Color(p.capsule ? "#E9EEF6" : p.need.shade);
     } else obj.rotation.y = shape === "bottle" || shape === "tub" ? -0.25 : -0.3;
   }
 

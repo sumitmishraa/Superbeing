@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { NEED_BY_ID, PRODUCTS, PRODUCT_BY_SLUG, type NeedId } from "@/data/products";
-import { packAlt, packSrc } from "@/lib/media";
+import { NEED_TILE, packAlt, packSrc } from "@/lib/media";
 import { COD_FEE } from "@/lib/pricing";
 import { DISCLAIMER } from "@/lib/compliance";
 import { JsonLd } from "@/lib/jsonld";
@@ -9,15 +9,19 @@ import { Icon } from "@/components/ui";
 
 /* ───────── Shop by need: real-life photo tiles on the navy band ───────── */
 
-const NEED_TILES: { need: NeedId; lead: string; img: string; alt: string }[] = [
-  { need: "gut", lead: "bloat-gut-reset", img: "/media/v5/need-gut.webp", alt: "A woman stirring a glass of water in a sunlit kitchen" },
-  { need: "sleep", lead: "night-recovery-magnesium", img: "/media/v5/need-sleep.webp", alt: "A man reading on the edge of his bed in the evening" },
-  { need: "stress", lead: "stresscalm-nutrition", img: "/media/v5/need-stress.webp", alt: "A woman breathing slowly on her balcony with a cup of tea" },
-  { need: "foundational", lead: "indian-vegetarian-complete", img: "/media/v5/need-foundational.webp", alt: "A family sharing a vegetarian lunch of roti, dal and sabzi" },
-  { need: "hydration", lead: "hydra-move", img: "/media/v5/need-hydration.webp", alt: "A man drinking water mid-run at sunrise" },
-  { need: "beauty", lead: "hair-root", img: "/media/v5/need-beauty.webp", alt: "A woman with natural skin touching her cheek" },
-  { need: "muscle", lead: "massbuild", img: "/media/v5/need-muscle.webp", alt: "A man doing a dumbbell row at home" },
-];
+const NEED_TILES: { need: NeedId; lead: string; img: string; alt: string }[] = (
+  [
+    ["hair", "hair-root"],
+    ["muscle", "massbuild"],
+    ["stress", "stresscalm-nutrition"],
+    ["foundational", "indian-vegetarian-complete"],
+    ["skin", "super-men-cleartone"],
+    ["womens", "women-monthly-nutrition"],
+  ] as const
+).flatMap(([need, lead]) => {
+  const t = NEED_TILE[need];
+  return t ? [{ need, lead, img: t.src, alt: t.alt }] : [];
+});
 
 export function ShopByNeed() {
   return (
@@ -75,9 +79,9 @@ export function ShopByNeed() {
 /* ───────── How it works: three steps beside one real routine photo ───────── */
 
 const STEPS = [
-  { n: "01", title: "Pick one need", body: "Start from the problem, not a catalogue: gut, sleep, stress, hair, heat. Or answer three questions and we'll suggest where to start." },
-  { n: "02", title: "Take it with your day", body: "One sachet, melt or capsule at the time on the pack. Stir into water, take with food or before bed, as the label says." },
-  { n: "03", title: "Give it four to eight weeks", body: "Nutrition works slowly and quietly. Take it daily alongside good food, then check in with how your days feel. Start small with a trial pack." },
+  { n: "01", title: "Pick one need", body: "Start from the problem, not a catalogue: hair, stress, strength, skin, vegetarian gaps or your monthly cycle. Or answer three questions and we'll suggest where to start." },
+  { n: "02", title: "Two capsules a day", body: "With breakfast and dinner, or both before bed for MassBuild, as the label says. Each capsule holds a powder and coated bead groups, so there is nothing to mix." },
+  { n: "03", title: "Give it eight weeks", body: "Nutrition works slowly and quietly. Take it daily alongside good food, then check in with how your days feel. Subscribe to save 15% and never run out." },
 ];
 
 export function HowItWorks() {
@@ -97,7 +101,7 @@ export function HowItWorks() {
           </h2>
           <ol className="mt-8 space-y-3" data-stagger>
             {STEPS.map((s) => (
-              <li key={s.n} className="relative overflow-hidden rounded-3xl bg-white p-6 shadow-[var(--shadow-soft)] ring-1 ring-line/60">
+              <li key={s.n} className="relative overflow-hidden rounded-3xl bg-surface p-6 shadow-[var(--shadow-soft)] ring-1 ring-line/60">
                 <span aria-hidden className="absolute -top-3 right-4 font-display text-[4.5rem] leading-none font-extrabold tracking-[-0.05em] text-accent-soft">
                   {s.n}
                 </span>
@@ -117,7 +121,7 @@ export function HowItWorks() {
 const FAQS = [
   {
     q: "What is Superbeing?",
-    a: "Superbeing Nutrition is an Indian food-supplement brand by Nuvexa Biotech. Each formula is built for one everyday need, such as digestive comfort, sleep quality or hydration, and every active ingredient and its dose is printed on the front of the pack.",
+    a: "Superbeing Nutrition is an Indian food-supplement brand by Nuvexa Biotech. Each formula is built for one everyday need, such as hair, stress, strength, skin, vegetarian nutrition gaps or a woman's monthly needs, and every active ingredient and its dose is printed on the pack.",
   },
   {
     q: "How do I choose the right formula?",
@@ -125,7 +129,7 @@ const FAQS = [
   },
   {
     q: "How long before I notice anything?",
-    a: "Nutrition is not instant. Take your formula daily as the label directs for four to eight weeks, alongside a balanced diet, before you judge how it fits your routine. Trial packs let you start small.",
+    a: "Nutrition is not instant. Take your formula daily as the label directs for four to eight weeks, alongside a balanced diet, before you judge how it fits your routine. A subscription saves 15% and you can skip or pause it any month.",
   },
   {
     q: "Can I take Superbeing with my medicines?",
@@ -137,7 +141,19 @@ const FAQS = [
   },
   {
     q: "Are the products vegetarian?",
-    a: "Most are vegetarian, and every pack carries the FSSAI green or brown mark. A few use fish oil or other non-vegetarian sources; these are marked clearly on the product card and page.",
+    a: "Yes. All six are vegetarian: clear HPMC capsule shells, algal DHA and vegan vitamin D3, with the FSSAI green mark on every bottle.",
+  },
+  {
+    q: "What is a hybrid-fill capsule?",
+    a: "Each capsule holds a fast-dissolving powder plus two or three groups of tiny coated beads. Ingredients that work best apart, like iron and zinc, sit in different beads. The bead groups are colour-coded with natural colours, and each is made and tested on its own.",
+  },
+  {
+    q: "How does the monthly subscription work?",
+    a: "Choose monthly auto-delivery on any product, or build a mix on the Subscribe page. You save 15%, pay by UPI Autopay, and get a WhatsApp message three days before each dispatch so you can ship, skip or pause.",
+  },
+  {
+    q: "Do you take bulk or business orders?",
+    a: "Yes, for corporate wellness, gyms, clinics, stores and gifting, from 10 bottles per product with a GST invoice. Send an enquiry on the Bulk orders page and we reply with a quote.",
   },
 ];
 
@@ -166,7 +182,7 @@ export function HomeFAQ() {
             .
           </p>
         </div>
-        <div className="divide-y divide-line rounded-[1.75rem] bg-white px-6 shadow-[var(--shadow-soft)] ring-1 ring-line/60" data-stagger>
+        <div className="divide-y divide-line rounded-[1.75rem] bg-surface px-6 shadow-[var(--shadow-soft)] ring-1 ring-line/60" data-stagger>
           {FAQS.map((f, i) => (
             <details key={f.q} className="group py-5" open={i === 0}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[1.0625rem] font-semibold text-charcoal [&::-webkit-details-marker]:hidden">
@@ -187,7 +203,7 @@ export function HomeFAQ() {
 /* ───────── Final call to action ───────── */
 
 export function FinalCTA() {
-  const packs = ["bloat-gut-reset", "night-recovery-magnesium", "hydra-move"].map((s) => PRODUCT_BY_SLUG[s]).filter(Boolean);
+  const packs = ["hair-root", "massbuild", "indian-vegetarian-complete"].map((s) => PRODUCT_BY_SLUG[s]).filter(Boolean);
   return (
     <section aria-labelledby="cta-title" className="wrap pb-[clamp(3.5rem,2rem+5vw,6.5rem)]">
       <div className="relative isolate overflow-hidden rounded-[2.25rem] bg-[radial-gradient(70%_90%_at_90%_100%,#5e9ff2_0%,#2f66d6_40%,#032859_100%)] px-6 py-14 text-white md:px-14 md:py-20">

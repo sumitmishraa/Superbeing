@@ -53,11 +53,8 @@ export const RIGS: Record<Model, ModelRig> = {
     spots: [
       { id: "hair", area: "Hair", problem: "More hair in the brush?", slug: "hair-root", goal: "hair", theta: 180, y: 7, r: 3 },
       { id: "mind", area: "Mind", problem: "Wired all day, tired at night?", slug: "stresscalm-nutrition", goal: "calm", theta: 70, y: 11, r: 3.5 },
-      { id: "skin", area: "Skin", problem: "Skin feeling dry or dull?", slug: "collagen-glow-matrix", goal: "skin", theta: -28, y: 15.5, r: 3 },
       { id: "basics", area: "Daily basics", problem: "Gaps on a vegetarian plate?", slug: "indian-vegetarian-complete", goal: "daily-basics", theta: 0, y: 27, r: 5 },
-      { id: "gut", area: "Gut", problem: "Bloated after meals?", slug: "bloat-gut-reset", goal: "gut-comfort", theta: -5, y: 41, r: 4 },
       { id: "cycle", area: "Monthly", problem: "Low on iron through your cycle?", slug: "women-monthly-nutrition", goal: "monthly", theta: 22, y: 48.5, r: 4 },
-      { id: "hydration", area: "Hydration", problem: "Drained by the heat?", slug: "hydra-move", goal: "hydrate", theta: -90, y: 58, r: 15 },
     ],
   },
   him: {
@@ -68,13 +65,10 @@ export const RIGS: Record<Model, ModelRig> = {
     bg: "#c4ccd3",
     alt: "A man with a grey beard in a navy sleeveless top and shorts, turning slowly on the spot",
     spots: [
-      { id: "focus", area: "Focus", problem: "Foggy after forty?", slug: "brain-age-40-plus", goal: "focus", theta: 50, y: 9.5, r: 3 },
-      { id: "sleep", area: "Sleep", problem: "Hard to switch off at night?", slug: "night-recovery-magnesium", goal: "wind-down", theta: 180, y: 18, r: 3 },
-      { id: "heart", area: "Heart & brain", problem: "Not much fish in your diet?", slug: "omega-precision", goal: "daily-basics", theta: 25, y: 25, r: 6 },
+      { id: "skin", area: "Skin", problem: "Skin feeling dry or sun-stressed?", slug: "super-men-cleartone", goal: "skin", theta: -30, y: 12.5, r: 3 },
+      { id: "mind", area: "Mind", problem: "Hard to switch off at night?", slug: "stresscalm-nutrition", goal: "wind-down", theta: 180, y: 18, r: 3 },
+      { id: "basics", area: "Daily basics", problem: "Gaps on a vegetarian plate?", slug: "indian-vegetarian-complete", goal: "daily-basics", theta: 25, y: 25, r: 6 },
       { id: "muscle", area: "Muscle", problem: "Training hard, recovering slowly?", slug: "massbuild", goal: "strength", theta: 85, y: 28, r: 17 },
-      { id: "gut", area: "Gut", problem: "Heavy after meals?", slug: "bloat-gut-reset", goal: "gut-comfort", theta: -5, y: 41, r: 4 },
-      { id: "fullness", area: "Fullness", problem: "Snacking between meals?", slug: "satiety-craving-control", goal: "feel-fuller", theta: -40, y: 45, r: 7 },
-      { id: "hydration", area: "Hydration", problem: "Heavy sweat, no sugar?", slug: "hydra-zero", goal: "hydrate", theta: -90, y: 52, r: 18 },
     ],
   },
 };

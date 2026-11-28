@@ -50,17 +50,14 @@ function MegaMenu({ label, href, children }: { label: string; href: string; chil
   );
 }
 
-const SHOP_FORMATS = [
-  ["sachet", "Powder sachets"],
-  ["stick", "Stick sachets"],
-  ["melt", "Mouth melts"],
-  ["tablet", "Tablets"],
-  ["softgel", "Softgels"],
+const SHOP_LINES = [
+  ["men", "For him"],
+  ["women", "For her"],
+  ["everyone", "Unisex"],
 ];
-const FEATURED = ["bloat-gut-reset", "night-recovery-magnesium"].map((slug) => PRODUCT_BY_SLUG[slug]);
-const RANGE_NEEDS = ["gut", "sleep", "stress", "hydration", "beauty"] as const;
+const FEATURED = ["hair-root", "massbuild"].map((slug) => PRODUCT_BY_SLUG[slug]).filter(Boolean);
 
-/** "Shop": by need, by format, and two featured products. */
+/** "Shop": by need, by line, ways to buy, and two featured products. */
 export function ShopMenu() {
   return (
     <MegaMenu label="Shop" href="/shop">
@@ -78,18 +75,23 @@ export function ShopMenu() {
           </ul>
         </div>
         <div className="col-span-3">
-          <p className="label mb-3">Shop by format</p>
+          <p className="label mb-3">Shop by line</p>
           <ul className="grid gap-1.5">
-            {SHOP_FORMATS.map(([format, label]) => (
-              <li key={format}>
-                <Link href={`/shop?format=${format}`} className="nav-link text-[0.9375rem]">
+            {SHOP_LINES.map(([line, label]) => (
+              <li key={line}>
+                <Link href={`/shop?line=${line}`} className="nav-link text-[0.9375rem]">
                   {label}
                 </Link>
               </li>
             ))}
-            <li className="mt-3">
+          </ul>
+          <p className="label mt-6 mb-3">Ways to buy</p>
+          <ul className="grid gap-1.5">
+            <li><Link href="/subscribe" className="nav-link text-[0.9375rem]">Subscribe and save 15%</Link></li>
+            <li><Link href="/bulk" className="nav-link text-[0.9375rem]">Bulk and business orders</Link></li>
+            <li className="mt-2">
               <Link href="/shop" className="link-u text-[0.9375rem]">
-                Shop all {LIVE_PRODUCTS.length} products
+                Shop all {LIVE_PRODUCTS.length} capsules
               </Link>
             </li>
           </ul>
@@ -108,19 +110,20 @@ export function ShopMenu() {
   );
 }
 
-/** "The Range": five need tiles plus links to the comparison table and FAQs. */
+/** "The Range": one tile per need plus links to the comparison table and FAQs. */
 export function RangeMenu() {
   return (
     <MegaMenu label="The Range" href="/the-range">
-      <div className="grid grid-cols-5 gap-5">
-        {RANGE_NEEDS.map((id) => {
-          const tile = NEED_TILE[id]!;
+      <div className="grid grid-cols-6 gap-4">
+        {NEEDS.map(({ id }) => {
+          const tile = NEED_TILE[id];
+          if (!tile) return null;
           return (
             <Link key={id} href={`/shop?need=${id}`} className="group">
               <span className="relative block aspect-[4/3] overflow-hidden rounded-lg">
                 <Image src={tile.src} alt={tile.alt} fill sizes="240px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
               </span>
-              <span className="mt-2 block font-display text-[1rem] font-semibold text-charcoal uppercase">{NEED_BY_ID[id].name}</span>
+              <span className="mt-2 block font-display text-[0.9375rem] font-semibold text-charcoal">{NEED_BY_ID[id].name}</span>
             </Link>
           );
         })}

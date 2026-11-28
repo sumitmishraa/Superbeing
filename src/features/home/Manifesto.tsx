@@ -7,18 +7,17 @@ import { gsap, reduceMotion, SplitText, useGSAP } from "@/lib/gsap";
 
 /**
  * Three small home sections that carry the brand voice between the commerce blocks:
- *  - TrustRow: the four answers people look for before they buy (delivery, payment, label, trial).
+ *  - TrustRow: the four answers people look for before they buy (delivery, payment, label, subscription).
  *  - Manifesto: a paragraph whose lines fill with ink as you read (after Vaonis).
  *  - CurvedMarquee: label facts set on a curve, pushed by scroll speed (after Henrietta).
  */
 
-const TRIAL_FROM = Math.min(...LIVE_PRODUCTS.flatMap((p) => (p.trialPack ? [p.trialPack.price] : [])));
 
 const TRUST = [
   { k: "Delivery", v: `Free over ₹${FREE_SHIPPING_AT.toLocaleString("en-IN")}`, s: `₹${DELIVERY_FEE} below that. Pincode check at checkout.` },
   { k: "Payment", v: "UPI first", s: "Cards and wallets too. Cash on delivery +₹49. Prices include GST." },
   { k: "Label", v: "Every dose printed", s: "No proprietary blends. The back of the pack is the whole formula." },
-  { k: "Start small", v: Number.isFinite(TRIAL_FROM) ? `Trial packs from ₹${TRIAL_FROM}` : "Trial packs", s: "Half the size, to see if the routine fits you." },
+  { k: "Subscribe", v: "15% off, every month", s: "WhatsApp heads-up before each dispatch. Skip or pause anytime." },
 ];
 
 export function TrustRow() {
@@ -71,7 +70,7 @@ export function Manifesto() {
   );
 }
 
-const CURVE_TEXT = "Every dose on the label · No proprietary blends · Trial packs · From Bengaluru · ";
+const CURVE_TEXT = "Every dose on the label · Hybrid-fill capsules · No proprietary blends · From Bengaluru · ";
 
 export function CurvedMarquee() {
   const root = useRef<SVGSVGElement>(null);

@@ -235,7 +235,7 @@ export function HumanExplorer() {
               <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(255_255_255/0.14),transparent_20%,transparent_74%,rgb(2_29_66/0.35))]" />
             </div>
 
-            <div role="radiogroup" aria-label="Show formulas for" className="absolute top-0 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 rounded-full bg-white p-1 shadow-[var(--shadow-lift)]">
+            <div role="radiogroup" aria-label="Show formulas for" className="absolute top-0 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 rounded-full bg-surface p-1 shadow-[var(--shadow-lift)]">
               {(["her", "him"] as const).map((m) => (
                 <button
                   key={m}
@@ -271,7 +271,7 @@ export function HumanExplorer() {
                   aria-hidden
                   className={`relative grid size-5 place-items-center rounded-full border-2 border-white shadow-[0_2px_10px_rgb(3_40_89/0.45)] transition-transform duration-200 group-hover:scale-125 ${active === s.id ? "scale-125 bg-haldi" : "bg-cobalt"}`}
                 >
-                  <span className="size-1.5 rounded-full bg-white" />
+                  <span className="size-1.5 rounded-full bg-surface" />
                 </span>
               </button>
             ))}
@@ -326,7 +326,7 @@ export function HumanExplorer() {
                 {spot.problem}
               </h2>
               <div data-panel-in className="mt-6 flex gap-4 rounded-3xl bg-white/[0.06] p-4 ring-1 ring-white/10">
-                <Link href={`/products/${p.slug}`} className="relative size-24 shrink-0 overflow-hidden rounded-2xl bg-white sm:size-28">
+                <Link href={`/products/${p.slug}`} className="relative size-24 shrink-0 overflow-hidden rounded-2xl bg-surface sm:size-28">
                   <Image src={packSrc(p)} alt={packAlt(p)} fill sizes="112px" data-pack={p.slug} className="object-contain p-2" />
                 </Link>
                 <div className="min-w-0 flex-1">
@@ -347,7 +347,7 @@ export function HumanExplorer() {
                   <span className="text-[0.8125rem]">{perDayLabel(perServe(p, "standard"))}</span>
                 </p>
                 <div className="flex gap-2">
-                  <Link href={`/products/${p.slug}`} className="btn btn-outline !text-white ![box-shadow:inset_0_0_0_1.5px_rgb(255_255_255/.5)] hover:!bg-white hover:!text-charcoal">
+                  <Link href={`/products/${p.slug}`} className="btn btn-outline !text-white ![box-shadow:inset_0_0_0_1.5px_rgb(255_255_255/.5)] hover:!bg-surface hover:!text-charcoal">
                     View
                   </Link>
                   <AddToCart product={p} />

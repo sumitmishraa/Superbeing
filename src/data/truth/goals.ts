@@ -7,7 +7,7 @@
  * Product lists may include coming-soon SKUs: the UI shows those as "coming soon", never as picks.
  */
 
-import type { Line, NeedId } from "@/data/products";
+import { PRODUCTS, type Line, type NeedId } from "@/data/products";
 
 export type ZoneId = "brain" | "hair" | "skin" | "gut" | "foundations" | "hydration" | "muscle" | "sleep" | "women" | "men";
 
@@ -31,7 +31,7 @@ export interface Goal {
   flag?: "glpArc";
 }
 
-export const GOALS: Goal[] = [
+const ALL_GOALS: Goal[] = [
   {
     id: "gut-comfort", label: "Gut Comfort", headLabel: "Fix My Gut", renameReason: "\"Fix\" implies a cure; the permitted claims are \"supports digestive comfort\" and \"helps reduce bloating\".",
     need: "gut", question: "Bloated or heavy after meals?", slugs: ["bloat-gut-reset", "gut-brain-nutrition", "daily-fibre-gap"], zone: "gut",
@@ -45,7 +45,7 @@ export const GOALS: Goal[] = [
   },
   {
     id: "wind-down", label: "Wind Down & Sleep", headLabel: "Sleep Better", renameReason: "\"Sleep better\" reads as a result claim; the permitted claim is \"supports sleep quality\".",
-    need: "sleep", question: "Hard to wind down at night?", slugs: ["night-recovery-magnesium", "deep-sleep-mouth-melt"], zone: "sleep",
+    need: "stress", question: "Hard to wind down at night?", slugs: ["stresscalm-nutrition", "massbuild", "night-recovery-magnesium"], zone: "sleep",
     food: ["A light dinner, finished early", "Warm haldi milk or a caffeine-free herbal tea", "No coffee or strong chai after 2pm"],
     habits: ["Same bedtime every night, weekends too", "Screens off 30 minutes before bed", "A cool, dark room"],
   },
@@ -83,12 +83,12 @@ export const GOALS: Goal[] = [
     habits: ["Carry a bottle and sip through the day", "Drink before you feel thirsty in the heat"],
   },
   {
-    id: "hair", label: "Hair Goals", need: "beauty", question: "More hair in the brush than usual?", slugs: ["hair-root", "super-men-cleartone"], zone: "hair",
+    id: "hair", label: "Hair Goals", need: "hair", question: "More hair in the brush than usual?", slugs: ["hair-root"], zone: "hair",
     food: ["Protein at every meal (hair is protein)", "Iron-rich foods with vitamin C", "Seeds: pumpkin, sunflower, flax"],
     habits: ["Gentle on wet hair", "Watch stressful months: shedding often follows them"],
   },
   {
-    id: "skin", label: "Skin Goals", need: "beauty", question: "Skin feeling dry, dull or sun-stressed?", slugs: ["collagen-glow-matrix"], zone: "skin", line: "women",
+    id: "skin", label: "Skin Goals", need: "skin", question: "Skin feeling dry, tired or sun-stressed?", slugs: ["super-men-cleartone", "collagen-glow-matrix"], zone: "skin", line: "men",
     food: ["Amla, guava or citrus for vitamin C", "Colourful vegetables", "Enough water through the day"],
     habits: ["Sunscreen every morning", "Sleep: skin repairs overnight"],
   },
@@ -104,7 +104,7 @@ export const GOALS: Goal[] = [
     habits: ["Progressive overload, two to four sessions a week", "Sleep is when muscle recovers"],
   },
   {
-    id: "night-routine", label: "Night Routine", need: "sleep", question: "Want one simple evening ritual?", slugs: ["night-recovery-magnesium", "massbuild", "deep-sleep-mouth-melt"], zone: "sleep",
+    id: "night-routine", label: "Night Routine", need: "muscle", question: "Want one simple evening ritual?", slugs: ["massbuild", "stresscalm-nutrition", "night-recovery-magnesium"], zone: "sleep",
     food: ["Dinner two to three hours before bed", "A warm, caffeine-free drink"],
     habits: ["Dim lights after 9pm", "Same wind-down order every night"],
   },
@@ -128,17 +128,17 @@ export interface Zone {
   blurb: string;
 }
 
-export const ZONES: Zone[] = [
-  { id: "brain", label: "Brain & focus", x: 50, y: 8, h: 1.68, side: 0, goals: ["calm", "focus"], blurb: "Stress, calm and focus." },
+const ALL_ZONES: Zone[] = [
+  { id: "brain", label: "Stress & calm", x: 50, y: 8, h: 1.68, side: 0, goals: ["calm", "wind-down"], blurb: "Stress, calm and winding down." },
   { id: "hair", label: "Hair & scalp", x: 58, y: 4, h: 1.79, side: 0.06, goals: ["hair"], blurb: "Shedding and hair nutrition." },
-  { id: "skin", label: "Skin", x: 38, y: 13, h: 1.58, side: -0.09, goals: ["skin"], blurb: "Elasticity and hydration." },
+  { id: "skin", label: "Skin", x: 38, y: 13, h: 1.58, side: -0.09, goals: ["skin"], blurb: "Antioxidant support and hydration." },
   { id: "hydration", label: "Hydration", x: 62, y: 22, h: 1.42, side: 0.14, goals: ["hydrate"], blurb: "Heat, sweat and electrolytes." },
-  { id: "foundations", label: "Whole-body basics", x: 50, y: 31, h: 1.3, side: 0, goals: ["daily-basics"], blurb: "Iron, B12, D3 and omega-3." },
+  { id: "foundations", label: "Whole-body basics", x: 50, y: 31, h: 1.3, side: 0, goals: ["daily-basics"], blurb: "Iron, B12, D3, DHA and zinc." },
   { id: "gut", label: "Gut", x: 50, y: 44, h: 1.05, side: 0, goals: ["gut-comfort", "more-fibre", "feel-fuller"], blurb: "Bloating, fibre and fullness." },
   { id: "muscle", label: "Muscle & strength", x: 27, y: 36, h: 1.2, side: -0.24, goals: ["strength", "fuller-stronger"], blurb: "Training and recovery." },
   { id: "sleep", label: "Sleep & recovery", x: 40, y: 6, h: 1.74, side: -0.07, goals: ["wind-down", "night-routine"], blurb: "Winding down and overnight recovery." },
-  { id: "women", label: "Women's routine", x: 44, y: 52, h: 0.95, side: -0.06, goals: ["monthly", "hair", "skin"], blurb: "Monthly nutrition, hair and skin." },
-  { id: "men", label: "Men's routine", x: 56, y: 52, h: 0.95, side: 0.06, goals: ["strength", "night-routine"], blurb: "Strength, recovery and night routine." },
+  { id: "women", label: "Women's routine", x: 44, y: 52, h: 0.95, side: -0.06, goals: ["monthly", "hair"], blurb: "Monthly nutrition and hair." },
+  { id: "men", label: "Men's routine", x: 56, y: 52, h: 0.95, side: 0.06, goals: ["strength", "night-routine", "skin"], blurb: "Strength, recovery and skin." },
 ];
 
 export interface World {
@@ -154,7 +154,7 @@ export interface World {
 }
 
 /** Lifestyle worlds (Module 4) and life moments (Module 31). Situation → action → food → product if relevant. */
-export const WORLDS: World[] = [
+const ALL_WORLDS: World[] = [
   { id: "hot-day", label: "Hot Day", situation: "It's 38°C and you're out for hours.", actions: ["Sip water every 20 minutes", "Stay in shade between 12 and 3", "Light, loose clothing"], food: ["Nimbu paani with salt", "Chaas", "Watermelon, cucumber"], slugs: ["hydra-zero", "hydra-heat"], goal: "hydrate", accent: "#86C3CA" },
   { id: "gym", label: "Gym", situation: "Training in under an hour.", actions: ["Warm up properly", "Track your lifts, not just the session"], food: ["Carbs 1–2 hours before", "Protein within two hours after"], slugs: ["hydra-move", "massbuild"], goal: "strength", accent: "#A8603F" },
   { id: "running", label: "Running", situation: "Long run or race day.", actions: ["Weigh yourself before and after to see sweat loss", "Start hydrated"], food: ["Banana before", "Salted snacks on long runs"], slugs: ["hydra-move"], goal: "hydrate", accent: "#62A7B0" },
@@ -169,6 +169,20 @@ export const WORLDS: World[] = [
   { id: "active-40", label: "Active 40+", situation: "Staying strong and sharp after forty.", actions: ["Strength training twice a week", "Balance work"], food: ["Protein at every meal", "Calcium and vitamin D"], slugs: ["brain-age-40-plus", "omega-precision", "massbuild"], goal: "focus", accent: "#B39E77" },
   { id: "healthy-ageing", label: "Healthy Ageing", situation: "Ageing well, eating well.", actions: ["Daily walk", "Social time counts too"], food: ["Varied, colourful plate", "Fermented foods"], slugs: ["omega-precision", "indian-vegetarian-complete"], goal: "daily-basics", accent: "#869C6C" },
 ];
+
+/** Only what the site sells today: off-range slugs are dropped, and goals, zones and worlds left empty disappear. */
+const ON_SALE = new Set(PRODUCTS.map((p) => p.slug));
+
+export const GOALS: Goal[] = ALL_GOALS.map((g) => ({ ...g, slugs: g.slugs.filter((s) => ON_SALE.has(s)) })).filter(
+  (g) => g.flag || g.slugs.length > 0,
+);
+const GOAL_IDS = new Set(GOALS.map((g) => g.id));
+
+export const ZONES: Zone[] = ALL_ZONES.map((z) => ({ ...z, goals: z.goals.filter((id) => GOAL_IDS.has(id)) })).filter((z) => z.goals.length > 0);
+
+export const WORLDS: World[] = ALL_WORLDS.map((w) => ({ ...w, slugs: w.slugs.filter((s) => ON_SALE.has(s)) })).filter(
+  (w) => w.slugs.length > 0 && (!w.goal || GOAL_IDS.has(w.goal)),
+);
 
 export const GOAL_BY_ID = Object.fromEntries(GOALS.map((g) => [g.id, g])) as Record<string, Goal>;
 export const ZONE_BY_ID = Object.fromEntries(ZONES.map((z) => [z.id, z])) as Record<ZoneId, Zone>;

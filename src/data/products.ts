@@ -1,5 +1,5 @@
 /**
- * Superbeing Phase-1 catalogue — single source of truth.
+ * Superbeing Phase-1 catalogue: single source of truth.
  * Source: SUPERBEING_Phase-1_Portfolio_Marketing_Brief_02.11.2026 (SKU Portfolio + Claims & Guardrails).
  *
  * Compliance rules for anyone editing this file:
@@ -7,9 +7,12 @@
  * - Never add "NOT permitted" language, competitor names or GLP-1 drug names anywhere in the site.
  * - `coming-soon` products render name and format only: no claims, no formula, no pack artwork, no add-to-cart.
  * - `hidden` products (GLP Arc™ range: GLP-linked naming is blocked pending regulatory opinion) never render.
- * - Blocked per the Superbeing compliance check: U05, U10, U12, U15, U16–U18, W02, M01, M03.
- * - PRICES ARE PLACEHOLDERS (the brief has none). Hydra pack counts are placeholders too.
+ * - Blocked per the Superbeing compliance check: U05, U10, U12, U15, U16-U18, W02, M03.
+ * - v6 (28 Nov 2026): the site sells only the six capsules in ./capsules.ts, at the team's MRPs.
+ *   Every other SKU below stays in code for later but is not shown (see PRODUCTS).
  */
+
+import { CAPSULE_RANGE, CAPSULE_SLUGS, type CapsuleDesign } from "./capsules";
 
 export type NeedId =
   | "gut"
@@ -22,7 +25,9 @@ export type NeedId =
   | "beauty"
   | "womens"
   | "overnight"
-  | "muscle";
+  | "muscle"
+  | "skin"
+  | "hair";
 
 export type Line = "everyone" | "women" | "men";
 export type PackShape = "carton" | "stick" | "bottle" | "tub" | "melt";
@@ -73,6 +78,8 @@ export interface Product {
   /** Not shown anywhere on the site (e.g. naming under regulatory review). */
   hidden?: boolean;
   trialPack?: { packCount: string; price: number };
+  /** Hybrid-fill capsule design: fast powder plus coated bead groups (v6 range). */
+  capsule?: CapsuleDesign;
 }
 
 export interface Need {
@@ -90,21 +97,21 @@ export interface Need {
 const ALL_NEEDS: Need[] = [
   { id: "gut", name: "Gut & digestion", short: "Gut", colour: "#A7BC8E", shade: "#869C6C", ink: "#131313", question: "Bloating after meals, or not enough fibre in the day?" },
   { id: "sleep", name: "Sleep & recovery", short: "Sleep", colour: "#8F9CC6", shade: "#7180AE", ink: "#131313", question: "Trouble winding down, or waking up still tired?" },
-  { id: "stress", name: "Stress & focus", short: "Stress", colour: "#D9946A", shade: "#BF774D", ink: "#131313", question: "Wired all day, or foggy after forty?" },
-  { id: "foundational", name: "Daily foundations", short: "Foundations", colour: "#E2BE57", shade: "#C9A33A", ink: "#131313", question: "A vegetarian plate with gaps you can name?" },
+  { id: "stress", name: "Stress & sleep", short: "Stress", colour: "#D9946A", shade: "#BF774D", ink: "#131313", question: "Wired all day, or foggy after forty?" },
+  { id: "foundational", name: "Vegetarian gaps", short: "Veg gaps", colour: "#E2BE57", shade: "#C9A33A", ink: "#131313", question: "A vegetarian plate with gaps you can name?" },
   { id: "weight", name: "Weight management", short: "Weight", colour: "#CDB994", shade: "#B39E77", ink: "#131313", question: "Want to feel fuller at meals?" },
   { id: "hydration", name: "Hydration", short: "Hydration", colour: "#86C3CA", shade: "#62A7B0", ink: "#131313", question: "Indian heat, heavy sweat, or no sugar at all?" },
   { id: "glp", name: "GLP Arc™ system", short: "GLP Arc™", colour: "#9FA8A2", shade: "#838C86", ink: "#131313", question: "Working through a weight programme in three stages?" },
   { id: "beauty", name: "Hair, skin & beauty", short: "Hair & skin", colour: "#E9A9B8", shade: "#D18A9C", ink: "#131313", question: "More hair in the brush, or skin that feels dry?" },
-  { id: "womens", name: "Women's health", short: "Women's health", colour: "#B5677F", shade: "#984D64", ink: "#FFFFFF", question: "Iron and nutrition across your monthly cycle?" },
+  { id: "womens", name: "Women's monthly", short: "Women's monthly", colour: "#B5677F", shade: "#984D64", ink: "#FFFFFF", question: "Iron and nutrition across your monthly cycle?" },
   { id: "overnight", name: "Overnight metabolic", short: "Overnight", colour: "#4E5788", shade: "#3B4370", ink: "#FFFFFF", question: "Late-night cravings and restless sleep?" },
-  { id: "muscle", name: "Muscle & strength", short: "Muscle", colour: "#A8603F", shade: "#8B4A2D", ink: "#FFFFFF", question: "Training hard and recovering slowly?" },
+  { id: "muscle", name: "Strength & recovery", short: "Strength", colour: "#A8603F", shade: "#8B4A2D", ink: "#FFFFFF", question: "Training hard and recovering slowly?" },
+  { id: "skin", name: "Skin support", short: "Skin", colour: "#D9A46C", shade: "#BE8750", ink: "#131313", question: "Skin that feels dry, tired or sun-stressed?" },
+  { id: "hair", name: "Hair", short: "Hair", colour: "#C98A9A", shade: "#AF6E7F", ink: "#131313", question: "More hair in the brush than there used to be?" },
 ];
 
 export const NEED_BY_ID = Object.fromEntries(ALL_NEEDS.map((n) => [n.id, n])) as Record<NeedId, Need>;
 
-/** Needs that have at least one product on the site. */
-export const NEEDS = ALL_NEEDS.filter((n) => n.id !== "glp");
 
 const IMMUNO = "If you are immunocompromised, consult your doctor before use (contains live cultures).";
 const IRON_BOX =
@@ -124,7 +131,7 @@ const ALL_PRODUCTS: Product[] = [
       "Supports gut health",
       "Helps reduce bloating",
       "Supports digestive comfort",
-      "Prebiotic fibre — Low FODMAP",
+      "Prebiotic fibre, Low FODMAP",
       "Supports beneficial gut bacteria",
     ],
     format: "Powder sachet, stirred into 200ml water, with a mild fizz",
@@ -485,7 +492,7 @@ const ALL_PRODUCTS: Product[] = [
     claims: [
       "Supports nutritional gaps in Indian vegetarian diets",
       "Contains Ferrochel® Iron Bisglycinate for better tolerability",
-      "Contains life'sDHA® algal DHA — vegetarian omega-3 from the original source",
+      "Contains life'sDHA® algal DHA, vegetarian omega-3 from the original source",
     ],
     format: "Film-coated tablet",
     shape: "bottle",
@@ -541,7 +548,7 @@ const ALL_PRODUCTS: Product[] = [
       "Supports cardiovascular and brain health",
       "Contains MEG-3® IFOS 5-Star Certified Fish Oil",
       "Protected by AstaReal® astaxanthin antioxidant system",
-      "No fishy repeat — enteric coated",
+      "No fishy repeat, enteric coated",
     ],
     format: "Enteric-coated softgel",
     shape: "tub",
@@ -1365,8 +1372,14 @@ const ALL_PRODUCTS: Product[] = [
   },
 ];
 
-/** Everything the site may show. Hidden SKUs are removed here, before any page sees them. */
-export const PRODUCTS = ALL_PRODUCTS.filter((p) => !p.hidden);
+/** The full catalogue: the v6 capsule range replaces the earlier entries with the same slug. */
+const CATALOGUE: Product[] = [...CAPSULE_RANGE, ...ALL_PRODUCTS.filter((p) => !CAPSULE_SLUGS.has(p.slug))];
+
+/** Everything the site may show: the six capsules. Hidden and off-range SKUs are removed here, before any page sees them. */
+export const PRODUCTS = CATALOGUE.filter((p) => !p.hidden && CAPSULE_SLUGS.has(p.slug));
+
+/** Needs that have at least one product on the site, in range order. */
+export const NEEDS = [...new Set(PRODUCTS.map((p) => p.need))].map((id) => NEED_BY_ID[id]);
 
 /** Products that can be bought today (everything visible except coming-soon). */
 export const LIVE_PRODUCTS = PRODUCTS.filter((p) => p.status === "live");

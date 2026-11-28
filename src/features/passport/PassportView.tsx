@@ -38,7 +38,7 @@ export function PassportView({ sku, batch }: { sku: string; batch: string }) {
           ["Packaging version", b.packagingVersion],
           ["Manufacturer", b.manufacturer],
           ["FSSAI licence", b.fssaiLicence],
-          ["Barcode", BARCODE_FOR[p.slug] ?? "—"],
+          ["Barcode", BARCODE_FOR[p.slug] ?? "Pending"],
           ["How to take", ROUTINE_META[p.slug]?.note ?? p.howToTake],
         ].map(([k, v]) => (
           <div key={k}>

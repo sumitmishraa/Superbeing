@@ -28,6 +28,8 @@ export interface CreateOrderBody {
   address: { name: string; phone: string; line1: string; city: string; state: string; pin: string };
   gstin?: string;
   giftNote?: string;
+  /** Opt-in to WhatsApp heads-ups before each subscription dispatch (and other order updates). */
+  whatsappAlerts?: boolean;
   attribution?: { source?: string; campaign?: string; creator?: string; referral?: string };
 }
 
@@ -65,6 +67,7 @@ export async function createOrder(userId: string, body: CreateOrderBody) {
 
   const isCod = payment === "cod" || payment === "partial-cod";
   if (isCod && !svc.cod) return { error: "Cash on delivery isn't available for this PIN code. Please pay online." };
+  if (isCod && lines.some((l) => l.subscribe)) return { error: "Monthly auto-delivery is paid by UPI Autopay, so cash on delivery isn't available for it. Pay online, or switch those items to one-time." };
   if (isCod && bill.total > svc.codLimit) return { error: `Cash on delivery is available up to ₹${svc.codLimit}. Please pay online or use part-prepaid.` };
 
   let referralCode: string | null = null;
@@ -116,10 +119,12 @@ export async function createOrder(userId: string, body: CreateOrderBody) {
     let subscriptionId: string | null = null;
     if (l.subscribe) {
       subscriptionId = newId("sub");
-      await db.insert(schema.subscriptions).values({ id: subscriptionId, userId, slug: l.slug, option: l.option, qty: l.qty, everyDays: Math.round((count / per) * l.qty), nextShipAt: new Date(eta + (count / per) * l.qty * 864e5 - 5 * 864e5).toISOString(), status: "active", createdAt: at });
+      await db.insert(schema.subscriptions).values({ id: subscriptionId, userId, slug: l.slug, option: l.option, qty: l.qty, everyDays: Math.round((count / per) * l.qty), nextShipAt: new Date(eta + (count / per) * l.qty * 864e5 - 5 * 864e5).toISOString(), status: "active", createdAt: at, whatsappAlerts: body.whatsappAlerts === true });
     }
     await db.insert(schema.pantry).values({ id: newId("pan"), userId, slug: l.slug, label: p.name, brand: "Superbeing", servingsTotal: count * l.qty, servingsPerDay: per, startedAt: new Date(eta).toISOString(), unopened: Math.max(0, l.qty - 1), status: "active", source: "order", subscriptionId, createdAt: at });
   }
+  if (body.whatsappAlerts === true)
+    await db.insert(schema.consents).values({ userId, whatsapp: true, updatedAt: at }).onConflictDoUpdate({ target: schema.consents.userId, set: { whatsapp: true, updatedAt: at } });
   if (referralCode) {
     const ref = await db.query.users.findFirst({ where: eq(schema.users.referralCode, referralCode) });
     if (ref) await db.insert(schema.referrals).values({ id: newId("ref"), referrerId: ref.id, code: referralCode, refereeId: userId, status: "ordered", orderId: id, createdAt: at });

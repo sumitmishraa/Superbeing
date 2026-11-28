@@ -6,7 +6,7 @@ import { CONTACT_FAQ } from "./faq";
 
 /** /contact: address and email, the contact form, and common questions. Server-rendered except the form. */
 export function ContactPage() {
-  const shown = PRODUCT_BY_SLUG["daily-fibre-gap"];
+  const shown = PRODUCT_BY_SLUG["indian-vegetarian-complete"];
   return (
     <>
       <section className="wrap grid gap-10 pt-10 pb-20 md:grid-cols-12 md:gap-6 md:pt-16" aria-labelledby="contact-title">

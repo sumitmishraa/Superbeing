@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { NEED_BY_ID, formatINR, type Product } from "@/data/products";
 import { doseFor, packAlt, plinthSrc, priceRange } from "@/lib/media";
-import { perDayLabel, perServe } from "@/lib/pricing";
+import { perDayLabel, perServe, unitPrice } from "@/lib/pricing";
 import { useStore } from "@/lib/store";
 import { Icon } from "./icons";
 import { WishlistButton } from "./WishlistButton";
@@ -15,8 +15,8 @@ const ROUND_ACTION = "grid size-9 place-items-center rounded-full bg-snow text-c
 /**
  * Product tile (v5): white card, plinth shot that turns to the back of the pack on hover, need tag,
  * wishlist / quick view icons, name, one-line benefit, the lead active with its printed dose, price
- * with price per day, and an always-visible Add. No stars and no MRP: neither exists yet, so
- * neither is shown. `featured` adds Quick view beside Add.
+ * (the MRP, incl. of all taxes) with price per day and the subscriber price, and an always-visible Add.
+ * No stars: there are no verified reviews yet, so none are shown. `featured` adds Quick view beside Add.
  */
 export function ProductCard({ product: p, priority, featured }: { product: Product; priority?: boolean; featured?: boolean }) {
   const live = p.status === "live";
@@ -27,7 +27,7 @@ export function ProductCard({ product: p, priority, featured }: { product: Produ
   const leadDose = live && lead ? doseFor(p, lead) : null;
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-white shadow-[var(--shadow-soft)] ring-1 ring-line/60 transition-shadow duration-300 hover:shadow-[var(--shadow-lift)]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-surface shadow-[var(--shadow-soft)] ring-1 ring-line/60 transition-shadow duration-300 hover:shadow-[var(--shadow-lift)]">
       <div className="relative overflow-hidden bg-[linear-gradient(180deg,#eef3fc,#e3ecfa)]">
         <Link href={`/products/${p.slug}`} className="relative block aspect-square" aria-label={`${p.name}, ${live ? priceRange(p, formatINR) : "coming soon"}`}>
           <Image
@@ -83,7 +83,8 @@ export function ProductCard({ product: p, priority, featured }: { product: Produ
             {live ? (
               <>
                 <strong className="block text-[1.0625rem] font-semibold text-charcoal">{priceRange(p, formatINR)}</strong>
-                {perDayLabel(perServe(p, "standard"))}
+                MRP · {perDayLabel(perServe(p, "standard"))}
+                <span className="block text-save">{formatINR(unitPrice(p, "standard", true))} with Subscribe</span>
               </>
             ) : (
               "Coming soon"

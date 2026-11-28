@@ -352,7 +352,7 @@ export function TruthPanel({ p }: { p: Product }) {
                       <span className="block text-[0.75rem] text-graphite">{l.group}{l.role === "base" ? " · base" : ""}</span>
                     </td>
                     <td className="tnum p-3 align-top font-semibold text-charcoal">{l.dose}</td>
-                    <td className="p-3 align-top text-body">{l.purpose || "—"}</td>
+                    <td className="p-3 align-top text-body">{l.purpose || ""}</td>
                     <td className="p-3 align-top text-[0.75rem] text-graphite">Pending science review</td>
                   </tr>
                 ))}

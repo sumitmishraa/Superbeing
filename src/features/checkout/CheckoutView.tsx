@@ -51,6 +51,8 @@ function Checkout() {
   const placeOrder = useStore((s) => s.placeOrder);
   const [delivery, setDelivery] = useState<Delivery>("standard");
   const [payment, setPayment] = useState<PayChoice>("upi");
+  const [alerts, setAlerts] = useState(false);
+  const hasSubscription = useStore((s) => s.cart.some((l) => l.subscribe));
   const { lines, bill } = useBill(delivery, payment);
   const [f, setF] = useState<CheckoutForm>(initialForm);
   const [errors, setErrors] = useState<CheckoutErrors>({});
@@ -127,7 +129,7 @@ function Checkout() {
       pin: cleanPin(f.pin)!,
     };
     const { cart, coupon } = useStore.getState();
-    api<{ order: OrderRow; nextStep: "pay" | "confirm-cod" }>("/api/orders", { body: { lines: cart, coupon, delivery, payment, address, giftNote: gift ? giftNote : undefined, attribution: attribution() } })
+    api<{ order: OrderRow; nextStep: "pay" | "confirm-cod" }>("/api/orders", { body: { lines: cart, coupon, delivery, payment, address, giftNote: gift ? giftNote : undefined, whatsappAlerts: hasSubscription && alerts, attribution: attribution() } })
       .then((r) => {
         track("order_placed", { payment, total: r.order.total });
         if (r.nextStep === "pay") setServerOrder(r.order);
@@ -184,6 +186,19 @@ function Checkout() {
             </p>
           )}
           <PaymentOptions value={payment} onChange={setPayment} pin={pinInfo} total={bill.total} />
+          {hasSubscription && (
+            <div className="mt-5 rounded-2xl bg-off p-4 ring-1 ring-line">
+              <p className="font-semibold text-charcoal">Monthly auto-delivery</p>
+              <p className="mt-1 text-[0.875rem] text-body">
+                Your monthly items renew by UPI Autopay. You approve the mandate once in your UPI app; each month it charges only that month&apos;s order.
+                {payment === "cod" || payment === "partial-cod" ? " Cash on delivery can't be used for monthly items: please choose UPI or card." : ""}
+              </p>
+              <label className="check mt-3 !py-0 text-[0.875rem]">
+                <input type="checkbox" checked={alerts} onChange={(e) => setAlerts(e.target.checked)} />
+                Send me a WhatsApp heads-up 3 days before each dispatch, so I can ship, skip or pause. (Recommended)
+              </label>
+            </div>
+          )}
           {orderError && (
             <p className="mt-4 rounded-xl bg-accent-soft p-3 text-[0.9375rem] text-accent" role="alert">
               {orderError}

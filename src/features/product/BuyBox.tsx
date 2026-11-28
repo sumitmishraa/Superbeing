@@ -5,7 +5,7 @@ import { useState } from "react";
 import { FREE_SHIPPING_AT, doseCount, formatINR, type Product } from "@/data/products";
 import { doseFor, etaLabel, ingredientImage } from "@/lib/media";
 import { useHydrated, type PackOption } from "@/lib/store";
-import { packDays, packLabel, perDayLabel } from "@/lib/pricing";
+import { MONTHLY_OFF, packDays, packLabel, packPrice, perDayLabel, unitPrice } from "@/lib/pricing";
 import { AddToCart, Icon, PackSizePicker, VegMark, WishlistButton } from "@/components/ui";
 import { Accordion } from "./Accordion";
 import { DoseLabel } from "./DoseLabel";
@@ -70,6 +70,56 @@ type BuyState = {
   price: number;
 };
 
+/**
+ * One-time or monthly auto-delivery, as two clear choices (after Decode Age's subscribe-and-save).
+ * The saving is shown in rupees against the real MRP. Billing runs on UPI Autopay; the WhatsApp alert
+ * before each dispatch lets the customer skip or pause with one reply.
+ */
+function PurchaseOptions({ p, option, subscribe, setSubscribe }: { p: Product; option: PackOption; subscribe: boolean; setSubscribe: (v: boolean) => void }) {
+  const mrp = packPrice(p, option);
+  const monthly = unitPrice(p, option, true);
+  const opt = (on: boolean) =>
+    `relative flex w-full cursor-pointer gap-3 rounded-2xl border p-4 text-left transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${on ? "border-charcoal bg-surface shadow-[var(--shadow-soft)]" : "border-line bg-transparent hover:border-graphite"}`;
+  const dot = (on: boolean) => `mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border-2 ${on ? "border-charcoal" : "border-graphite/60"}`;
+  return (
+    <fieldset className="grid gap-2.5">
+      <legend className="sr-only">How would you like to buy?</legend>
+      <label className={opt(subscribe)}>
+        <input type="radio" name={`buy-${p.slug}`} className="sr-only" checked={subscribe} onChange={() => setSubscribe(true)} />
+        <span className={dot(subscribe)} aria-hidden>
+          {subscribe && <span className="size-2.5 rounded-full bg-charcoal" />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <span className="font-semibold text-charcoal">Monthly auto-delivery</span>
+            <span className="tnum text-charcoal">
+              <strong className="text-[1.0625rem]">{formatINR(monthly)}</strong> <span className="text-[0.8125rem] text-graphite line-through">{formatINR(mrp)}</span>
+            </span>
+          </span>
+          <span className="mt-1 inline-block rounded-full bg-save-soft px-2 py-0.5 text-[0.75rem] font-semibold text-save">
+            Save {formatINR(mrp - monthly)} every month ({Math.round(MONTHLY_OFF * 100)}% off)
+          </span>
+          <span className="mt-2 grid gap-1 text-[0.8125rem] text-body">
+            <span className="flex gap-2"><Icon.Check className="mt-0.5 size-4 shrink-0 text-veg" /> WhatsApp alert 3 days before each dispatch. Reply to skip or pause.</span>
+            <span className="flex gap-2"><Icon.Check className="mt-0.5 size-4 shrink-0 text-veg" /> Pays itself with UPI Autopay. Change or cancel anytime.</span>
+            <span className="flex gap-2"><Icon.Check className="mt-0.5 size-4 shrink-0 text-veg" /> Free delivery, every month.</span>
+          </span>
+        </span>
+      </label>
+      <label className={opt(!subscribe)}>
+        <input type="radio" name={`buy-${p.slug}`} className="sr-only" checked={!subscribe} onChange={() => setSubscribe(false)} />
+        <span className={dot(!subscribe)} aria-hidden>
+          {!subscribe && <span className="size-2.5 rounded-full bg-charcoal" />}
+        </span>
+        <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3">
+          <span className="font-semibold text-charcoal">One-time purchase</span>
+          <strong className="tnum text-[1.0625rem] text-charcoal">{formatINR(mrp)}</strong>
+        </span>
+      </label>
+    </fieldset>
+  );
+}
+
 /** Delivery estimate, pack size, monthly option, Add to cart and Save to wishlist. */
 function BuyControls({ p, option, setOption, subscribe, setSubscribe, price, buyRef }: BuyState & { p: Product; buyRef: React.Ref<HTMLDivElement> }) {
   const hydrated = useHydrated();
@@ -84,11 +134,8 @@ function BuyControls({ p, option, setOption, subscribe, setSubscribe, price, buy
       <p className="flex items-center gap-2 text-[0.9375rem] text-charcoal">
         <Icon.Check className="size-5 text-veg" /> UPI or card, or cash on delivery (+₹49)
       </p>
-      <PackSizePicker product={p} option={option} onChange={setOption} />
-      <label className="check !py-0">
-        <input type="checkbox" checked={subscribe} onChange={(e) => setSubscribe(e.target.checked)} />
-        Deliver every month, 15% off. Skip or stop from your account.
-      </label>
+      {p.trialPack && <PackSizePicker product={p} option={option} onChange={setOption} />}
+      <PurchaseOptions p={p} option={option} subscribe={subscribe} setSubscribe={setSubscribe} />
       <div className="flex items-stretch gap-2">
         <div className="flex min-w-[128px] flex-1 flex-col sm:min-w-[150px] justify-center rounded-xl border border-charcoal px-4 py-3 text-[0.875rem] text-charcoal">
           <span className="flex items-center gap-2 font-semibold">
@@ -120,11 +167,17 @@ export function BuyBox({ p, buyRef, ...buy }: BuyState & { p: Product; buyRef: R
       )}
       <h1 className="mt-2 font-display text-[clamp(1.875rem,1.2rem+2.4vw,3.25rem)] leading-[1] font-bold tracking-[-0.035em] text-balance">{p.name}</h1>
       {live && (
-        <p className="tnum mt-3 flex items-baseline gap-3 text-charcoal">
+        <p className="tnum mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-charcoal">
           <span className="text-[1.75rem] font-semibold">{formatINR(buy.price)}</span>
-          <span className="text-[0.9375rem] text-graphite">
-            {perDayLabel(buy.price / packDays(p, buy.option))} · {packLabel(p, buy.option)} · incl. GST
-          </span>
+          {buy.subscribe ? (
+            <span className="text-[0.9375rem] text-graphite">
+              MRP <span className="line-through">{formatINR(packPrice(p, buy.option))}</span> · {perDayLabel(buy.price / packDays(p, buy.option))} · {packLabel(p, buy.option)}
+            </span>
+          ) : (
+            <span className="text-[0.9375rem] text-graphite">
+              MRP, incl. of all taxes · {perDayLabel(buy.price / packDays(p, buy.option))} · {packLabel(p, buy.option)}
+            </span>
+          )}
         </p>
       )}
       <p className="mt-2 text-[0.9375rem]">{live ? p.tagline : p.format}</p>

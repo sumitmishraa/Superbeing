@@ -14,6 +14,9 @@ const COLS: [string, [string, string][]][] = [
     "Product",
     [
       ["/shop", "Shop"],
+      ["/subscribe", "Subscribe and save"],
+      ["/bulk", "Bulk and business orders"],
+      ["/superhero", "Superhero stories"],
       ["/search", "Search"],
       ["/the-range", "The Range"],
       ["/wishlist", "Wishlist"],
