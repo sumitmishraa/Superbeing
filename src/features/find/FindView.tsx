@@ -13,6 +13,7 @@ import { WORLDS } from "@/data/truth/goals";
 import { track } from "@/lib/analytics";
 import { GiveMeOneCard } from "@/components/sb/GiveMeOne";
 import type { Line } from "@/data/products";
+import { PageHeader, RailAsk, RailProducts, WithRail } from "@/components/sb/PageHeader";
 
 const LINES: [Line | "any", string][] = [
   ["any", "Everyone"],
@@ -37,22 +38,31 @@ export function FindView() {
   };
 
   return (
-    <div className="wrap-narrow pt-8 pb-24 md:pt-14">
-      <p className="font-display text-[0.8125rem] font-semibold tracking-[0.1em] text-accent uppercase">Find my fit</p>
-      <h1 className="h-display mt-1">{q ? q.title : "Here's one place to start"}</h1>
-      <div className="mt-3 flex items-center gap-3 text-[0.875rem] text-graphite">
-        <div className="flex gap-1" aria-hidden>
-          {[0, 1, 2].map((i) => (
-            <span key={i} className={`h-1.5 w-8 rounded-full ${i < asked ? "bg-accent" : "bg-line"}`} />
-          ))}
+    <div className="pb-24">
+      <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "Find my fit" }]} title={q ? q.title : "Here's one place to start"}>
+        <div className="flex max-w-[34rem] items-center gap-4 text-[0.9375rem] text-graphite">
+          <div className="flex gap-1.5" aria-hidden>
+            {[0, 1, 2].map((i) => (
+              <span key={i} className={`h-1.5 w-10 rounded-full transition-colors duration-500 ${i < asked ? "bg-accent" : "bg-line"}`} />
+            ))}
+          </div>
+          <span>{q ? `Question ${asked + 1}, never more than 3` : `Answered in ${asked} tap${asked === 1 ? "" : "s"}`}</span>
+          {asked > 0 && (
+            <button type="button" className="link-u ml-auto" onClick={() => (setAnswers({}), setRejected([]))}>
+              Start again
+            </button>
+          )}
         </div>
-        <span>{q ? `Question ${asked + 1}, never more than 3` : `Answered in ${asked} tap${asked === 1 ? "" : "s"}`}</span>
-        {asked > 0 && (
-          <button type="button" className="link-u ml-auto" onClick={() => (setAnswers({}), setRejected([]))}>
-            Start again
-          </button>
-        )}
-      </div>
+      </PageHeader>
+      <WithRail
+        className="mt-10 md:mt-14"
+        rail={
+          <>
+            <RailProducts title={result?.slug ? "The rest of the range" : "What we'd suggest from"} note={q ? "Your answers narrow these six down to one." : undefined} />
+            <RailAsk topic="which formula fits me" />
+          </>
+        }
+      >
 
       {q ? (
         <div className="mt-8">
@@ -67,11 +77,11 @@ export function FindView() {
               ))}
             </div>
           )}
-          <ul className={`grid gap-3 ${q.id === "goal" ? "sm:grid-cols-2" : ""}`}>
+          <ul className={`grid gap-3 ${q.id === "goal" ? "sm:grid-cols-2 2xl:grid-cols-3" : "sm:grid-cols-2"}`} data-stagger>
             {q.options.map((o) => (
               <li key={o.value}>
-                <button type="button" onClick={() => answer(q.id, o.value)} className="flex min-h-14 w-full flex-col items-start justify-center rounded-xl border border-line bg-snow px-4 py-3 text-left transition-colors hover:border-accent focus-visible:border-accent">
-                  <span className="font-display text-[1.0625rem] font-semibold text-charcoal">{o.label}</span>
+                <button type="button" onClick={() => answer(q.id, o.value)} className="group flex min-h-20 w-full flex-col items-start justify-center rounded-2xl border border-line bg-surface px-5 py-4 text-left transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-charcoal focus-visible:border-accent">
+                  <span className="font-display text-[1.1875rem] font-semibold text-charcoal">{o.label}</span>
                   {o.hint && <span className="text-[0.8125rem] text-graphite">{o.hint}</span>}
                 </button>
               </li>
@@ -110,6 +120,7 @@ export function FindView() {
           </div>
         )
       )}
+      </WithRail>
     </div>
   );
 }

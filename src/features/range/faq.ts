@@ -23,7 +23,7 @@ export const RANGE_FAQ: { group: string; items: [string, string][] }[] = [
   {
     group: "Orders & delivery",
     items: [
-      ["How does delivery work?", "Delivery is free on orders of ₹999 or more and ₹79 below that. Express delivery in metro cities is ₹149. You pay by cash or UPI when your order arrives."],
+      ["How does delivery work?", "Delivery is free on orders of ₹2,999 or more (any two bottles, or a routine) and ₹79 below that. Express delivery in metro cities is ₹149. You pay by cash or UPI when your order arrives."],
       ["Can I subscribe?", "Yes. Choose monthly delivery on any product page and save 15% on each delivery."],
       ["Can I return an order?", "Unopened packs can be returned within 7 days of delivery. For anything else, write to us and we will sort it out."],
     ],

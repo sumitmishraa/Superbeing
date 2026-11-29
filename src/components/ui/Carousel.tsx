@@ -20,7 +20,8 @@ export function Carousel({ children, label, perView = "basis-[72%] sm:basis-[45%
     const el = track.current;
     if (!el) return;
     const measure = () => {
-      setPages(Math.max(1, Math.ceil(el.scrollWidth / el.clientWidth - 0.05)));
+      // A hidden or not-yet-laid-out track measures 0 wide; never divide by it.
+      setPages(el.clientWidth > 0 ? Math.min(50, Math.max(1, Math.ceil(el.scrollWidth / el.clientWidth - 0.05))) : 1);
       setPage(Math.round(el.scrollLeft / el.clientWidth));
     };
     measure();

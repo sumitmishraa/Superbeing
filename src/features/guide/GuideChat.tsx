@@ -16,6 +16,7 @@ import { GiveMeOneCard } from "@/components/sb/GiveMeOne";
 import { StackReport } from "@/components/sb/StackReport";
 import { ProductMini } from "@/components/sb/Kit";
 import { Icon } from "@/components/ui";
+import { PageHeader, RailAsk, RailProducts, WithRail } from "@/components/sb/PageHeader";
 
 type Msg = GuideTurn & { cards?: GuideCard[]; followUps?: string[]; mode?: GuideReply["mode"] };
 const KEY = "sb-guide";
@@ -204,12 +205,21 @@ export function GuideChat({ initial, compact }: { initial?: string; compact?: bo
 export function GuidePage() {
   const q = useSearchParams().get("q") ?? undefined;
   return (
-    <div className="wrap-narrow pt-8 pb-10 md:pt-12">
-      <p className="font-display text-[0.8125rem] font-semibold tracking-[0.1em] text-accent uppercase">SuperGuide</p>
-      <h1 className="h-display mt-1">Ask anything, in any language</h1>
-      <div className="mt-6">
-        <GuideChat initial={q} />
-      </div>
+    <div className="pb-16">
+      <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "SuperGuide" }]} title="Ask anything, in any language" lead="Products, ingredients, doses and routines. Answers come with the label, not a sales pitch." />
+      <WithRail
+        className="mt-10 md:mt-14"
+        rail={
+          <>
+            <RailAsk title="Rather talk to a person?" topic="SuperGuide" />
+            <RailProducts title="What SuperGuide knows" note="Every answer about a product comes from its label." />
+          </>
+        }
+      >
+        <div className="rounded-3xl bg-surface p-5 ring-1 ring-line md:p-8">
+          <GuideChat initial={q} />
+        </div>
+      </WithRail>
     </div>
   );
 }

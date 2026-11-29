@@ -57,7 +57,7 @@ function Frames({ dark = false }: { dark?: boolean }) {
         </div>
       ))}
       <div className="absolute -top-3 left-[2%] z-10 flex -rotate-[3deg] items-center gap-3 rounded-2xl bg-haldi px-5 py-3 text-[var(--cta-ink)] shadow-[var(--shadow-lift)]">
-        <span className="font-display text-[1.5rem] leading-none font-bold">₹{REWARD}</span>
+        <span className="tnum font-display text-[1.5rem] leading-none font-bold" data-count>₹{REWARD}</span>
         <span className="text-[0.75rem] leading-tight font-medium">
           store credit
           <br />
@@ -71,18 +71,20 @@ function Frames({ dark = false }: { dark?: boolean }) {
 /** Home page band: what Superheroes is, in one screen. */
 export function SuperheroBand() {
   return (
-    <section className="bg-night text-snow" aria-labelledby="hero-band-h">
+    <section className="bleed isolate overflow-hidden bg-night text-snow" aria-labelledby="hero-band-h" data-sweep>
+      <span aria-hidden className="mega-crop absolute -right-[0.06em] -bottom-[0.2em] -z-10 text-snow/[0.05]">
+        Superheroes
+      </span>
       <div className="wrap section grid items-center gap-12 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <p className="eyebrow !text-sky-2">Superbeing Superheroes</p>
-          <h2 id="hero-band-h" className="h2 mt-3 !text-snow">
-            Share your story. <em className="font-serif font-normal text-sky-2">Get rewarded</em> for it.
+          <h2 id="hero-band-h" className="h2 !text-snow" data-split>
+            Share your story. Get rewarded for it.
           </h2>
           <p className="lead mt-4 !text-snow/70">
             Two months into your routine? Tell us how it is going, add a Week 1 and a Now photo if you like, and get ₹{REWARD} store credit when your
             story is approved.
           </p>
-          <ol className="mt-8 grid gap-4 sm:grid-cols-3">
+          <ol className="mt-8 grid gap-4 sm:grid-cols-3" data-stagger>
             {STEPS.map((s, i) => (
               <li key={s.t} className="border-t border-white/15 pt-4">
                 <span className="tnum text-[0.75rem] font-semibold text-sky-2">0{i + 1}</span>
@@ -91,7 +93,7 @@ export function SuperheroBand() {
             ))}
           </ol>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/superhero#share" className="btn">
+            <Link href="/superhero#share" className="btn" data-magnetic>
               Share your story
             </Link>
             <Link href="/superhero" className="btn btn-outline !text-white ![box-shadow:inset_0_0_0_1.5px_rgb(255_255_255/.6)] hover:!bg-white hover:!text-[#032859]">
@@ -99,7 +101,7 @@ export function SuperheroBand() {
             </Link>
           </div>
         </div>
-        <div className="lg:col-span-6">
+        <div className="lg:col-span-6" data-parallax="0.1">
           <Frames dark />
         </div>
       </div>
@@ -121,7 +123,7 @@ function Wall() {
     return (
       <div className="grid items-center gap-8 rounded-[1.75rem] bg-off p-6 ring-1 ring-line sm:p-10 md:grid-cols-2">
         <div>
-          <p className="eyebrow">The wall</p>
+          <p className="font-display text-[1rem] font-semibold text-accent">The wall</p>
           <h3 className="mt-2 font-display text-[clamp(1.5rem,1.2rem+1vw,2rem)] leading-tight font-bold text-charcoal">Empty for now. Be the first Superhero.</h3>
           <p className="mt-3 max-w-[48ch] text-body">
             We only show real stories from real customers, after we have checked them. No stock photos, no made-up results. Yours could be the first one
@@ -135,7 +137,7 @@ function Wall() {
       </div>
     );
   return (
-    <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+    <ul className="columns-1 gap-4 sm:columns-2 lg:columns-3 2xl:columns-4">
       {stories.map((s) => (
         <li key={s.id} className="mb-4 break-inside-avoid rounded-2xl bg-surface p-4 ring-1 ring-line">
           {s.photos.length > 0 && (
@@ -338,13 +340,14 @@ function ShareForm() {
 export function SuperheroView() {
   return (
     <>
-      <section className="wrap section grid items-center gap-12 lg:grid-cols-12" aria-labelledby="superhero-h">
+      <section className="bleed border-b border-line bg-off" aria-labelledby="superhero-h">
+        <div className="wrap section grid items-center gap-12 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <p className="eyebrow">Superbeing Superheroes</p>
-          <h1 id="superhero-h" className="page-title mt-3">
+          <p className="font-display text-[1rem] font-semibold text-accent">Superbeing Superheroes</p>
+          <h1 id="superhero-h" className="page-title mt-4" data-split>
             Your story could be the next one on this wall.
           </h1>
-          <p className="lead mt-5">
+          <p className="lead mt-5" data-rise>
             Share how your routine is going, with a Week 1 and a Now photo if you like. When we approve your story, ₹{REWARD} store credit lands on your
             WhatsApp.
           </p>
@@ -357,25 +360,26 @@ export function SuperheroView() {
             </a>
           </div>
         </div>
-        <div className="lg:col-span-6">
+        <div className="lg:col-span-6" data-rise="0.15">
           <Frames />
+        </div>
         </div>
       </section>
 
-      <section className="wrap section-tight" aria-label="How it works">
-        <ol className="grid gap-4 md:grid-cols-3">
+      <section className="bleed border-b border-line" aria-label="How it works">
+        <ol className="wrap grid md:grid-cols-3">
           {STEPS.map((s, i) => (
-            <li key={s.t} className="rounded-2xl bg-surface p-6 ring-1 ring-line">
-              <span className="tnum font-display text-[2rem] leading-none font-bold text-accent">0{i + 1}</span>
-              <h2 className="mt-4 font-display text-[1.25rem] font-semibold text-charcoal">{s.t}</h2>
-              <p className="mt-2 text-body">{s.d}</p>
+            <li key={s.t} className={`py-8 md:py-12 ${i ? "border-t border-line md:border-t-0 md:border-l md:pl-10" : ""} ${i < 2 ? "md:pr-10" : ""}`}>
+              <span className="tnum font-display text-[3.5rem] leading-none font-extrabold tracking-[-0.05em] text-accent">0{i + 1}</span>
+              <h2 className="mt-4 font-display text-[1.375rem] font-bold text-charcoal">{s.t}</h2>
+              <p className="mt-2 max-w-[36ch] text-body">{s.d}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section id="wall" className="wrap section-tight scroll-mt-28" aria-labelledby="wall-h">
-        <h2 id="wall-h" className="h2">
+      <section id="wall" className="wrap section scroll-mt-28" aria-labelledby="wall-h">
+        <h2 id="wall-h" className="h2" data-split>
           The wall
         </h2>
         <p className="lead mt-3">Real customers, in their own words. Everyone here received store credit for sharing. Experiences vary from person to person.</p>
@@ -386,7 +390,8 @@ export function SuperheroView() {
 
       <section id="share" className="wrap section grid scroll-mt-28 gap-10 lg:grid-cols-12" aria-labelledby="share-h">
         <div className="lg:col-span-4">
-          <h2 id="share-h" className="h2">
+          <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+          <h2 id="share-h" className="h2" data-split>
             Share your story
           </h2>
           <p className="lead mt-3">Five minutes, start to finish.</p>
@@ -404,6 +409,7 @@ export function SuperheroView() {
               <Icon.Check className="mt-0.5 size-5 shrink-0 text-veg" /> We don&apos;t publish weight-loss or medical claims.
             </li>
           </ul>
+          </div>
         </div>
         <div className="lg:col-span-8">
           <ShareForm />

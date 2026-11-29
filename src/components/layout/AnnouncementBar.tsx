@@ -9,8 +9,9 @@ import { Icon } from "@/components/ui";
 /** Raspberry bar above the header, rotating three messages every 4.2 s. Closed for the rest of the visit once dismissed. */
 
 const MESSAGES = [
-  { text: "Free delivery on orders over ₹999", href: "/shop" },
-  { text: "Monthly delivery: save 15% on every pack", href: "/shop" },
+  { text: "Free delivery from ₹2,999: any two bottles ship free", href: "/shop" },
+  { text: "Routines: two capsules that belong together, 10% off", href: "/routines" },
+  { text: "Monthly delivery: save 15% on every pack", href: "/subscribe" },
   { text: "Every active, every dose, printed on the pack", href: "/the-range" },
 ];
 

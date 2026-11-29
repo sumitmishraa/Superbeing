@@ -81,7 +81,7 @@ function Builder() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-12">
-      <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-8 xl:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-8 xl:grid-cols-3 3xl:grid-cols-4" data-batch>
         {PRODUCTS.map((p) => {
           const n = qty[p.slug] ?? 0;
           const sub = unitPrice(p, "standard", true);
@@ -168,40 +168,52 @@ function Builder() {
   );
 }
 
-/** Home band: subscribe-and-save and bulk orders, side by side. */
+/** Home band: subscribe-and-save and bulk orders as two half-screen panels, edge to edge. */
 export function WaysToBuy() {
+  const panels = [
+    {
+      href: "/subscribe",
+      img: "/media/v6/subscribe.webp",
+      alt: "Hands opening a plain cardboard delivery box on a sunny kitchen counter",
+      kicker: `Subscribe and save ${OFF}%`,
+      title: "Every 30 days, with a WhatsApp heads-up first.",
+      cta: "Build your subscription",
+      tone: "bg-night text-snow [--accent:var(--sky-2)]",
+      chip: "bg-snow text-charcoal",
+    },
+    {
+      href: "/bulk",
+      img: "/media/v6/bulk.webp",
+      alt: "Plain white cartons stacked on an office table, a team talking in the background",
+      kicker: "Bulk and business orders",
+      title: "For gyms, clinics, offices and stores. GST invoice included.",
+      cta: "Get a quote",
+      tone: "bg-off text-charcoal",
+      chip: "bg-charcoal text-snow",
+    },
+  ];
   return (
-    <section className="wrap section" aria-labelledby="ways-h">
-      <p className="eyebrow">Ways to buy</p>
-      <h2 id="ways-h" className="h2 mt-2">
-        For your routine, or for your whole team.
-      </h2>
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        {[
-          {
-            href: "/subscribe",
-            img: "/media/v6/subscribe.webp",
-            alt: "Hands opening a plain cardboard delivery box on a sunny kitchen counter",
-            kicker: `Subscribe and save ${OFF}%`,
-            title: "Every 30 days, with a WhatsApp heads-up first.",
-            cta: "Build your subscription",
-          },
-          {
-            href: "/bulk",
-            img: "/media/v6/bulk.webp",
-            alt: "Plain white cartons stacked on an office table, a team talking in the background",
-            kicker: "Bulk and business orders",
-            title: "For gyms, clinics, offices and stores. GST invoice included.",
-            cta: "Get a quote",
-          },
-        ].map((c) => (
-          <Link key={c.href} href={c.href} className="group relative isolate flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-[1.75rem] p-6 text-white sm:min-h-[26rem] sm:p-8">
-            <Image src={c.img} alt={c.alt} fill sizes="(min-width:768px) 50vw, 100vw" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
-            <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#021d42]/85 via-[#021d42]/35 to-transparent" />
-            <span className="text-[0.75rem] font-semibold tracking-[0.14em] text-white/80 uppercase">{c.kicker}</span>
-            <span className="mt-2 max-w-[24ch] font-display text-[clamp(1.5rem,1.1rem+1.2vw,2.125rem)] leading-[1.08] font-bold">{c.title}</span>
-            <span className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 text-[0.9375rem] font-semibold text-[#032859]">
-              {c.cta} <Icon.ChevronRight className="size-4" />
+    <section className="section bleed" aria-labelledby="ways-h">
+      <div className="wrap">
+        <h2 id="ways-h" className="h2 max-w-[22ch]" data-split>
+          For your routine, or for your whole team.
+        </h2>
+      </div>
+      <div className="mt-10 grid md:mt-14 md:grid-cols-2">
+        {panels.map((c, i) => (
+          <Link key={c.href} href={c.href} className={`group flex flex-col ${c.tone}`}>
+            <span className="relative block aspect-[16/11] overflow-hidden xl:aspect-[16/8]" data-reveal="clip">
+              <span className="absolute inset-x-0 -inset-y-[8%] block" data-parallax="0.12">
+                <Image src={c.img} alt={c.alt} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover transition-transform duration-[1.2s] ease-[var(--ease-out)] group-hover:scale-[1.04]" />
+              </span>
+            </span>
+            <span className={`flex flex-1 flex-col gap-4 px-[var(--gutter)] py-9 md:py-12 ${i === 0 ? "md:pr-12" : "md:pl-12"}`}>
+              <span className="idx">{String(i + 1).padStart(2, "0")}</span>
+              <span className="font-display text-[1rem] font-semibold">{c.kicker}</span>
+              <span className="max-w-[22ch] font-display text-[clamp(1.75rem,1.1rem+1.8vw,3rem)] leading-[1.02] font-bold tracking-[-0.035em]">{c.title}</span>
+              <span className={`mt-3 inline-flex w-fit items-center gap-2 rounded-full px-5 py-3 text-[0.9375rem] font-semibold transition-transform group-hover:translate-x-1 ${c.chip}`}>
+                {c.cta} <Icon.ChevronRight className="size-4" />
+              </span>
             </span>
           </Link>
         ))}
@@ -213,19 +225,21 @@ export function WaysToBuy() {
 export function SubscribeView() {
   return (
     <>
-      <section className="relative isolate overflow-hidden" aria-labelledby="sub-h">
-        <Image src="/media/v6/subscribe.webp" alt="" fill priority sizes="100vw" className="-z-10 object-cover object-[70%_50%]" />
-        <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#021d42]/90 via-[#021d42]/60 to-transparent" />
-        <div className="wrap section text-white">
-          <p className="text-[0.75rem] font-semibold tracking-[0.14em] text-white/80 uppercase">Subscribe and save {OFF}%</p>
-          <h1 id="sub-h" className="mt-3 max-w-[16ch] font-display text-white text-[clamp(2.25rem,1.4rem+3vw,4rem)] leading-[1.02] font-bold tracking-[-0.035em]">
+      {/* Split hero: the promise on a solid navy panel, the delivery photo cropped to the screen edge. */}
+      <section className="bleed grid bg-night text-snow lg:min-h-[34rem] lg:grid-cols-2" aria-labelledby="sub-h">
+        <div className="relative aspect-[16/10] overflow-hidden lg:order-2 lg:aspect-auto" data-reveal="clip">
+          <Image src="/media/v6/subscribe.webp" alt="" fill priority sizes="(min-width:1024px) 50vw, 100vw" className="object-cover object-[70%_50%]" />
+        </div>
+        <div className="flex flex-col justify-center px-[var(--gutter)] py-12 lg:py-20 lg:pr-16 lg:pl-[max(var(--gutter),calc((100vw-var(--page-max))/2))]">
+          <p className="font-display text-[1rem] font-semibold text-sky-2">Subscribe and save {OFF}%</p>
+          <h1 id="sub-h" className="page-title mt-4 max-w-[14ch] !text-snow" data-split>
             Your routine, delivered every 30 days.
           </h1>
-          <p className="mt-5 max-w-[46ch] text-[1.0625rem] leading-relaxed text-white/85">
+          <p className="mt-6 max-w-[46ch] text-[1.0625rem] leading-relaxed text-snow/80" data-rise>
             {OFF}% off every pack, a WhatsApp heads-up before each dispatch, and nothing to remember. Skip, pause or cancel whenever you like.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#build" className="btn">
+          <div className="mt-9 flex flex-wrap gap-3" data-rise="0.1">
+            <a href="#build" className="btn" data-magnetic>
               Build your subscription
             </a>
             <a href="#alerts" className="btn btn-light">
@@ -235,70 +249,75 @@ export function SubscribeView() {
         </div>
       </section>
 
-      <section className="wrap section-tight" aria-label="How it works">
-        <ol className="grid gap-4 md:grid-cols-3">
+      <section className="bleed border-b border-line" aria-label="How it works">
+        <ol className="wrap grid md:grid-cols-3">
           {STEPS.map((s, i) => (
-            <li key={s.t} className="rounded-2xl bg-surface p-6 ring-1 ring-line">
-              <span className="tnum font-display text-[2rem] leading-none font-bold text-accent">0{i + 1}</span>
-              <h2 className="mt-4 font-display text-[1.25rem] font-semibold text-charcoal">{s.t}</h2>
-              <p className="mt-2 text-body">{s.d}</p>
+            <li key={s.t} className={`py-8 md:py-12 ${i ? "border-t border-line md:border-t-0 md:border-l md:pl-10" : ""} ${i < 2 ? "md:pr-10" : ""}`}>
+              <span className="tnum font-display text-[3.5rem] leading-none font-extrabold tracking-[-0.05em] text-accent">0{i + 1}</span>
+              <h2 className="mt-4 font-display text-[1.375rem] font-bold text-charcoal">{s.t}</h2>
+              <p className="mt-2 max-w-[34ch] text-body">{s.d}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section id="build" className="wrap section-tight scroll-mt-28" aria-labelledby="build-h">
-        <h2 id="build-h" className="h2">
+      <section id="build" className="wrap section scroll-mt-28" aria-labelledby="build-h">
+        <h2 id="build-h" className="h2" data-split>
           Build your subscription
         </h2>
-        <p className="lead mt-3">Subscriber prices are shown against the MRP. Delivery is free on every subscription order.</p>
-        <div className="mt-8">
+        <p className="lead mt-3" data-rise>
+          Subscriber prices are shown against the MRP. Delivery is free on every subscription order.
+        </p>
+        <div className="mt-10">
           <Builder />
         </div>
       </section>
 
-      <section id="alerts" className="scroll-mt-20 bg-night text-snow" aria-labelledby="alerts-h">
+      <section id="alerts" className="bleed scroll-mt-20 overflow-hidden bg-night text-snow" aria-labelledby="alerts-h" data-sweep>
         <div className="wrap section grid items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <p className="eyebrow !text-sky-2">WhatsApp alerts</p>
-            <h2 id="alerts-h" className="h2 mt-3 !text-snow">
+            <h2 id="alerts-h" className="h2 !text-snow" data-split>
               Nothing ships <em className="font-serif font-normal text-sky-2">without a heads-up.</em>
             </h2>
-            <ol className="mt-8 space-y-5">
+            <ol className="mt-10" data-stagger>
               {[
                 ["Day 0", "You order and approve UPI Autopay once."],
                 ["Day 27", "WhatsApp: the date, the amount, and buttons to ship, skip or pause."],
                 ["Day 30", "Charged and dispatched. The tracking link arrives on WhatsApp."],
                 ["After that", "Same again every 30 days, until you change it."],
               ].map(([d, t]) => (
-                <li key={d} className="grid grid-cols-[6.5rem_1fr] gap-4 border-t border-white/12 pt-4">
-                  <span className="tnum font-display font-semibold text-sky-2">{d}</span>
+                <li key={d} className="grid grid-cols-[7rem_1fr] gap-4 border-t border-white/12 py-5">
+                  <span className="tnum font-display text-[1.125rem] font-semibold text-sky-2">{d}</span>
                   <span className="text-white/85">{t}</span>
                 </li>
               ))}
             </ol>
           </div>
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-5 lg:col-start-8" data-parallax="0.1">
             <ChatPreview />
             <p className="mt-3 text-center text-[0.75rem] text-white/50">Example message. Alerts go only to customers who opt in.</p>
           </div>
         </div>
       </section>
 
-      <section className="wrap-narrow section" aria-labelledby="sub-faq-h">
-        <h2 id="sub-faq-h" className="h2">
-          Before you subscribe
-        </h2>
-        <div className="mt-6 divide-y divide-line border-y border-line">
-          {FAQ.map(([q, a]) => (
-            <details key={q} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-charcoal [&::-webkit-details-marker]:hidden">
-                {q}
-                <Icon.Plus className="size-5 shrink-0 transition-transform group-open:rotate-45" />
-              </summary>
-              <p className="mt-2 text-body">{a}</p>
-            </details>
-          ))}
+      <section className="wrap section" aria-labelledby="sub-faq-h">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 id="sub-faq-h" className="h2 lg:sticky lg:top-[calc(var(--header-h)+2rem)]" data-split>
+              Before you subscribe
+            </h2>
+          </div>
+          <div className="divide-y divide-line border-y border-line lg:col-span-8">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[1.125rem] font-semibold text-charcoal [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <Icon.Plus className="size-5 shrink-0 transition-transform group-open:rotate-45" />
+                </summary>
+                <p className="mt-2 max-w-[68ch] text-body">{a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
     </>

@@ -5,10 +5,11 @@
  */
 
 import { and, desc, eq } from "drizzle-orm";
-import { PRODUCT_BY_SLUG } from "@/data/products";
+import { FREE_SHIPPING_AT, PRODUCT_BY_SLUG } from "@/data/products";
+import { partnerOf, ROUTINE_OFF } from "@/data/routines";
 import { checkPin } from "@/data/truth/operations";
 import { ROUTINE_META } from "@/data/truth/graph";
-import { OFFER_BY_CODE, quote, unitPrice, type Delivery } from "@/lib/pricing";
+import { DELIVERY_FEE, OFFER_BY_CODE, quote, unitPrice, type Delivery } from "@/lib/pricing";
 import type { CartLine } from "@/lib/store";
 import { cleanIndianMobile, cleanName, cleanPin, cleanText, MAX } from "@/lib/validate";
 import { zoneForPin, type Channel, type PayMethod } from "@/engines/economics";
@@ -142,6 +143,9 @@ export async function listOrders(userId: string) {
 
 type Order = typeof schema.orders.$inferSelect;
 
+/** How long after placing an order the post-purchase add-on stays open. */
+const ADDON_WINDOW_MS = 30 * 60 * 1000;
+
 async function save(o: Order, patch: Partial<Order>, step?: TimelineStep) {
   const timeline = step ? [...o.timeline, step] : o.timeline;
   await db.update(schema.orders).set({ ...patch, timeline }).where(eq(schema.orders.id, o.id));
@@ -158,6 +162,26 @@ export async function orderAction(userId: string, id: string, action: string, ex
       const ok = extra.outcome !== "fail";
       if (!ok) return { order: await save(o, { paymentStatus: "failed" }, { status: "payment-failed", at, note: "Payment was not completed. You can retry or switch to cash on delivery." }) };
       return { order: await save(o, { paymentStatus: o.payment === "partial-cod" ? "partially-paid" : "paid" }, { status: "paid", at, note: o.payment === "partial-cod" ? `₹${o.prepaidAmount} paid now, ₹${o.total - o.prepaidAmount} on delivery` : `Paid by ${o.payment.toUpperCase()}` }) };
+    }
+    case "addon": {
+      // Post-purchase one-tap add-on: the routine partner at 10% off, while the order is still being packed.
+      const slug = String(extra.slug ?? "");
+      const partner = PRODUCT_BY_SLUG[slug];
+      const eligible = o.lines.some((l) => !l.subscribe && l.option === "standard" && partnerOf(l.slug)?.slug === slug) && !o.lines.some((l) => l.slug === slug);
+      if (!partner || !eligible) return { error: "This add-on isn't available for this order." };
+      if (o.status !== "placed" || Date.now() - Date.parse(o.placedAt) > ADDON_WINDOW_MS) return { error: "This order is already being packed, so it can't be changed now." };
+      const price = Math.round(partner.price * (1 - ROUTINE_OFF));
+      const paid = o.paymentStatus === "paid";
+      // If the add-on lifts the order past the free-delivery threshold, take the delivery fee back off.
+      const deliveryBack = o.itemTotal < FREE_SHIPPING_AT && o.itemTotal + price >= FREE_SHIPPING_AT && o.deliveryFee >= DELIVERY_FEE ? DELIVERY_FEE : 0;
+      const patch: Partial<Order> = {
+        lines: [...o.lines, { slug, option: "standard", qty: 1, subscribe: false, unitPrice: price }],
+        itemTotal: o.itemTotal + price,
+        deliveryFee: o.deliveryFee - deliveryBack,
+        total: o.total + price - deliveryBack,
+        ...(paid ? { paymentStatus: "partially-paid", prepaidAmount: o.total } : {}),
+      };
+      return { order: await save(o, patch, { status: "add-on", at, note: `Added ${partner.name} for ₹${price}${paid ? ", paid on delivery" : ""}${deliveryBack ? ". Delivery is now free" : ""}` }) };
     }
     case "confirm-cod":
       return { order: await save(o, {}, { status: "cod-confirmed", at, note: "Cash on delivery confirmed" }) };

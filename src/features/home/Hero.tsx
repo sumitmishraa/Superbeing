@@ -28,7 +28,7 @@ const SLIDES = [
     img: SCENES.heroSleep,
     kicker: "First order",
     title: "10% off with FIRSTLABEL",
-    sub: "Free delivery on orders over ₹999. Pay by cash or UPI when it arrives.",
+    sub: "Free delivery from ₹2,999. Pay by cash or UPI when it arrives.",
     cta: { label: "Shop all", href: "/shop" },
   },
 ];

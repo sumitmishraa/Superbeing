@@ -44,15 +44,16 @@ export type CheckoutForm = { first: string; last: string; email: string; phone: 
 export type CheckoutErrors = Partial<Record<keyof CheckoutForm, string>>;
 
 /** Fields of each step, used to tick the step chips. */
-export const CONTACT_FIELDS: (keyof CheckoutForm)[] = ["first", "last", "email", "phone"];
+export const CONTACT_FIELDS: (keyof CheckoutForm)[] = ["first", "phone"];
 export const ADDRESS_FIELDS: (keyof CheckoutForm)[] = ["pin", "state", "city", "line1"];
 
 /** Every problem with the form, keyed by field, in on-screen order (the first one gets focus). */
 export function validateCheckout(f: CheckoutForm): CheckoutErrors {
   const e: CheckoutErrors = {};
   if (!cleanName(f.first)) e.first = "Enter your first name, using letters.";
-  if (!cleanName(f.last)) e.last = "Enter your last name, using letters.";
-  if (!cleanEmail(f.email)) e.email = "Enter an email like name@example.com.";
+  // Fewer required fields (Baymard): last name and email are optional, but must be valid if given.
+  if (f.last.trim() && !cleanName(f.last)) e.last = "Use letters only, or leave it empty.";
+  if (f.email.trim() && !cleanEmail(f.email)) e.email = "Enter an email like name@example.com, or leave it empty.";
   if (!cleanIndianMobile(f.phone)) e.phone = "Enter a 10-digit Indian mobile number.";
   if (!cleanPin(f.pin)) e.pin = "Enter a 6-digit PIN code.";
   if (!STATES.includes(f.state)) e.state = "Choose your state.";

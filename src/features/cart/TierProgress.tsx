@@ -30,7 +30,7 @@ export function TierProgress({ bill, className = "" }: { bill: Quote; className?
   const nextCopy = next
     ? offer
       ? `Add ${formatINR(next.remaining)} to unlock ${next.tier.label.toLowerCase()} with ${offer.code}. You'll save at least ${formatINR(Math.round(next.tier.at * offer.rate))}.`
-      : `Add ${formatINR(next.remaining)} to unlock free delivery. You'll save ${formatINR(next.tier.saves ?? DELIVERY_FEE)}.`
+      : `Add ${formatINR(next.remaining)} more, or a second bottle, to unlock free delivery. You'll save ${formatINR(next.tier.saves ?? DELIVERY_FEE)}.`
     : null;
 
   return (

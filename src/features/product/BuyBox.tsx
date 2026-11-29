@@ -7,6 +7,9 @@ import { doseFor, etaLabel, ingredientImage } from "@/lib/media";
 import { useHydrated, type PackOption } from "@/lib/store";
 import { MONTHLY_OFF, packDays, packLabel, packPrice, perDayLabel, unitPrice } from "@/lib/pricing";
 import { AddToCart, Icon, PackSizePicker, VegMark, WishlistButton } from "@/components/ui";
+import { BRAND } from "@/lib/site";
+import { routineFor } from "@/data/routines";
+import { RoutineCard } from "@/features/routines/RoutineCard";
 import { Accordion } from "./Accordion";
 import { DoseLabel } from "./DoseLabel";
 import { NotifyForm } from "./NotifyForm";
@@ -99,7 +102,8 @@ function PurchaseOptions({ p, option, subscribe, setSubscribe }: { p: Product; o
           <span className="mt-1 inline-block rounded-full bg-save-soft px-2 py-0.5 text-[0.75rem] font-semibold text-save">
             Save {formatINR(mrp - monthly)} every month ({Math.round(MONTHLY_OFF * 100)}% off)
           </span>
-          <span className="mt-2 grid gap-1 text-[0.8125rem] text-body">
+          <span className="mt-1 block text-[0.75rem] text-graphite md:hidden">WhatsApp heads-up first · skip or cancel anytime</span>
+          <span className="mt-2 hidden gap-1 text-[0.8125rem] text-body md:grid">
             <span className="flex gap-2"><Icon.Check className="mt-0.5 size-4 shrink-0 text-veg" /> WhatsApp alert 3 days before each dispatch. Reply to skip or pause.</span>
             <span className="flex gap-2"><Icon.Check className="mt-0.5 size-4 shrink-0 text-veg" /> Pays itself with UPI Autopay. Change or cancel anytime.</span>
             <span className="flex gap-2"><Icon.Check className="mt-0.5 size-4 shrink-0 text-veg" /> Free delivery, every month.</span>
@@ -126,7 +130,20 @@ function BuyControls({ p, option, setOption, subscribe, setSubscribe, price, buy
   // The date depends on the visitor's clock, so it is only filled in after hydration.
   const eta = hydrated ? etaLabel() : "";
   return (
-    <div ref={buyRef} className="mt-5 space-y-4">
+    <div className="mt-4 space-y-3 md:mt-5 md:space-y-4">
+      {p.trialPack && <PackSizePicker product={p} option={option} onChange={setOption} />}
+      <PurchaseOptions p={p} option={option} subscribe={subscribe} setSubscribe={setSubscribe} />
+      <div className="flex items-stretch gap-2">
+        <div className="hidden min-w-[150px] flex-1 flex-col justify-center rounded-xl border border-charcoal px-4 py-3 text-[0.875rem] text-charcoal sm:flex">
+          <span className="flex items-center gap-2 font-semibold">
+            <Icon.Truck className="size-4 text-accent" /> Free delivery
+          </span>
+          <span className="text-graphite">from {formatINR(FREE_SHIPPING_AT)}: any two bottles</span>
+        </div>
+        <div ref={buyRef} className="flex flex-[1.4]">
+          <AddToCart product={p} option={option} subscribe={subscribe} withPrice={price} className="!min-h-16 w-full !text-[1.0625rem]" />
+        </div>
+      </div>
       <p className="flex flex-wrap items-center gap-2 text-[0.9375rem] text-charcoal">
         <Icon.Truck className="size-5" /> Get it by <span className="underline">{eta || "in 3 to 5 days"}</span>
         <span className="text-[0.8125rem] text-graphite">(estimate)</span>
@@ -134,17 +151,13 @@ function BuyControls({ p, option, setOption, subscribe, setSubscribe, price, buy
       <p className="flex items-center gap-2 text-[0.9375rem] text-charcoal">
         <Icon.Check className="size-5 text-veg" /> UPI or card, or cash on delivery (+₹49)
       </p>
-      {p.trialPack && <PackSizePicker product={p} option={option} onChange={setOption} />}
-      <PurchaseOptions p={p} option={option} subscribe={subscribe} setSubscribe={setSubscribe} />
-      <div className="flex items-stretch gap-2">
-        <div className="flex min-w-[128px] flex-1 flex-col sm:min-w-[150px] justify-center rounded-xl border border-charcoal px-4 py-3 text-[0.875rem] text-charcoal">
-          <span className="flex items-center gap-2 font-semibold">
-            <Icon.Truck className="size-4 text-accent" /> Free delivery
-          </span>
-          <span className="text-graphite">on orders over {formatINR(FREE_SHIPPING_AT)}</span>
-        </div>
-        <AddToCart product={p} option={option} subscribe={subscribe} withPrice={price} className="!min-h-16 flex-[1.4] !text-[1.0625rem]" />
-      </div>
+      <ul className="flex flex-wrap gap-1.5 text-[0.75rem] font-medium text-charcoal" aria-label="Why you can trust this label">
+        {["Every dose printed on the label", "Vegetarian HPMC capsule", BRAND.fssai ? `FSSAI Lic. ${BRAND.fssai}` : "Made by an FSSAI Central-licensed manufacturer"].map((t) => (
+          <li key={t} className="rounded-full bg-off px-2.5 py-1 ring-1 ring-line">
+            {t}
+          </li>
+        ))}
+      </ul>
       <div className="flex items-center gap-2">
         <WishlistButton slug={p.slug} name={p.name} className="!size-10 rounded-full border border-line" />
         <span className="text-[0.875rem]">Save to wishlist</span>
@@ -161,7 +174,7 @@ export function BuyBox({ p, buyRef, ...buy }: BuyState & { p: Product; buyRef: R
   return (
     <div className="md:col-span-6">
       {live && (
-        <p className="flex items-center gap-2 text-[0.875rem] text-accent">
+        <p className="hidden items-center gap-2 text-[0.875rem] text-accent md:flex">
           <Icon.Flask className="size-4" /> {doseCount(p)} actives, every dose on the label
         </p>
       )}
@@ -184,6 +197,7 @@ export function BuyBox({ p, buyRef, ...buy }: BuyState & { p: Product; buyRef: R
 
       {/* Buy controls sit straight under the price, so Add to cart is on the first screen. Detail follows. */}
       {live && <BuyControls p={p} buyRef={buyRef} {...buy} />}
+      {live && routineFor(p.slug) && <RoutineCard routine={routineFor(p.slug)!} highlight={p.slug} source="pdp" className="mt-5" />}
 
       {live && keys.length > 0 && <KeyIngredients p={p} keys={keys} />}
 
@@ -214,6 +228,17 @@ export function BuyBox({ p, buyRef, ...buy }: BuyState & { p: Product; buyRef: R
           </Accordion>
           <Accordion title="Why it is different">
             <p className="text-[1rem] leading-snug">{p.difference}</p>
+          </Accordion>
+          <Accordion title="Can I take it with my medicines?">
+            <p className="text-[1rem] leading-snug">
+              {p.safety.find((s) => /medicine|doctor/i.test(s)) ?? "If you take regular medication, show the full label to your doctor before you start."}
+            </p>
+          </Accordion>
+          <Accordion title="When will I notice anything?">
+            <p className="text-[1rem] leading-snug">
+              Nutrition works gradually. Take it every day as the label says, alongside good food, for about eight weeks before you judge how it fits your routine. A
+              monthly subscription keeps you stocked without thinking about it.
+            </p>
           </Accordion>
         </div>
       )}

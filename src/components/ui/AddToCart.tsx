@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { formatINR, type Product } from "@/data/products";
 import { useHydrated, useStore, type PackOption } from "@/lib/store";
 import { gsap, reduceMotion } from "@/lib/gsap";
+import { track } from "@/lib/analytics";
 
 /** Flies a copy of the visible product picture (img[data-pack]) into the header's cart button. */
 function flyToCart(slug: string) {
@@ -80,13 +81,15 @@ type AddToCartProps = {
 };
 
 /**
- * Adds a live product to the cart without opening the drawer: the pack flies to the cart icon and
+ * Adds a live product to the cart: the pack flies to the cart icon, then the drawer opens, and
  * the label rolls to "Added" for 1.5 s. Coming-soon products get a Notify me button instead.
  */
 export function AddToCart({ product, qty = 1, option = "standard", subscribe = false, className = "", withPrice, compact, light }: AddToCartProps) {
   const add = useStore((s) => s.addToCart);
   const [added, setAdded] = useState(false);
   const label = useRef<HTMLSpanElement>(null);
+  // A ref, not state: two taps in the same frame must still add only one pack.
+  const lock = useRef(false);
 
   if (product.status !== "live") return <NotifyButton product={product} className={className} />;
 
@@ -102,15 +105,22 @@ export function AddToCart({ product, qty = 1, option = "standard", subscribe = f
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
+        // Dead-click rule: answer at once, never double-add on a second tap, then show the cart.
+        if (lock.current) return;
+        lock.current = true;
         add(product.slug, { qty, option, subscribe, open: false });
+        track("add_to_cart", { slug: product.slug, qty, subscribe, value: (withPrice ?? product.price) * qty });
         flyToCart(product.slug);
         setAdded(true);
         roll(100);
+        window.setTimeout(() => useStore.getState().setCartOpen(true), 380);
         window.setTimeout(() => {
+          lock.current = false;
           setAdded(false);
           roll(-100);
         }, 1500);
       }}
+      aria-busy={added}
       aria-label={`Add ${product.name} to cart`}
     >
       <span ref={label} className="inline-block" aria-live="polite">

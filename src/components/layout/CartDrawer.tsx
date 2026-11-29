@@ -9,6 +9,7 @@ import { LineItem } from "@/features/cart/LineItem";
 import { SavingsBanner } from "@/features/cart/SavingsBanner";
 import { PaySummary } from "@/features/cart/StickyPayBar";
 import { TierProgress } from "@/features/cart/TierProgress";
+import { RoutineUpgrade } from "@/features/cart/RoutineUpgrade";
 import { UndoBar } from "@/features/cart/UndoBar";
 import { useAutoOffer, useBill } from "@/features/cart/useBill";
 import { useOverlay } from "./useOverlay";
@@ -59,6 +60,7 @@ export function CartDrawer() {
         ) : (
           <>
             <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-4">
+              <RoutineUpgrade lines={lines} />
               <SavingsBanner bill={bill} />
               <TierProgress bill={bill} />
               <UndoBar />

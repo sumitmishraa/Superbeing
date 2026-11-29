@@ -26,8 +26,10 @@ export function TrustRow() {
       <ul className="wrap grid grid-cols-2 lg:grid-cols-4">
         {TRUST.map((t, i) => (
           <li key={t.k} className={`py-6 pr-4 lg:py-8 ${i % 2 ? "pl-4 lg:pl-8" : "lg:pl-8"} ${i ? "lg:border-l" : ""} border-line ${i > 1 ? "border-t lg:border-t-0" : ""} ${i % 2 ? "border-l" : ""}`}>
-            <p className="eyebrow">{t.k}</p>
-            <p className="font-display mt-1 text-[1.375rem] leading-none font-bold tracking-[-0.02em] text-charcoal">{t.v}</p>
+            <p className="text-[0.8125rem] font-medium text-accent">{t.k}</p>
+            <p className="font-display mt-1 text-[1.375rem] leading-none font-bold tracking-[-0.02em] text-charcoal" data-count={/\d/.test(t.v) ? "" : undefined}>
+              {t.v}
+            </p>
             <p className="mt-1.5 text-[0.8125rem] leading-snug text-graphite">{t.s}</p>
           </li>
         ))}
@@ -60,8 +62,7 @@ export function Manifesto() {
   return (
     <section ref={root} className="grain section bg-off" aria-label="Why Superbeing">
       <div className="wrap">
-        <p className="eyebrow">Why we exist</p>
-        <p data-fill className="font-display mt-6 max-w-[22ch] text-[clamp(2rem,1rem+3.6vw,4.5rem)] leading-[1] font-bold tracking-[-0.035em] text-charcoal">
+        <p data-fill className="font-display max-w-[22ch] text-[clamp(2rem,1rem+3.6vw,4.5rem)] leading-[1] font-bold tracking-[-0.035em] text-charcoal">
           Most labels hide the dose behind a blend. Ours print every milligram, so you can check it, compare it, and decide you don&apos;t need it.
         </p>
         <p className="font-serif mt-8 max-w-[36rem] text-[1.25rem] text-body">Food first, always. A formula only when a need is specific.</p>

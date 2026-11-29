@@ -6,14 +6,18 @@
  * here invents a "was" price. A saving is only shown when it is a real difference between two
  * prices we actually charge.
  *
- * SAMPLE POLICY (confirm before launch): ₹79 delivery, free from ₹999; ₹149 express;
- * 15% off monthly delivery; FIRSTLABEL 10% off a first order; ROUTINE5 5% off from ₹1,999.
- * Thresholds are measured on the item total after monthly savings and before any code, so
- * applying a code can never make a delivery fee appear.
+ * POLICY (v6.1, 29 Nov 2026): ₹79 delivery, free from ₹2,999 (one bottle pays delivery, any second
+ * bottle or routine ships free); ₹149 express; 15% off monthly delivery; routines (two-product pairs
+ * in src/data/routines.ts) 10% off when both are bought one-time; FIRSTLABEL 10% off a first order.
+ * Savings never stack on the same rupee: monthly lines are left out of routines, and a code only
+ * applies when it saves more than the routine saving it would replace.
+ * Thresholds are measured on the item total after monthly and routine savings and before any code,
+ * so applying a code can never make a delivery fee appear.
  */
 
 import { PRODUCTS, PRODUCT_BY_SLUG, FREE_SHIPPING_AT, type NeedId, type Product } from "@/data/products";
 import type { CartLine, PackOption } from "@/lib/store";
+import { ROUTINES, ROUTINE_OFF } from "@/data/routines";
 
 export const DELIVERY_FEE = 79;
 export const EXPRESS_FEE = 149;
@@ -133,10 +137,9 @@ export interface Offer {
   firstOrderOnly: boolean;
 }
 
-/** SAMPLE codes. Codes do not combine: one per order. */
+/** Codes do not combine: one per order. */
 export const OFFERS: Offer[] = [
   { code: "FIRSTLABEL", title: "10% off your first order", rate: 0.1, minItemTotal: 0, firstOrderOnly: true },
-  { code: "ROUTINE5", title: "5% off orders of ₹1,999 or more", rate: 0.05, minItemTotal: 1999, firstOrderOnly: false },
 ];
 export const OFFER_BY_CODE: Record<string, Offer> = Object.fromEntries(OFFERS.map((o) => [o.code, o]));
 
@@ -149,11 +152,32 @@ export interface Tier {
   code?: string;
 }
 
-/** SAMPLE tiers shown on the progress bar. */
-export const TIERS: Tier[] = [
-  { at: FREE_SHIPPING_AT, label: "Free delivery", saves: DELIVERY_FEE },
-  { at: 1999, label: "Extra 5% off", code: "ROUTINE5" },
-];
+/** Tiers shown on the progress bar. */
+export const TIERS: Tier[] = [{ at: FREE_SHIPPING_AT, label: "Free delivery", saves: DELIVERY_FEE }];
+
+/**
+ * A gift with purchase, switched off until there is a real item in stock (user decision 29 Nov 2026).
+ * Set `enabled` and the details to show it on routines and carts over `minItemTotal`.
+ */
+export const GIFT = { enabled: false, name: "", value: 0, minItemTotal: FREE_SHIPPING_AT };
+
+/* ───────── Routines ───────── */
+
+/**
+ * Rupees saved by routines in this cart: for each routine, every complete one-time pair of its two
+ * products earns 10% off that pair. Monthly lines are excluded (they already save 15%).
+ */
+export function routineSaving(cart: CartLine[]): number {
+  let saved = 0;
+  for (const r of ROUTINES) {
+    const [a, b] = r.slugs.map((slug) => cart.filter((l) => l.slug === slug && !l.subscribe && l.option === "standard").reduce((n, l) => n + l.qty, 0));
+    const pairs = Math.min(a, b);
+    if (!pairs) continue;
+    const pairPrice = r.slugs.reduce((n, slug) => n + (PRODUCT_BY_SLUG[slug]?.price ?? 0), 0);
+    saved += Math.round(pairPrice * ROUTINE_OFF) * pairs;
+  }
+  return saved;
+}
 
 export type OfferState = "available" | "locked" | "first-order-only";
 
@@ -199,6 +223,8 @@ function itemTotalOf(cart: CartLine[]): number {
 
 export interface Savings {
   monthly: number;
+  /** Routine (bundle) saving, 0 when a code replaced it. */
+  routine: number;
   coupon: number;
   delivery: number;
   total: number;
@@ -207,22 +233,27 @@ export interface Savings {
 /** Every saving on the order, each one a real difference in what is charged. */
 export function savingsBreakdown(cart: CartLine[], coupon: string | null): Savings {
   const listTotal = cart.reduce((n, l) => n + lineListPrice(l), 0);
-  const itemTotal = itemTotalOf(cart);
-  const monthly = listTotal - itemTotal;
+  const afterMonthly = itemTotalOf(cart);
+  const monthly = listTotal - afterMonthly;
   const offer = coupon ? OFFER_BY_CODE[coupon] : undefined;
-  const couponOff = offer && itemTotal >= offer.minItemTotal ? Math.round(itemTotal * offer.rate) : 0;
+  const couponCandidate = offer && afterMonthly >= offer.minItemTotal ? Math.round(afterMonthly * offer.rate) : 0;
+  const routineCandidate = routineSaving(cart);
+  // One saving per rupee: the code wins only when it beats the routine saving.
+  const couponOff = couponCandidate > routineCandidate ? couponCandidate : 0;
+  const routine = couponOff > 0 ? 0 : routineCandidate;
+  const itemTotal = afterMonthly - routine;
   const delivery = itemTotal >= FREE_SHIPPING_AT ? DELIVERY_FEE : 0;
-  return { monthly, coupon: couponOff, delivery, total: monthly + couponOff + delivery };
+  return { monthly, routine, coupon: couponOff, delivery, total: monthly + routine + couponOff + delivery };
 }
 
 export interface Quote {
   count: number;
   /** Shelf price of everything in the cart. */
   listTotal: number;
-  /** After monthly savings, before any code. Tiers and code minimums use this. */
+  /** After monthly and routine savings, before any code. Tiers use this. */
   itemTotal: number;
   /** The code the shopper has, and whether this cart meets its minimum. */
-  coupon: { code: string; title: string; valid: boolean; shortBy: number } | null;
+  coupon: { code: string; title: string; valid: boolean; shortBy: number; beatenByRoutine?: boolean } | null;
   discount: number;
   /** Standard delivery fee charged (0 when free). */
   deliveryFee: number;
@@ -238,7 +269,7 @@ export interface Quote {
 export function quote(cart: CartLine[], coupon: string | null, delivery: Delivery = "standard", payment?: PaymentKind): Quote {
   const savings = savingsBreakdown(cart, coupon);
   const listTotal = cart.reduce((n, l) => n + lineListPrice(l), 0);
-  const itemTotal = listTotal - savings.monthly;
+  const itemTotal = listTotal - savings.monthly - savings.routine;
   const offer = coupon ? OFFER_BY_CODE[coupon] : undefined;
   const empty = itemTotal === 0;
   const deliveryFee = empty || savings.delivery > 0 ? 0 : DELIVERY_FEE;
@@ -249,7 +280,7 @@ export function quote(cart: CartLine[], coupon: string | null, delivery: Deliver
     listTotal,
     itemTotal,
     coupon: offer
-      ? { code: offer.code, title: offer.title, valid: savings.coupon > 0, shortBy: Math.max(0, offer.minItemTotal - itemTotal) }
+      ? { code: offer.code, title: offer.title, valid: savings.coupon > 0, shortBy: Math.max(0, offer.minItemTotal - itemTotal), beatenByRoutine: savings.coupon === 0 && savings.routine > 0 }
       : null,
     discount: savings.coupon,
     deliveryFee,

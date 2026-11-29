@@ -33,7 +33,7 @@ export function OrderSummary({ lines, bill }: { lines: CartLine[]; bill: Quote }
             Your order · <span className="tnum">{bill.count}</span> {bill.count === 1 ? "pack" : "packs"}
           </span>
           <span className="flex items-center gap-2">
-            <span className="tnum text-[0.9375rem] text-charcoal">{formatINR(bill.itemTotal)}</span>
+            <span className="tnum text-[0.9375rem] font-semibold text-charcoal" title="Total to pay, including delivery and any fees">{formatINR(bill.total)}</span>
             <Icon.Chevron className={`size-4 transition-transform lg:hidden ${open ? "rotate-180" : ""}`} />
           </span>
         </button>

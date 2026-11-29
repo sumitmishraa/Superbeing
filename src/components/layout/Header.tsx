@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useStore, useHydrated, cartTotals } from "@/lib/store";
-import { gsap, ScrollTrigger, reduceMotion } from "@/lib/gsap";
+import { gsap, reduceMotion } from "@/lib/gsap";
 import { Icon, Logo } from "@/components/ui";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { RangeMenu, ShopMenu } from "./MegaMenu";
@@ -46,9 +46,13 @@ export function Header() {
     document.documentElement.style.setProperty("--sticky-top", compact ? "64px" : "var(--header-h)");
   }, [compact]);
 
+  // A passive scroll listener, not a ScrollTrigger: the header also renders on cart and checkout,
+  // which run no scroll-driven script.
   useEffect(() => {
-    const st = ScrollTrigger.create({ start: 80, end: "max", onToggle: (self) => setCompact(self.isActive) });
-    return () => st.kill();
+    const onScroll = () => setCompact(window.scrollY > 80);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
@@ -68,7 +72,7 @@ export function Header() {
             </Link>
           </div>
 
-          <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
+          <nav aria-label="Main" className="hidden items-center gap-4 lg:flex xl:gap-7 2xl:gap-9">
             <Link href="/" className="nav-link" aria-current={pathname === "/" ? "page" : undefined}>
               Home
             </Link>

@@ -14,6 +14,7 @@ import { api, useApi, whatsappLink } from "@/lib/api";
 import { track } from "@/lib/analytics";
 import { useStore } from "@/lib/store";
 import { SampleBadge, Sheet, Verdict } from "@/components/sb/Kit";
+import { PageHeader, WithRail } from "@/components/sb/PageHeader";
 
 export interface OrderRow {
   id: string;
@@ -90,10 +91,35 @@ export function TrackView({ id }: { id: string }) {
     track("reorder", { id: o.id });
   };
   return (
-    <div className="wrap-narrow pt-8 pb-24 md:pt-12">
-      <p className="crumbs"><Link href="/account" className="hover:text-accent">Account</Link> / Order</p>
-      <h1 className="h-display mt-2">Order {o.id}</h1>
-      <p className="mt-1 text-graphite">Placed {new Date(o.placedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · {formatINR(o.total)} · {o.payment.toUpperCase().replace("-", " ")}</p>
+    <div className="pb-24">
+      <PageHeader
+        crumbs={[{ href: "/account", label: "Account" }, { label: "Order" }]}
+        title={`Order ${o.id}`}
+        lead={`Placed ${new Date(o.placedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · ${formatINR(o.total)} · ${o.payment.toUpperCase().replace("-", " ")}`}
+      />
+      <WithRail
+        className="mt-10 md:mt-14"
+        rail={
+          <>
+            <ul className="divide-y divide-line rounded-3xl bg-surface ring-1 ring-line">
+              {o.lines.map((l) => (
+                <li key={l.slug + l.option} className="flex justify-between gap-3 p-4 text-[0.9375rem]">
+                  <span>{PRODUCT_BY_SLUG[l.slug]?.name} <span className="text-graphite">· {l.option === "trial" ? "trial" : "pack"} × {l.qty}{l.subscribe ? " · monthly" : ""}</span></span>
+                  <span className="tnum">{formatINR(l.unitPrice * l.qty)}</span>
+                </li>
+              ))}
+              <li className="flex justify-between p-4 text-[0.875rem] text-graphite"><span>Discount{o.coupon ? ` (${o.coupon})` : ""}</span><span className="tnum">−{formatINR(o.discount)}</span></li>
+              <li className="flex justify-between p-4 text-[0.875rem] text-graphite"><span>Delivery</span><span className="tnum">{o.deliveryFee ? formatINR(o.deliveryFee) : "Free"}</span></li>
+              <li className="flex justify-between p-4 font-semibold text-charcoal"><span>Total</span><span className="tnum">{formatINR(o.total)}</span></li>
+            </ul>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn" onClick={reorder}>Reorder</button>
+              <Link className="btn btn-outline" href={`/invoice/${o.id}`}>GST invoice</Link>
+              <a className="btn btn-off" href={whatsappLink(`Hi, I need help with order ${o.id}.`)} target="_blank" rel="noopener noreferrer">Help on WhatsApp</a>
+            </div>
+          </>
+        }
+      >
 
       {o.paymentStatus === "pending" && (
         <div className="mt-6 rounded-2xl bg-accent-soft p-5">
@@ -120,7 +146,7 @@ export function TrackView({ id }: { id: string }) {
       <ol className="mt-8 grid grid-cols-5 gap-1" aria-label="Delivery progress">
         {STEPS.map((s, i) => (
           <li key={s} className="text-center">
-            <div className={`h-1.5 rounded-full ${i <= stepIndex ? "bg-accent" : "bg-line"}`} />
+            <div className={`h-2 rounded-full ${i <= stepIndex ? "bg-accent" : "bg-line"}`} />
             <p className={`mt-2 text-[0.75rem] ${i <= stepIndex ? "font-medium text-charcoal" : "text-graphite"}`}>{LABEL[s]}</p>
           </li>
         ))}
@@ -133,24 +159,7 @@ export function TrackView({ id }: { id: string }) {
         ))}
       </ul>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-2">
-        <ul className="divide-y divide-line rounded-2xl border border-line">
-          {o.lines.map((l) => (
-            <li key={l.slug + l.option} className="flex justify-between gap-3 p-3 text-[0.9375rem]">
-              <span>{PRODUCT_BY_SLUG[l.slug]?.name} <span className="text-graphite">· {l.option === "trial" ? "trial" : "pack"} × {l.qty}{l.subscribe ? " · monthly" : ""}</span></span>
-              <span className="tnum">{formatINR(l.unitPrice * l.qty)}</span>
-            </li>
-          ))}
-          <li className="flex justify-between p-3 text-[0.875rem] text-graphite"><span>Discount{o.coupon ? ` (${o.coupon})` : ""}</span><span className="tnum">−{formatINR(o.discount)}</span></li>
-          <li className="flex justify-between p-3 text-[0.875rem] text-graphite"><span>Delivery</span><span className="tnum">{o.deliveryFee ? formatINR(o.deliveryFee) : "Free"}</span></li>
-          <li className="flex justify-between p-3 font-semibold text-charcoal"><span>Total</span><span className="tnum">{formatINR(o.total)}</span></li>
-        </ul>
-        <div className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn" onClick={reorder}>Reorder</button>
-            <Link className="btn btn-outline" href={`/invoice/${o.id}`}>GST invoice</Link>
-            <a className="btn btn-off" href={whatsappLink(`Hi, I need help with order ${o.id}.`)} target="_blank" rel="noopener noreferrer">Help on WhatsApp</a>
-          </div>
+      <div className="mt-8 space-y-3">
           {["placed", "packed"].includes(o.status) && <button type="button" className="link-u text-[0.875rem]" onClick={() => act("cancel")}>Cancel order</button>}
           {o.status === "delivered" && (
             <form className="space-y-2 rounded-xl bg-off p-3" onSubmit={(e) => (e.preventDefault(), act("return", { reason }))}>
@@ -169,10 +178,10 @@ export function TrackView({ id }: { id: string }) {
             <button type="button" className="link-u block text-[0.8125rem] text-graphite" onClick={() => act("advance")}>Demo: move to next step</button>
           )}
           {msg && <p className="text-[0.875rem] text-accent" role="alert">{msg}</p>}
-        </div>
       </div>
 
       {o.status === "delivered" && <ReviewForm order={o} />}
+      </WithRail>
       <PayDialog order={o} open={pay} onClose={() => setPay(false)} onDone={(r) => (setData({ order: r }), setPay(false))} />
     </div>
   );

@@ -17,6 +17,7 @@ import { useApi, useMe } from "@/lib/api";
 import { track } from "@/lib/analytics";
 import { useStore } from "@/lib/store";
 import { PreviewTag, SectionHead, Verdict } from "@/components/sb/Kit";
+import { PageHeader } from "@/components/sb/PageHeader";
 
 interface PItem { id: string; slug: string | null; label: string; status: string; refill: { remaining: number; status: string; daysLeft: number } }
 interface ORow { id: string; status: string; total: number; paymentStatus: string; discount: number; placedAt: string }
@@ -71,12 +72,16 @@ export function TodayView() {
   const skipped = (subs?.subscriptions ?? []).reduce((n, s) => n + s.skips, 0);
 
   return (
-    <div className="wrap pt-8 pb-24 md:pt-12">
-      <div className="flex items-center gap-2"><p className="font-display text-[0.8125rem] font-semibold tracking-[0.1em] text-accent uppercase">My today</p><PreviewTag /></div>
-      <h1 className="h-display mt-1">{me?.user.name ? `Hi ${me.user.name.split(" ")[0]}` : "Your day"}</h1>
+    <div className="pb-24">
+      <PageHeader
+        crumbs={[{ href: "/", label: "Home" }, { label: "My today" }]}
+        title={me?.user.name ? `Hi ${me.user.name.split(" ")[0]}` : "Your day"}
+        aside={<p className="flex items-center gap-3 text-[0.875rem] text-graphite"><PreviewTag /> One next move at a time, from what you told us.</p>}
+      />
+      <div className="wrap mt-10 md:mt-14">
 
-      <section className="mt-6 rounded-2xl bg-charcoal p-6 text-snow">
-        <p className="text-[0.8125rem] uppercase opacity-70">Next best move</p>
+      <section className="rounded-2xl bg-charcoal p-6 text-snow md:p-8">
+        <p className="text-[0.875rem] opacity-70">Next best move</p>
         <p className="mt-1 font-display text-[1.5rem] leading-tight font-semibold">{move.title}</p>
         <Link href={move.href} className="btn mt-4">{move.cta}</Link>
       </section>
@@ -139,6 +144,7 @@ export function TodayView() {
           <SectionHead title="Ask SuperGuide" />
           <Link className="btn btn-sm mt-3" href="/guide">Ask a question</Link>
         </section>
+      </div>
       </div>
     </div>
   );

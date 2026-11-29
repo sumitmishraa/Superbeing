@@ -12,6 +12,7 @@ import { QuickShop } from "@/components/layout/QuickShop";
 import { Providers } from "@/components/layout/Providers";
 import { GuideLauncher } from "@/components/sb/GuideLauncher";
 import { ThemePicker } from "@/components/sb/ThemePicker";
+import { Measure } from "@/components/sb/Measure";
 import { THEME_SCRIPT } from "@/lib/theme";
 import { JsonLd, organizationLd, websiteLd } from "@/lib/jsonld";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -100,6 +101,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <NewsletterPopup />
           <GuideLauncher />
           <ThemePicker />
+          <Measure />
         </Providers>
       </body>
     </html>

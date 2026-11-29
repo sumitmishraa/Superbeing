@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { NEED_BY_ID, type NeedId } from "@/data/products";
 import { Flip, gsap, reduceMotion } from "@/lib/gsap";
 import { Icon, ProductCard } from "@/components/ui";
+import { PageHeader } from "@/components/sb/PageHeader";
 import { FILTER_KEYS, FORMATS, LINES, PER_PAGE, SORTS, filterProducts, type FilterDraft } from "./filters";
 import { FilterDrawer } from "./FilterDrawer";
 import { NeedNav } from "./NeedNav";
@@ -86,29 +86,25 @@ export function ShopView() {
 
   return (
     <div className="pb-24">
-      {/* Hero banner: real people on the right, the promise on a navy wash on the left. */}
-      <section className="wrap pt-6 md:pt-10" aria-labelledby="shop-title">
-        <div className="relative isolate overflow-hidden rounded-[2rem] bg-night">
-          <Image src="/media/v6/hero/indian-vegetarian-complete.webp" alt="Lentils, spinach, lemon and algae in a sunlit splash of water" fill priority sizes="(min-width: 1320px) 1272px, 100vw" className="-z-10 object-cover object-right" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(2_29_66/0.94)_0%,rgb(2_29_66/0.78)_38%,rgb(2_29_66/0.05)_75%)] max-md:bg-[linear-gradient(180deg,rgb(2_29_66/0.25),rgb(2_29_66/0.92)_70%)]" />
-          <div className="flex min-h-[19rem] flex-col justify-end gap-4 p-6 text-white md:min-h-[24rem] md:max-w-[58%] md:justify-center md:p-12">
-            <p className="text-[0.75rem] font-semibold tracking-[0.16em] text-sky-2 uppercase">{needInfo ? "Shop by need" : "The range"}</p>
-            <h1 id="shop-title" className="font-display text-[clamp(2.4rem,1.3rem+3.6vw,4.5rem)] leading-[0.98] font-bold tracking-[-0.04em] text-white">
-              {needInfo ? (
-                needInfo.name
-              ) : (
-                <>
-                  Every formula, <em className="font-serif font-normal text-sky-2">every dose.</em>
-                </>
-              )}
-            </h1>
-            <p className="max-w-[30rem] text-[1rem] leading-relaxed text-white/80">
-              {needInfo ? needInfo.question : title === "All products" ? "Built for one specific need each, with every active printed on the front of the pack." : title}
-            </p>
-          </div>
-        </div>
+      {/* Header band: the promise on the left, the ingredients photo cropped to the screen edge. */}
+      <PageHeader
+        id="shop-title"
+        crumbs={[{ href: "/", label: "Home" }, ...(needInfo ? [{ href: "/shop", label: "Shop" }, { label: needInfo.name }] : [{ label: "Shop" }])]}
+        title={
+          needInfo ? (
+            needInfo.name
+          ) : (
+            <>
+              Every formula, <em className="font-serif font-normal text-accent">every dose.</em>
+            </>
+          )
+        }
+        lead={needInfo ? needInfo.question : title === "All products" ? "Built for one specific need each, with every active printed on the front of the pack." : title}
+        image={{ src: "/media/v6/hero/indian-vegetarian-complete.webp", alt: "Lentils, spinach, lemon and algae in a sunlit splash of water", position: "70% 50%" }}
+      />
 
-        <div className="mt-10">
+      <section className="wrap pt-10" aria-label="Shop by need">
+        <div>
           <NeedNav need={need} onChange={(n) => setParam("need", n)} />
         </div>
       </section>
@@ -174,7 +170,7 @@ export function ShopView() {
             </button>
           </div>
         ) : (
-          <ul ref={grid} className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
+          <ul ref={grid} className="mt-6 grid grid-flow-row-dense grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5" data-batch>
             {pageList.flatMap((p, i) => {
               const card = (
                 <li key={p.slug} data-flip-id={p.slug}>
@@ -187,10 +183,10 @@ export function ShopView() {
                   card,
                   <li key="tile-fit" data-flip-id="tile-fit" className="col-span-2">
                     <Link href="/find" className="group grain relative flex h-full min-h-64 flex-col justify-between overflow-hidden rounded-3xl bg-charcoal p-7 text-snow">
-                      <span className="relative z-[2] text-[0.75rem] tracking-[0.16em] text-sky-2 uppercase">Not sure where to start?</span>
+                      <span className="relative z-[2] font-display text-[1rem] font-semibold text-sky-2">Not sure where to start?</span>
                       <span className="relative z-[2]">
                         <span className="font-display block text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] leading-[0.98] font-bold tracking-[-0.035em] text-snow">
-                          Three questions. <em className="font-serif font-normal text-sky-2">One</em> place to start.
+                          Three questions. One place to start.
                         </span>
                         <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-haldi px-5 py-3 text-[0.9375rem] font-semibold text-white transition-transform group-hover:translate-x-1">
                           Find my fit →
@@ -204,7 +200,7 @@ export function ShopView() {
                   card,
                   <li key="tile-trial" data-flip-id="tile-trial" className="col-span-2">
                     <Link href="/shop?sort=price-asc" className="flex h-full min-h-64 flex-col justify-between rounded-3xl border border-line bg-off p-7">
-                      <span className="text-[0.75rem] tracking-[0.16em] text-accent uppercase">Start small</span>
+                      <span className="idx">Start small</span>
                       <span>
                         <span className="font-display block text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] leading-[0.98] font-bold tracking-[-0.035em] text-charcoal">
                           Trial packs on most formulas.

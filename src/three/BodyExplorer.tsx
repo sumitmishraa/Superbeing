@@ -90,7 +90,7 @@ function ZonePanel({ zone, onClear }: { zone: ZoneId; onClear: () => void }) {
   return (
     <div ref={root} aria-live="polite">
       <div data-rise-panel className="flex items-center justify-between gap-3">
-        <p className="text-[0.75rem] font-semibold tracking-[0.16em] text-sky-2 uppercase">Built for this</p>
+        <p className="font-display text-[1rem] font-semibold text-sky-2">Built for this</p>
         <button type="button" onClick={onClear} className="text-[0.8125rem] text-snow/60 underline underline-offset-4 hover:text-snow">
           All areas
         </button>
@@ -160,10 +160,11 @@ export function BodyExplorer({ heading = true, tall }: { heading?: boolean; tall
   };
 
   return (
-    <section ref={section} className="grain relative bg-night text-snow" aria-labelledby={heading ? "body-h" : undefined}>
-      <div className={`wrap relative z-[2] grid items-center gap-10 py-16 md:py-24 lg:grid-cols-12 ${tall ? "min-h-[86svh]" : ""}`}>
-        <div className="relative lg:col-span-7">
-          <div className={`relative mx-auto w-full overflow-hidden rounded-[2rem] bg-[radial-gradient(ellipse_at_50%_45%,#123b78_0%,#021d42_70%)] ring-1 ring-snow/10 ${tall ? "h-[68svh] min-h-[480px]" : "h-[62svh] min-h-[460px] max-h-[680px]"}`}>
+    <section ref={section} className="grain bleed overflow-hidden bg-night text-snow" aria-labelledby={heading ? "body-h" : undefined}>
+      <div className={`relative z-[2] grid items-center gap-10 py-16 md:py-24 lg:grid-cols-12 lg:gap-14 lg:py-0 ${tall ? "lg:min-h-[86svh]" : ""}`}>
+        {/* The viewport runs to the left edge of the screen on desktop; inset with rounded corners on phones. */}
+        <div className="relative px-[var(--gutter)] lg:col-span-7 lg:self-stretch lg:px-0">
+          <div className={`relative w-full overflow-hidden rounded-[1.5rem] bg-[radial-gradient(ellipse_at_50%_45%,#123b78_0%,#021d42_70%)] ring-1 ring-snow/10 lg:h-full lg:rounded-none lg:rounded-r-[2.5rem] lg:ring-0 ${tall ? "h-[68svh] min-h-[480px] lg:min-h-[86svh]" : "h-[62svh] min-h-[460px] max-h-[680px] lg:max-h-none lg:min-h-[640px]"}`}>
             {show3D ? <Body3D tier={sceneTier} active={active} onSelect={select} progress={progress} /> : <BodyMap2D active={active} onSelect={select} />}
             <p className="pointer-events-none absolute top-5 left-5 flex items-center gap-2 rounded-full bg-snow/10 px-3 py-1.5 text-[0.75rem] text-snow/80 backdrop-blur">
               <span className="size-1.5 animate-pulse rounded-full bg-haldi" aria-hidden />
@@ -180,15 +181,14 @@ export function BodyExplorer({ heading = true, tall }: { heading?: boolean; tall
           </div>
         </div>
 
-        <div className="lg:col-span-5">
+        <div className="px-[var(--gutter)] lg:col-span-5 lg:py-24 lg:pr-[var(--gutter)] lg:pl-0">
           {active ? (
             <ZonePanel zone={active} onClear={() => setActive(null)} />
           ) : (
             <>
               {heading && (
                 <>
-                  <p className="text-[0.75rem] font-semibold tracking-[0.16em] text-sky-2 uppercase">Start with your body, not our catalogue</p>
-                  <h2 id="body-h" className="font-display mt-4 text-[clamp(2.5rem,1.4rem+3.4vw,4.25rem)] leading-[0.95] font-bold tracking-[-0.04em] text-snow">
+                  <h2 id="body-h" className="font-display text-[clamp(2.5rem,1.4rem+3.4vw,4.25rem)] leading-[0.95] font-bold tracking-[-0.04em] text-snow">
                     Tap where you want <em className="font-serif font-normal text-sky-2">support.</em>
                   </h2>
                   <p className="mt-4 max-w-[30rem] text-[1.0625rem] leading-relaxed text-snow/70">Pick a point on the body. We&apos;ll show the formulas built for it, what food can do first, and every dose on the label.</p>

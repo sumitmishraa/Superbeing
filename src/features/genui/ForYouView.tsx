@@ -18,6 +18,7 @@ import { track } from "@/lib/analytics";
 import { whatsappLink } from "@/lib/api";
 import { ClaimList, PreviewTag, ProductMini } from "@/components/sb/Kit";
 import { GoalStrip } from "@/features/home/Discover";
+import { PageHeader, RailAsk, RailProducts, WithRail } from "@/components/sb/PageHeader";
 
 const EXAMPLES = ["Something easy for a hot office commute", "Exam week, can't focus", "Gym in an hour", "Bloated after weekend dinners", "Travelling next week, want something portable"];
 
@@ -95,23 +96,57 @@ export function ForYouView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
   return (
-    <div className="wrap-narrow pt-8 pb-24 md:pt-12">
-      <div className="flex items-center gap-2"><p className="font-display text-[0.8125rem] font-semibold tracking-[0.1em] text-accent uppercase">Made for your moment</p><PreviewTag /></div>
-      <form className="mt-3 flex gap-2" onSubmit={(e) => (e.preventDefault(), router.push(`/for-you?q=${encodeURIComponent(text)}`))}>
-        <label htmlFor="fy" className="sr-only">Describe your day</label>
-        <input id="fy" value={text} onChange={(e) => setText(e.target.value)} placeholder="Describe your day or what you need" className="min-w-0 flex-1 rounded-full border border-line px-4 py-3" />
-        <button className="btn" type="submit">Go</button>
-      </form>
-      {!plan && (
-        <div className="mt-4 flex flex-wrap gap-2">{EXAMPLES.map((e) => <Link key={e} href={`/for-you?q=${encodeURIComponent(e)}`} className="pill-option">{e}</Link>)}</div>
-      )}
-      {plan && (
-        <>
-          <h1 className="h-display mt-8">{plan.title}</h1>
-          <p className="mt-1 text-[0.8125rem] text-graphite">Built from what you typed: {plan.sections.map((s) => s.kind.replace("-", " ")).join(" → ")}. <Link className="link-u" href="/privacy">Why am I seeing this?</Link></p>
-          <div className="mt-6 space-y-6">{plan.sections.map((s, i) => <Block key={i} kind={s.kind} refId={s.ref} />)}</div>
-        </>
-      )}
+    <div className="pb-24">
+      <PageHeader
+        crumbs={[{ href: "/", label: "Home" }, { label: "For you" }]}
+        title={plan ? plan.title : "Describe your day. We'll build the page."}
+        lead={plan ? undefined : "Tell us the situation in your own words and we lay out what helps, in the order you need it."}
+        aside={
+          <div className="flex items-center gap-3 text-[0.875rem] text-graphite">
+            <PreviewTag /> Built on the page from what you type. Nothing is saved.
+          </div>
+        }
+      >
+        <form className="flex max-w-[40rem] gap-2" onSubmit={(e) => (e.preventDefault(), router.push(`/for-you?q=${encodeURIComponent(text)}`))}>
+          <label htmlFor="fy" className="sr-only">Describe your day</label>
+          <input id="fy" value={text} onChange={(e) => setText(e.target.value)} placeholder="Describe your day or what you need" className="min-w-0 flex-1 rounded-full border border-line bg-surface px-5 py-3.5" />
+          <button className="btn" type="submit">Go</button>
+        </form>
+        {!plan && (
+          <div className="mt-4 flex flex-wrap gap-2">{EXAMPLES.map((e) => <Link key={e} href={`/for-you?q=${encodeURIComponent(e)}`} className="pill-option bg-surface">{e}</Link>)}</div>
+        )}
+      </PageHeader>
+      <WithRail
+        className="mt-10 md:mt-14"
+        rail={
+          <>
+            <RailAsk topic="my routine" />
+            <RailProducts />
+          </>
+        }
+      >
+        {plan ? (
+          <>
+            <p className="text-[0.875rem] text-graphite">Built from what you typed: {plan.sections.map((s) => s.kind.replace("-", " ")).join(", then ")}. <Link className="link-u" href="/privacy">Why am I seeing this?</Link></p>
+            <div className="mt-8 space-y-8">{plan.sections.map((s, i) => <Block key={i} kind={s.kind} refId={s.ref} />)}</div>
+          </>
+        ) : (
+          <ol className="grid border-t border-line sm:grid-cols-2" data-stagger>
+            {[
+              ["Your moment", "What the day looks like, and the small things that make it easier."],
+              ["What helps", "The habits that matter most for it, before any product."],
+              ["One product that fits", "Only if one of ours is built for it, with every dose shown."],
+              ["Food First and a tool", "What to eat, and a free check of what you already take."],
+            ].map(([t, d], i) => (
+              <li key={t} className="border-b border-line py-6 sm:odd:pr-8 sm:even:border-l sm:even:pl-8">
+                <span className="idx">{String(i + 1).padStart(2, "0")}</span>
+                <p className="mt-3 font-display text-[1.375rem] font-bold text-charcoal">{t}</p>
+                <p className="mt-1 text-[0.9375rem] text-body">{d}</p>
+              </li>
+            ))}
+          </ol>
+        )}
+      </WithRail>
     </div>
   );
 }

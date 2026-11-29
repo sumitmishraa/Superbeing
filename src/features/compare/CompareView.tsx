@@ -13,6 +13,7 @@ import { perDayLabel, perServe } from "@/lib/pricing";
 import { ClaimList, ShareRow } from "@/components/sb/Kit";
 import { useEffect } from "react";
 import { track } from "@/lib/analytics";
+import { PageHeader } from "@/components/sb/PageHeader";
 
 export function CompareView() {
   const sp = useSearchParams();
@@ -30,10 +31,10 @@ export function CompareView() {
   const shared = new Set(analysis?.overlaps.map((o) => o.key));
 
   return (
-    <div className="wrap pt-8 pb-24 md:pt-12">
-      <h1 className="h-display">Compare</h1>
-      <p className="mt-2 max-w-[60ch]">Up to three products. Same rows for each, every dose as labelled, and what they share.</p>
-      <div className="mt-6 flex flex-wrap gap-2">
+    <div className="pb-24">
+      <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "Compare" }]} title="Compare, side by side" lead="Up to three products. Same rows for each, every dose as labelled, and what they share." />
+      <div className="wrap mt-10 md:mt-14">
+      <div className="flex flex-wrap gap-2">
         {LIVE_PRODUCTS.map((p) => {
           const on = slugs.includes(p.slug);
           return (
@@ -102,6 +103,7 @@ export function CompareView() {
           <ShareRow text="Comparing these on Superbeing:" url={`/compare?skus=${slugs.join(",")}`} />
         </div>
       )}
+      </div>
     </div>
   );
 }

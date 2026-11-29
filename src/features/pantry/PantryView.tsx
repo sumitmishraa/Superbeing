@@ -14,6 +14,7 @@ import { track } from "@/lib/analytics";
 import { useStore } from "@/lib/store";
 import { Empty, SectionHead, Verdict, type Tone } from "@/components/sb/Kit";
 import { StackReport } from "@/components/sb/StackReport";
+import { PageHeader } from "@/components/sb/PageHeader";
 
 interface PantryItem {
   id: string;
@@ -172,8 +173,9 @@ export function PantryView() {
   };
   const items = data?.items ?? [];
   return (
-    <div className="wrap pt-8 pb-24 md:pt-12">
-      <SectionHead as="h1" kicker="My pantry" title="What you have, and when you'll need more" sub="Orders land here automatically. Add anything else you take, any brand, so overlap and refills stay honest." />
+    <div className="pb-24">
+      <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "My pantry" }]} title="What you have, and when you'll need more" lead="Orders land here automatically. Add anything else you take, any brand, so overlap and refills stay honest." />
+      <div className="wrap mt-10 md:mt-14">
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
           {loading ? (
@@ -210,6 +212,7 @@ export function PantryView() {
           {data?.analysis && items.length > 0 ? <StackReport analysis={data.analysis} /> : <p className="text-[0.875rem] text-graphite">Add two or more items to see overlap.</p>}
           {items.length > 1 && <Link href={`/flow?skus=${items.filter((i) => i.slug).map((i) => i.slug).join(",")}`} className="btn btn-outline mt-5">Simplify my routine</Link>}
         </aside>
+      </div>
       </div>
     </div>
   );

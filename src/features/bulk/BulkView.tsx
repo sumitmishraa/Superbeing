@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { PRODUCTS, formatINR } from "@/data/products";
 import { STATES, placeForPin } from "@/features/checkout/address";
 import { whatsappLink } from "@/lib/api";
 import { track } from "@/lib/analytics";
 import { Icon } from "@/components/ui";
+import { PageHeader } from "@/components/sb/PageHeader";
 
 /**
  * Bulk and business orders (after Deconstruct's bulk-order enquiry, made more useful):
@@ -231,74 +231,75 @@ function BulkForm() {
 export function BulkView() {
   return (
     <>
-      <section className="relative isolate overflow-hidden" aria-labelledby="bulk-h">
-        <Image src="/media/v6/bulk.webp" alt="" fill priority sizes="100vw" className="-z-10 object-cover object-[65%_50%]" />
-        <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#021d42]/92 via-[#021d42]/60 to-[#021d42]/10" />
-        <div className="wrap section text-white">
-          <p className="text-[0.75rem] font-semibold tracking-[0.14em] text-white/80 uppercase">Bulk and business orders</p>
-          <h1 id="bulk-h" className="mt-3 max-w-[18ch] font-display text-white text-[clamp(2.25rem,1.4rem+3vw,4rem)] leading-[1.02] font-bold tracking-[-0.035em]">
-            Superbeing for teams, gyms, clinics and stores.
-          </h1>
-          <p className="mt-5 max-w-[48ch] text-[1.0625rem] leading-relaxed text-white/85">
-            Volume pricing from {MIN} bottles per product, a GST invoice in your company&apos;s name, and one person on WhatsApp who looks after your order.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#quote" className="btn">
-              Get a quote
-            </a>
-            <a href={whatsappLink("Hi, I'd like a quote for a bulk order of Superbeing capsules.")} target="_blank" rel="noopener noreferrer" className="btn btn-light">
-              <Icon.Chat className="size-5" /> WhatsApp the team
-            </a>
-          </div>
+      <PageHeader
+        id="bulk-h"
+        crumbs={[{ href: "/", label: "Home" }, { label: "Bulk orders" }]}
+        title="Superbeing for teams, gyms, clinics and stores."
+        lead={`Volume pricing from ${MIN} bottles per product, a GST invoice in your company's name, and one person on WhatsApp who looks after your order.`}
+        image={{ src: "/media/v6/bulk.webp", alt: "Plain white cartons stacked on an office table, a team talking in the background", position: "65% 50%" }}
+      >
+        <div className="flex flex-wrap gap-3">
+          <a href="#quote" className="btn" data-magnetic>
+            Get a quote
+          </a>
+          <a href={whatsappLink("Hi, I'd like a quote for a bulk order of Superbeing capsules.")} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
+            <Icon.Chat className="size-5" /> WhatsApp the team
+          </a>
+        </div>
+      </PageHeader>
+
+      <section className="wrap section" aria-labelledby="who-h">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <h2 id="who-h" className="h2 lg:col-span-4" data-split>
+            Who orders in bulk
+          </h2>
+          <ul className="border-t border-line lg:col-span-8" data-batch>
+            {BUYERS.map((b) => (
+              <li key={b.id} className="grid gap-2 border-b border-line py-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:gap-10">
+                <p className="font-display text-[clamp(1.375rem,1rem+1vw,2rem)] leading-tight font-bold tracking-[-0.03em] text-charcoal">{b.t}</p>
+                <p className="self-center text-[0.9375rem] text-body">{b.d}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="wrap section-tight" aria-labelledby="who-h">
-        <h2 id="who-h" className="h2">
-          Who orders in bulk
-        </h2>
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {BUYERS.map((b) => (
-            <li key={b.id} className="rounded-2xl bg-surface p-5 ring-1 ring-line">
-              <p className="font-display text-[1.0625rem] font-semibold text-charcoal">{b.t}</p>
-              <p className="mt-2 text-[0.875rem] text-body">{b.d}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="wrap section-tight" aria-labelledby="how-bulk-h">
-        <h2 id="how-bulk-h" className="h2">
-          How it works
-        </h2>
-        <ol className="mt-8 grid gap-4 md:grid-cols-4">
-          {HOW.map(([t, d], i) => (
-            <li key={t} className="border-t-2 border-charcoal pt-4">
-              <span className="tnum text-[0.75rem] font-semibold text-accent">0{i + 1}</span>
-              <p className="mt-1 font-display text-[1.125rem] font-semibold text-charcoal">{t}</p>
-              <p className="mt-1.5 text-[0.9375rem] text-body">{d}</p>
-            </li>
-          ))}
-        </ol>
+      <section className="bleed bg-off" aria-labelledby="how-bulk-h">
+        <div className="wrap section-tight">
+          <h2 id="how-bulk-h" className="h2" data-split>
+            How it works
+          </h2>
+          <ol className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4" data-stagger>
+            {HOW.map(([t, d], i) => (
+              <li key={t} className="border-t-2 border-charcoal pt-5">
+                <span className="tnum font-display text-[2.75rem] leading-none font-extrabold tracking-[-0.05em] text-accent">0{i + 1}</span>
+                <p className="mt-3 font-display text-[1.25rem] font-semibold text-charcoal">{t}</p>
+                <p className="mt-1.5 text-[0.9375rem] text-body">{d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       <section id="quote" className="wrap section grid scroll-mt-28 gap-10 lg:grid-cols-12" aria-labelledby="quote-h">
         <div className="lg:col-span-4">
-          <h2 id="quote-h" className="h2">
-            Get a quote
-          </h2>
-          <p className="lead mt-3">Tell us what you need. We reply with prices, timelines and a proforma invoice.</p>
-          <ul className="mt-6 space-y-3 text-[0.9375rem] text-body">
-            <li className="flex gap-3">
-              <Icon.Check className="mt-0.5 size-5 shrink-0 text-veg" /> Every bottle carries its full label and batch number.
-            </li>
-            <li className="flex gap-3">
-              <Icon.Check className="mt-0.5 size-5 shrink-0 text-veg" /> Mix products in one order.
-            </li>
-            <li className="flex gap-3">
-              <Icon.Check className="mt-0.5 size-5 shrink-0 text-veg" /> Prepaid by bank transfer or UPI.
-            </li>
-          </ul>
+          <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+            <h2 id="quote-h" className="h2" data-split>
+              Get a quote
+            </h2>
+            <p className="lead mt-3">Tell us what you need. We reply with prices, timelines and a proforma invoice.</p>
+            <ul className="mt-6 space-y-3 text-[0.9375rem] text-body">
+              <li className="flex gap-3">
+                <Icon.Check className="mt-0.5 size-5 shrink-0 text-veg" /> Every bottle carries its full label and batch number.
+              </li>
+              <li className="flex gap-3">
+                <Icon.Check className="mt-0.5 size-5 shrink-0 text-veg" /> Mix products in one order.
+              </li>
+              <li className="flex gap-3">
+                <Icon.Check className="mt-0.5 size-5 shrink-0 text-veg" /> Prepaid by bank transfer or UPI.
+              </li>
+            </ul>
+          </div>
         </div>
         <div className="lg:col-span-8">
           <BulkForm />

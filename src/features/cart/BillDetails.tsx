@@ -24,6 +24,7 @@ export function BillDetails({ bill, className = "" }: { bill: Quote; className?:
       <dl className="space-y-2 text-[0.9375rem]">
         <Row label={`Item total (${bill.count} ${bill.count === 1 ? "pack" : "packs"})`} value={bill.listTotal} />
         {savings.monthly > 0 && <Row label="Monthly delivery saving" value={savings.monthly} save />}
+        {savings.routine > 0 && <Row label="Routine saving (10%)" value={savings.routine} save />}
         {bill.discount > 0 && bill.coupon && <Row label={`Code ${bill.coupon.code}`} value={bill.discount} save />}
         <Row label="Delivery">
           {bill.deliveryFee === 0 ? (

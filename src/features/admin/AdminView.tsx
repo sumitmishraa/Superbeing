@@ -10,6 +10,7 @@ import { useState } from "react";
 import { api, useApi } from "@/lib/api";
 import { SampleBadge, Verdict } from "@/components/sb/Kit";
 import { CommunityAdmin } from "./CommunityAdmin";
+import { CroPanel, type Cro } from "./CroPanel";
 
 interface Rollup { key: string; label?: string; orders: number; revenue: number; contribution: number; margin: number; aov: number }
 interface Admin {
@@ -23,6 +24,7 @@ interface Admin {
   tickets: { id: string; kind: string; message: string; priority: string; createdAt: string }[];
   waitlist: { slug: string; n: number }[];
   coupons: { code: string; status: string; rate: number; minOrder: number }[];
+  cro: Cro;
 }
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
@@ -139,6 +141,8 @@ export function AdminView() {
           <div key={k} className="rounded-xl bg-off p-3"><dt className="text-[0.75rem] text-graphite">{k}</dt><dd className="tnum font-display text-[1.375rem] font-semibold text-charcoal">{v}</dd></div>
         ))}
       </dl>
+
+      <CroPanel cro={data.cro} onChange={reload} />
 
       <CommunityAdmin />
 

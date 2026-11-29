@@ -47,19 +47,34 @@ const TOOLS = [
 function Tools() {
   return (
     <section className="wrap section" aria-labelledby="tools-h">
-      <p className="eyebrow">Free label tools</p>
-      <h2 id="tools-h" className="h2 mt-3">Check before you buy</h2>
-      <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {TOOLS.map((t) => (
-          <li key={t.href}>
-            <Link href={t.href} className="flex h-full flex-col rounded-3xl bg-surface p-6 shadow-[var(--shadow-soft)] ring-1 ring-line/60 transition-shadow hover:shadow-[var(--shadow-lift)]">
-              <span className="font-display text-[1.25rem] font-semibold text-charcoal">{t.title}</span>
-              <span className="mt-2 text-[0.9375rem] text-body">{t.body}</span>
-              <span className="mt-auto pt-4 text-[0.875rem] font-medium text-accent">Open →</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <div className="grid gap-10 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <h2 id="tools-h" className="h2" data-split>
+            Check before you buy
+          </h2>
+          <p className="lead mt-4" data-rise>
+            Four free label tools. None of them needs an account, and none of them ends in a sales pitch.
+          </p>
+        </div>
+        <ol className="border-t border-line lg:col-span-8" data-batch>
+          {TOOLS.map((t, i) => (
+            <li key={t.href} className="border-b border-line">
+              <Link href={t.href} className="group grid grid-cols-[3rem_1fr_auto] items-center gap-4 py-6 sm:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1fr)_auto] sm:gap-8">
+                <span className="tnum font-display text-[0.9375rem] font-semibold text-accent">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-display text-[clamp(1.375rem,1rem+1.2vw,2.25rem)] leading-tight font-bold tracking-[-0.03em] text-charcoal transition-transform duration-500 ease-[var(--ease-out)] group-hover:translate-x-2">
+                  {t.title}
+                </span>
+                <span className="col-span-3 col-start-2 text-[0.9375rem] text-body sm:col-span-1 sm:col-start-auto">{t.body}</span>
+                <span aria-hidden className="row-start-1 col-start-3 grid size-11 place-items-center rounded-full ring-1 ring-line transition-colors group-hover:bg-charcoal group-hover:text-snow group-hover:ring-charcoal sm:col-start-auto sm:row-start-auto">
+                  <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                    <path d="M7 17 17 7M9 7h8v8" />
+                  </svg>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }

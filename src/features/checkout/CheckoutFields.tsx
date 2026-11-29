@@ -26,13 +26,13 @@ export function ContactFields({ bind, errors }: { bind: Bind; errors: CheckoutEr
         <Field id="co-first" label="First name" error={errors.first}>
           <input {...bind("first")} autoComplete="given-name" maxLength={MAX.name} />
         </Field>
-        <Field id="co-last" label="Last name" error={errors.last}>
+        <Field id="co-last" label="Last name (optional)" error={errors.last}>
           <input {...bind("last")} autoComplete="family-name" maxLength={MAX.name} />
         </Field>
         <Field id="co-phone" label="Mobile" error={errors.phone}>
           <input {...bind("phone")} type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile" maxLength={16} />
         </Field>
-        <Field id="co-email" label="E-mail" error={errors.email}>
+        <Field id="co-email" label="E-mail for your invoice (optional)" error={errors.email}>
           <input {...bind("email")} type="email" autoComplete="email" maxLength={MAX.email} />
         </Field>
       </div>
@@ -81,7 +81,7 @@ export function DeliverySpeed({ delivery, onChange, bill }: { delivery: Delivery
         <input type="radio" name="delivery" checked={delivery === "standard"} onChange={() => onChange("standard")} />
         <span>
           <span className="block text-[1rem]">Standard delivery</span>
-          <span className="block text-[0.8125rem] text-graphite">3–5 business days. Free from ₹999.</span>
+          <span className="block text-[0.8125rem] text-graphite">3–5 business days. Free from ₹2,999.</span>
         </span>
         <span className={`tnum text-[1rem] ${bill.deliveryFee === 0 ? "font-semibold text-save" : ""}`}>{bill.deliveryFee ? formatINR(bill.deliveryFee) : "FREE"}</span>
       </label>

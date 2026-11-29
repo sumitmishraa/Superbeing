@@ -276,7 +276,7 @@ export function firewall(p: PromoProposal, c: CostConfig = DEFAULT_COSTS): Firew
   const basket = p.basket?.length ? p.basket : TYPICAL_BASKET;
   const itemTotal = basket.reduce((n, l) => n + l.unitPrice * l.qty, 0);
   const discount = Math.round(itemTotal * (p.rate ?? 0) + (p.flat ?? 0));
-  const deliveryFee = p.freeShipping ? 0 : itemTotal >= 999 ? 0 : 79;
+  const deliveryFee = p.freeShipping ? 0 : itemTotal >= 2999 ? 0 : 79;
   const breakdown = contribution(
     { lines: basket, discount, deliveryFee, payment: p.payment ?? "cod", zone: p.zone ?? "regional", channel: p.channel ?? (p.kind === "creator-code" ? "creator" : p.kind === "marketplace-offer" ? "marketplace" : "paid-social") },
     c,

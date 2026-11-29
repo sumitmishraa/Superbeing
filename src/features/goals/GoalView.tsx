@@ -8,6 +8,7 @@ import { GOAL_BY_ID, WORLDS } from "@/data/truth/goals";
 import { recommendableSlug } from "@/lib/compliance";
 import { GiveMeOne } from "@/components/sb/GiveMeOne";
 import { ClaimList, Disclaimer, ProductMini, SectionHead } from "@/components/sb/Kit";
+import { PageHeader } from "@/components/sb/PageHeader";
 
 export function GoalView({ id }: { id: string }) {
   const g = GOAL_BY_ID[id];
@@ -16,18 +17,9 @@ export function GoalView({ id }: { id: string }) {
   const worlds = WORLDS.filter((w) => w.goal === g.id);
   return (
     <div className="pb-20">
-      <section className="band-grey">
-        <div className="wrap py-12 md:py-16">
-          <nav aria-label="Breadcrumb" className="crumbs mb-4">
-            <Link href="/" className="hover:text-accent">Home</Link> / <Link href="/find" className="hover:text-accent">Goals</Link> / <span aria-current="page">{g.label}</span>
-          </nav>
-          <h1 className="h-hero text-charcoal">{g.label}</h1>
-          <p className="mt-4 max-w-[48ch] text-[1.125rem]">{g.question}</p>
-          <div className="mt-6">
-            <GiveMeOne input={{ goal: g.id }} cta={`Give me one for ${g.label.toLowerCase()}`} />
-          </div>
-        </div>
-      </section>
+      <PageHeader crumbs={[{ href: "/", label: "Home" }, { href: "/find", label: "Goals" }, { label: g.label }]} title={g.label} lead={g.question}>
+        <GiveMeOne input={{ goal: g.id }} cta={`Give me one for ${g.label.toLowerCase()}`} />
+      </PageHeader>
 
       <section className="wrap grid gap-10 py-14 lg:grid-cols-2">
         <div>

@@ -16,6 +16,7 @@ import { track } from "@/lib/analytics";
 import { recommendableSlug } from "@/lib/compliance";
 import { useStore } from "@/lib/store";
 import { SectionHead, ShareRow, Verdict } from "@/components/sb/Kit";
+import { PageHeader } from "@/components/sb/PageHeader";
 
 export function FlowView() {
   const [placements, setPlacements] = useState<Placement[]>([]);
@@ -73,8 +74,9 @@ export function FlowView() {
   const slugsInDay = [...new Set(placements.map((p) => p.slug))];
 
   return (
-    <div className="wrap pt-8 pb-24 md:pt-12">
-      <SectionHead as="h1" kicker="Build my flow" title="Your day, with nothing doubled up" sub="Add products and we place them where the pack says. Drag or tap to move. Timing only ever comes from the approved instructions." />
+    <div className="pb-24">
+      <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "Build my flow" }]} title="Your day, with nothing doubled up" lead="Add products and we place them where the pack says. Drag or tap to move. Timing only ever comes from the approved instructions." />
+      <div className="wrap mt-10 md:mt-14">
 
       <div className="mt-6 flex flex-wrap gap-2" aria-label="Products">
         {LIVE_PRODUCTS.map((p) => {
@@ -165,6 +167,7 @@ export function FlowView() {
           {share && <ShareRow text="My daily routine on Superbeing:" url={share} story={{ title: "My daily flow", lines: SLOTS.filter((s) => placements.some((p) => p.slot === s.id)).map((s) => `${s.label}: ${placements.filter((p) => p.slot === s.id).map((p) => PRODUCT_BY_SLUG[p.slug].name).join(", ")}`) }} />}
           <button type="button" className="link-u text-[0.875rem]" onClick={() => setPlacements([])}>Clear the day</button>
         </aside>
+      </div>
       </div>
     </div>
   );

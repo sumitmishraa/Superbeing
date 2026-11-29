@@ -11,6 +11,7 @@ import { Discover } from "./Discover";
 import { Featured } from "./Featured";
 import { WaysToBuy } from "@/features/subscribe/SubscribeView";
 import { SuperheroBand } from "@/features/superhero/SuperheroView";
+import { RoutinesBand } from "@/features/routines/RoutinesBand";
 
 /**
  * The home page as one conversion story (v6, six capsules):
@@ -35,6 +36,7 @@ export function HomePage() {
       <Featured />
       <InsideCapsule />
       <HowItWorks />
+      <RoutinesBand />
       <Discover />
       <WaysToBuy />
       <SuperheroBand />

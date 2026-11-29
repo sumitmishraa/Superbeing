@@ -29,7 +29,7 @@ function relatedTo(p: Product) {
 
 function Breadcrumb({ p }: { p: Product }) {
   return (
-    <div className="band-grey">
+    <div className="band-grey max-md:hidden">
       <nav aria-label="Breadcrumb" className="wrap crumbs flex flex-wrap items-center gap-2 py-4">
         <Link href="/" className="text-charcoal hover:text-accent">
           Home
@@ -61,7 +61,8 @@ export function ProductView({ slug }: { slug: string }) {
   // The sticky buy bar appears once the main buy controls have scrolled up out of view.
   useEffect(() => {
     if (!buy.current || !live) return;
-    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    // Show the sticky bar whenever the main Add to cart is off screen, including below the fold on first load.
+    const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting), { threshold: 0 });
     io.observe(buy.current);
     return () => io.disconnect();
   }, [live]);
@@ -72,7 +73,7 @@ export function ProductView({ slug }: { slug: string }) {
 
       {/* Each product page takes its need's colour as a soft field behind the gallery and buy box. */}
       <div className="grain" style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${NEED_BY_ID[p.need].colour} 10%, var(--off)) 0%, var(--snow) 70%)` }}>
-        <section className="wrap relative z-[2] grid gap-8 pt-8 pb-16 md:grid-cols-12 md:gap-10 md:pt-10">
+        <section className="wrap relative z-[2] grid gap-5 pt-4 pb-16 md:grid-cols-12 md:gap-10 md:pt-10">
           <Gallery p={p} />
           <BuyBox p={p} buyRef={buy} option={option} setOption={setOption} subscribe={subscribe} setSubscribe={setSubscribe} price={price} />
         </section>

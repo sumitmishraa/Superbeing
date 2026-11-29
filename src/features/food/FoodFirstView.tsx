@@ -12,6 +12,7 @@ import { GOAL_BY_ID } from "@/data/truth/goals";
 import { visibleGoals } from "@/engines/advisor";
 import { track } from "@/lib/analytics";
 import { SectionHead, ShareRow } from "@/components/sb/Kit";
+import { PageHeader } from "@/components/sb/PageHeader";
 
 const GROUPS = [
   { id: "veg", label: "Vegetables", colour: "#7fae5b", ideas: "Sabzi, salad, palak, bhindi" },
@@ -53,8 +54,9 @@ export function FoodFirstView() {
   const r = 44;
   const missing = GROUPS.filter((g) => !on.includes(g.id));
   return (
-    <div className="wrap pt-8 pb-24 md:pt-12">
-      <SectionHead as="h1" kicker="Food First" title="Build today's plate" sub="Tap what you've eaten today. Most goals start here, before any product." />
+    <div className="pb-24">
+      <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "Food First" }]} title="Build today's plate" lead="Tap what you've eaten today. Most goals start here, before any product." />
+      <div className="wrap mt-10 md:mt-14">
       <div className="mt-8 grid gap-10 lg:grid-cols-2">
         <div className="relative mx-auto w-full max-w-[420px]">
           <svg viewBox="-50 -50 100 100" className="w-full" role="group" aria-label="Plate">
@@ -103,6 +105,7 @@ export function FoodFirstView() {
           <ShareRow text="My Food First plate today on Superbeing:" url={`/food-first?goal=${goalId}`} story={{ title: "Food First today", lines: [...on.map((id) => GROUPS.find((g) => g.id === id)!.label), ...(goal ? goal.food.slice(0, 2) : [])] }} />
           <p className="text-[0.875rem]">Done the food side and still want support? <Link href={`/goals/${goalId}`} className="link-u">See if a product fits</Link>.</p>
         </div>
+      </div>
       </div>
     </div>
   );

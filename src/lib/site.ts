@@ -21,6 +21,15 @@ export const COMPANY = {
 } as const;
 
 /** Absolute URL for a site path such as "/shop". */
+/**
+ * Brand facts shown as trust signals. Leave a value empty until it is confirmed: the UI hides it
+ * (no placeholder licence numbers on a live site).
+ */
+export const BRAND = {
+  /** FSSAI licence number of the brand owner, as printed on the label. */
+  fssai: process.env.NEXT_PUBLIC_FSSAI_LICENCE ?? "",
+};
+
 export const absUrl = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 
 /**

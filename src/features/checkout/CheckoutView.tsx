@@ -121,7 +121,7 @@ function Checkout() {
     setPlacing(true);
     setOrderError(null);
     const address = {
-      name: cleanName(f.first) + " " + cleanName(f.last),
+      name: [cleanName(f.first), cleanName(f.last)].filter(Boolean).join(" "),
       phone: cleanIndianMobile(f.phone)!,
       line1: cleanText(f.line1, MAX.line),
       city: cleanText(f.city, MAX.city),

@@ -63,7 +63,7 @@ export function Gallery({ p }: { p: Product }) {
   return (
     <div className="flex flex-col md:col-span-6">
       {views.length > 1 && (
-        <div className="order-2 mt-3 flex justify-center gap-2" role="tablist" aria-label="Pack views">
+        <div className="order-2 mt-3 hidden justify-center gap-2 md:flex" role="tablist" aria-label="Pack views">
           {views.map((v) => (
             <button
               key={v.id}
@@ -86,7 +86,7 @@ export function Gallery({ p }: { p: Product }) {
           ))}
         </div>
       )}
-      <div ref={stage} className="relative order-1 aspect-square overflow-hidden rounded-[1.75rem] bg-surface shadow-[var(--shadow-soft)]" style={view === "macro" ? { background: need.shade } : undefined}>
+      <div ref={stage} className="relative order-1 aspect-[16/11] overflow-hidden rounded-[1.5rem] bg-surface shadow-[var(--shadow-soft)] md:aspect-square md:rounded-[1.75rem]" style={view === "macro" ? { background: need.shade } : undefined}>
         {view === "plinth" ? (
           <Image key="plinth" src={plinthSrc(p)} alt={packAlt(p)} fill priority sizes="(min-width:768px) 50vw, 100vw" data-pack={p.slug} className="object-cover motion-safe:animate-[fadein_.5s_ease-out]" />
         ) : view === "turn" && live ? (
@@ -112,6 +112,15 @@ export function Gallery({ p }: { p: Product }) {
               <Image src={ingredientImage(k)} alt="" fill sizes="15vw" className="object-contain" />
             </div>
           ))}
+        {views.length > 1 && (
+          <div className="absolute inset-x-0 bottom-2.5 flex justify-center gap-1.5 md:hidden" role="tablist" aria-label="Pack views">
+            {views.map((v) => (
+              <button key={v.id} type="button" role="tab" aria-selected={view === v.id} aria-label={v.label} onClick={() => setView(v.id)} className="grid size-7 place-items-center">
+                <span className={`block h-1.5 rounded-full transition-all ${view === v.id ? "w-5 bg-charcoal" : "w-1.5 bg-charcoal/30"}`} />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

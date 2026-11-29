@@ -22,7 +22,7 @@ export function NeedNav({ need, onChange }: { need: NeedId | ""; onChange: (need
         aria-pressed={!need}
         className="group relative flex w-[9.5rem] shrink-0 snap-start sm:w-[11.5rem] flex-col justify-between rounded-3xl bg-charcoal p-5 text-left text-snow transition-transform duration-300 hover:-translate-y-1 aria-pressed:ring-2 aria-pressed:ring-sky-2 aria-pressed:ring-offset-2 aria-pressed:ring-offset-snow"
       >
-        <span className="text-[0.75rem] tracking-[0.14em] text-snow/60 uppercase">Everything</span>
+        <span className="text-[0.8125rem] text-snow/60">Everything</span>
         <span>
           <span className="font-display block text-[1.75rem] leading-none font-bold tracking-[-0.03em]">All formulas</span>
           <span className="mt-2 block text-[0.8125rem] text-snow/70">{PRODUCTS.length} formulas, every dose printed</span>

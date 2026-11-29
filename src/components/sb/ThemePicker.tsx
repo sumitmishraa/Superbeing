@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { THEMES, THEME_KEY, type ThemeId } from "@/lib/theme";
 
@@ -11,13 +12,15 @@ import { THEMES, THEME_KEY, type ThemeId } from "@/lib/theme";
 export function ThemePicker() {
   const [theme, setTheme] = useState<ThemeId | null>(null);
   const [open, setOpen] = useState(false);
+  const path = usePathname();
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the head script set the theme before paint; read it after mount so SSR matches
     setTheme((document.documentElement.dataset.theme as ThemeId) || "blue");
   }, []);
 
-  if (process.env.NEXT_PUBLIC_THEME_PICKER === "false") return null;
+  // Never on cart, checkout or admin: nothing floats near the pay buttons (dead-click rule).
+  if (process.env.NEXT_PUBLIC_THEME_PICKER === "false" || /^\/(cart|checkout|admin)/.test(path)) return null;
 
   const choose = (id: ThemeId) => {
     document.documentElement.setAttribute("data-theme", id);

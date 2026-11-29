@@ -10,6 +10,7 @@ import { OffersSheet } from "./OffersSheet";
 import { SavingsBanner } from "./SavingsBanner";
 import { StickyPayBar } from "./StickyPayBar";
 import { TierProgress } from "./TierProgress";
+import { RoutineUpgrade } from "./RoutineUpgrade";
 import { TrustRow } from "./TrustRow";
 import { UndoBar } from "./UndoBar";
 import { useBill } from "./useBill";
@@ -57,6 +58,7 @@ export function CartView() {
         <div className="wrap mt-6 grid gap-8 lg:mt-10 lg:grid-cols-12 lg:gap-6">
           <div className="min-w-0 space-y-5 lg:col-span-7">
             <SavingsBanner bill={bill} />
+            <RoutineUpgrade lines={lines} />
             <TierProgress bill={bill} />
             <UndoBar />
             <ul>

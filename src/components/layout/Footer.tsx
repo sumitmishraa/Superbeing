@@ -133,7 +133,11 @@ export function Footer() {
           </p>
         </div>
       </div>
-      <div className="border-t border-line">
+      {/* The wordmark at full width, its lower edge cropped by the next row. Decorative. */}
+      <div aria-hidden className="pointer-events-none -mb-[3.5vw] overflow-hidden px-[var(--gutter)]">
+        <span className="logo-mask block w-full text-charcoal opacity-[0.07]" />
+      </div>
+      <div className="relative border-t border-line bg-snow">
         <div className="wrap flex flex-col gap-3 py-6 text-[0.8125rem] md:flex-row md:items-center md:justify-between">
           <p className="flex items-center gap-3">
             <Logo className="h-5 shrink-0 text-charcoal" label="Superbeing Nutrition" />

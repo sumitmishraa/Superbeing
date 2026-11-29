@@ -16,6 +16,7 @@ import { isRecommendable } from "@/lib/compliance";
 import { FLAGS } from "@/lib/flags";
 import { track } from "@/lib/analytics";
 import { PreviewTag, ProductMini, SectionHead, ShareRow } from "@/components/sb/Kit";
+import { PageHeader } from "@/components/sb/PageHeader";
 
 export const CATEGORY_WORLDS: Record<string, { label: string; intro: string; goals: string[]; flag?: "glpArc" }> = {
   stress: { label: "Stress & sleep", intro: "Mental load builds through the workday. Small resets through the day add up, and so does a steady evening.", goals: ["calm", "wind-down"] },
@@ -102,10 +103,11 @@ function StressTimeline() {
 
 export function WorldsIndex() {
   return (
-    <div className="wrap pt-8 pb-24 md:pt-12">
-      <div className="flex items-center gap-2"><SectionHead as="h1" kicker="Worlds" title="Shop by the kind of day you're having" /> <PreviewTag /></div>
-      <h2 className="label mt-10">Category worlds</h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="pb-24">
+      <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "Worlds" }]} title="Shop by the kind of day you're having" aside={<p className="flex items-center gap-3 text-[0.875rem] text-graphite"><PreviewTag /> Worlds are a preview: real days first, products only where they fit.</p>} />
+      <div className="wrap mt-10 md:mt-14">
+      <h2 className="h2">Category worlds</h2>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" data-batch>
         {Object.entries(CATEGORY_WORLDS).filter(([, w]) => !w.flag || FLAGS[w.flag]).map(([id, w]) => (
           <Link key={id} href={`/worlds/${id}`} className="rounded-2xl bg-charcoal p-5 text-snow transition-transform hover:-translate-y-0.5">
             <p className="font-display text-[1.5rem] font-semibold">{w.label}</p>
@@ -113,14 +115,15 @@ export function WorldsIndex() {
           </Link>
         ))}
       </div>
-      <h2 className="label mt-10">Life moments</h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <h2 className="h2 mt-16">Life moments</h2>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5" data-batch>
         {WORLDS.map((w) => (
           <Link key={w.id} href={`/worlds/${w.id}`} className="rounded-2xl p-5 transition-transform hover:-translate-y-0.5" style={{ background: w.accent + "33" }}>
             <p className="font-display text-[1.25rem] font-semibold text-charcoal">{w.label}</p>
             <p className="mt-1 text-[0.875rem]">{w.situation}</p>
           </Link>
         ))}
+      </div>
       </div>
     </div>
   );
@@ -132,11 +135,9 @@ export function WorldView({ id }: { id: string }) {
   if (cat) {
     const goals = cat.goals.map((g) => GOAL_BY_ID[g]).filter(Boolean);
     return (
-      <div className="wrap pt-8 pb-24 md:pt-12">
-        <div className="flex items-center gap-2"><p className="crumbs"><Link href="/worlds">Worlds</Link> / {cat.label}</p><PreviewTag /></div>
-        <h1 className="h-hero mt-3 text-charcoal">{cat.label}</h1>
-        <p className="mt-3 max-w-[56ch] text-[1.125rem]">{cat.intro}</p>
-        <div className="mt-10 space-y-10">
+      <div className="pb-24">
+        <PageHeader crumbs={[{ href: "/worlds", label: "Worlds" }, { label: cat.label }]} title={cat.label} lead={cat.intro} aside={<p className="flex items-center gap-3 text-[0.875rem] text-graphite"><PreviewTag /> Worlds are a preview: real days first, products only where they fit.</p>} />
+        <div className="wrap mt-10 space-y-10 md:mt-14">
           {id === "stress" && <StressTimeline />}
           {id === "stress" && <SleepClock />}
           {goals.map((g) => (
@@ -163,26 +164,20 @@ export function WorldView({ id }: { id: string }) {
   const goal = w.goal ? GOAL_BY_ID[w.goal] : undefined;
   return (
     <div className="pb-24">
-      <section style={{ background: w.accent + "33" }}>
-        <div className="wrap py-12 md:py-16">
-          <div className="flex items-center gap-2"><p className="crumbs"><Link href="/worlds">Worlds</Link> / {w.label}</p><PreviewTag /></div>
-          <h1 className="h-hero mt-3 text-charcoal">{w.label}</h1>
-          <p className="mt-3 max-w-[48ch] text-[1.25rem] text-charcoal">{w.situation}</p>
-        </div>
-      </section>
-      <div className="wrap grid gap-10 py-12 lg:grid-cols-3">
+      <PageHeader crumbs={[{ href: "/worlds", label: "Worlds" }, { label: w.label }]} title={w.label} lead={w.situation} aside={<p className="flex items-center gap-3 text-[0.875rem] text-graphite"><PreviewTag /> Worlds are a preview: real days first, products only where they fit.</p>} />
+      <div className="wrap grid gap-10 py-12 md:py-16 lg:grid-cols-3" data-stagger>
         <section>
-          <p className="font-display text-[2rem] font-semibold text-accent">1</p>
+          <p className="idx">01</p>
           <h2 className="h-section">Do this</h2>
           <ul className="mt-2 space-y-1">{w.actions.map((a) => <li key={a}>• {a}</li>)}</ul>
         </section>
         <section>
-          <p className="font-display text-[2rem] font-semibold text-accent">2</p>
+          <p className="idx">02</p>
           <h2 className="h-section">Eat & drink</h2>
           <ul className="mt-2 space-y-1">{w.food.map((a) => <li key={a}>• {a}</li>)}</ul>
         </section>
         <section>
-          <p className="font-display text-[2rem] font-semibold text-accent">3</p>
+          <p className="idx">03</p>
           <h2 className="h-section">If you want a product</h2>
           <div className="mt-3"><ProductsFor slugs={w.slugs} /></div>
         </section>

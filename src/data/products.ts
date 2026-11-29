@@ -1397,4 +1397,4 @@ export function doseCount(p: Product) {
 }
 
 /** Item total from which standard delivery is free (sample policy; see lib/pricing.ts). */
-export const FREE_SHIPPING_AT = 999;
+export const FREE_SHIPPING_AT = 2999;

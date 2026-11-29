@@ -1,9 +1,10 @@
 import { desc, eq, gte, sql } from "drizzle-orm";
 import { PRODUCT_BY_SLUG } from "@/data/products";
 import { cacByCampaign, contribution, DEFAULT_COSTS, firewall, rollup, type Campaign, type Channel, type CostConfig, type EconRow, type PayMethod, type PromoProposal, type Zone } from "@/engines/economics";
-import { cleanCoupon } from "@/lib/validate";
+import { cleanCoupon, cleanText } from "@/lib/validate";
 import { db, ready, schema } from "@/server/db/client";
 import { seed, wipeDemo } from "@/server/db/seed";
+import { addCroChange, croReport } from "@/server/cro";
 import { ADMIN_PASSWORD, bad, isAdmin, nowIso, readJson, setAdminCookie } from "@/server/session";
 
 async function costs(): Promise<CostConfig> {
@@ -78,6 +79,7 @@ export async function GET() {
     tickets,
     waitlist,
     coupons,
+    cro: await croReport(30),
     recentOrders: orders.slice(0, 12).map((o) => ({ id: o.id, placedAt: o.placedAt, total: o.total, status: o.status, payment: o.payment, channel: o.channel, contribution: rows.find((r) => r.id === o.id)?.c.contribution ?? 0 })),
   });
 }
@@ -106,6 +108,12 @@ export async function POST(req: Request) {
       return Response.json({ result, created: true });
     }
     return Response.json({ result });
+  }
+  if (b.action === "cro_change") {
+    const label = cleanText((b as { label?: unknown }).label, 120);
+    const date = String((b as { date?: unknown }).date ?? "").slice(0, 10);
+    if (!label || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return bad("Add a short label and a date.");
+    return Response.json({ changes: await addCroChange(label, date) });
   }
   if (b.action === "reseed") {
     await wipeDemo(db);

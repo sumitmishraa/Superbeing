@@ -9,6 +9,7 @@ export function SavingsBanner({ bill, className = "" }: { bill: Quote; className
     savings.delivery > 0 && `${formatINR(savings.delivery)} free delivery`,
     savings.coupon > 0 && coupon && `${formatINR(savings.coupon)} with ${coupon.code}`,
     savings.monthly > 0 && `${formatINR(savings.monthly)} monthly delivery`,
+    savings.routine > 0 && `${formatINR(savings.routine)} routine saving`,
   ].filter(Boolean);
   return (
     <div className={`rounded-xl bg-save-soft px-4 py-3 ${className}`} role="status">

@@ -10,25 +10,47 @@ import { gsap, ScrollTrigger, SplitText, reduceMotion } from "@/lib/gsap";
  * Page-wide behaviour around every route: smooth scroll (Lenis on GSAP's ticker), scroll lock while
  * an overlay is open, reset on navigation, scroll entrances and keyboard shortcuts.
  * Entrances are opt-in markers, and everything is visible without script:
- *   [data-split]    heading rises line by line from a mask
- *   [data-rise]     block fades up (value = delay in seconds)
- *   [data-stagger]  its children rise in sequence
+ *   [data-split]          heading rises line by line from a mask
+ *   [data-rise]           block fades up (value = delay in seconds)
+ *   [data-stagger]        its children rise in sequence
+ *   [data-batch]          its children rise in batches as each row enters (grids)
+ *   [data-reveal="clip"]  figure wipes up from the bottom while its image settles from 1.08 to 1
+ *   [data-parallax="n"]   scrubbed vertical drift, n = strength (desktop with a mouse only)
+ *   [data-count]          the number in its text counts up once (keeps ₹, commas and units)
+ *   [data-marquee]        endless horizontal strip; slows on hover, pauses off-screen
+ *   [data-magnetic]       leans toward the pointer (fine pointers only; value = strength)
+ *   [data-sweep]          dark band opens from an inset card to full bleed as it scrolls in
+ * Cart and checkout are kept lean: no Lenis and no entrance or scroll scripts there.
  */
+
+/** Routes where we run no smooth scroll and no scroll-driven script (dead-click rule). */
+const isLean = (path: string) => /^\/(cart|checkout)(\/|$)/.test(path);
+
+/** The house durations, mirroring --dur-fast / --dur-base / --dur-slow in globals.css. */
+const DUR = { fast: 0.45, base: 0.75, slow: 1.1 } as const;
+const DESKTOP_POINTER = "(min-width: 1024px) and (hover: hover)";
+const FINE_POINTER = "(hover: hover) and (pointer: fine)";
+const MARKERS = "[data-rise],[data-stagger],[data-split],[data-batch],[data-reveal],[data-parallax],[data-count],[data-marquee],[data-magnetic],[data-sweep]";
+
 export function Providers({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const lenis = useSmoothScroll();
+  const lean = isLean(pathname);
+  const lenis = useSmoothScroll(lean);
   useScrollLockWhileOverlayOpen(lenis);
   useResetOnNavigate(lenis, pathname);
-  useScrollEntrances(pathname);
+  useScrollEntrances(pathname, lean);
   useKeyboardShortcuts();
   return <>{children}</>;
 }
 
-/** Lenis smooth scrolling for mouse and trackpad. Touch devices and reduced motion keep native scrolling. */
-function useSmoothScroll() {
+/**
+ * Lenis smooth scrolling for mouse and trackpad. Touch devices, reduced motion, cart and checkout
+ * keep native scrolling; Lenis is created and destroyed as the route crosses that line.
+ */
+function useSmoothScroll(lean: boolean) {
   const lenisRef = useRef<Lenis | null>(null);
   useEffect(() => {
-    if (reduceMotion() || window.matchMedia("(pointer: coarse)").matches) return;
+    if (lean || reduceMotion() || window.matchMedia("(pointer: coarse)").matches) return;
     const lenis = new Lenis({ duration: 1.1, easing: (t) => 1 - Math.pow(1 - t, 4), wheelMultiplier: 0.95 });
     lenisRef.current = lenis;
     lenis.on("scroll", ScrollTrigger.update);
@@ -39,8 +61,10 @@ function useSmoothScroll() {
       gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
+      // Lenis leaves a `window.lenis` info object behind; clear it so lean routes carry no trace.
+      delete (window as unknown as { lenis?: unknown }).lenis;
     };
-  }, []);
+  }, [lean]);
   return lenisRef;
 }
 
@@ -66,69 +90,238 @@ function useResetOnNavigate(lenis: React.RefObject<Lenis | null>, pathname: stri
   }, [lenis, pathname]);
 }
 
-/** Runs the [data-split], [data-rise] and [data-stagger] entrances for the current page. */
-function useScrollEntrances(pathname: string) {
+/** Runs every marker entrance for the current page (none on cart and checkout). */
+function useScrollEntrances(pathname: string, lean: boolean) {
   useEffect(() => {
-    if (reduceMotion()) return;
-    // The page segment hydrates in its own Suspense boundary, often after this layout effect.
-    // Styling server-rendered nodes before React has claimed them causes a hydration mismatch, so
-    // wait until every animated node carries React's fiber key (max ~3s), then start.
-    let ctx: gsap.Context | null = null;
+    if (process.env.NODE_ENV !== "production") (window as Window & { ScrollTrigger?: typeof ScrollTrigger }).ScrollTrigger = ScrollTrigger;
+    if (lean || reduceMotion()) return;
+    // Never touch a server-rendered node before React has hydrated it: SplitText, clones or inline
+    // styles on an unclaimed node cause hydration errors. So we start only after the load event and
+    // a double animation frame, then animate just the markers that carry their own React fiber key.
+    // Islands that hydrate later are picked up by short re-polls (each node is handled once).
+    const ctx = gsap.context(() => {});
+    const media: gsap.MatchMedia[] = [];
+    const undo: (() => void)[] = [];
+    const done = new Map<string, WeakSet<Element>>();
+    const claimed = (el: Element) => Object.keys(el).some((k) => k.startsWith("__reactFiber"));
+    const take: Take = (sel) => {
+      const seen = done.get(sel) ?? new WeakSet<Element>();
+      done.set(sel, seen);
+      return all(sel).filter((el) => {
+        if (seen.has(el) || !claimed(el)) return false;
+        seen.add(el);
+        return true;
+      });
+    };
+    let timer = 0;
     let refresh = 0;
-    let start = 0;
-    let tries = 0;
-    const hydrated = () =>
-      [...document.querySelectorAll("[data-rise],[data-stagger],[data-split]")].every((el) => Object.keys(el).some((k) => k.startsWith("__reactFiber")));
-    const wait = () => {
-      if (!hydrated() && tries++ < 30) start = window.setTimeout(wait, 100);
-      else run();
-    };
-    const run = () => {
-    ctx = gsap.context(() => {
-      document.querySelectorAll<HTMLElement>("[data-split]").forEach((el) => {
-        SplitText.create(el, {
-          type: "lines",
-          mask: "lines",
-          linesClass: "split-line",
-          autoSplit: true,
-          onSplit: (self) =>
-            gsap.from(self.lines, {
-              yPercent: 105,
-              duration: 1.05,
-              stagger: 0.07,
-              ease: "expo.out",
-              scrollTrigger: { trigger: el, start: "top 92%", once: true },
-            }),
-        });
+    let raf = 0;
+    let polls = 0;
+    let cancelled = false;
+    const pass = () => {
+      if (cancelled) return;
+      ctx.add(() => {
+        entrances(take);
+        undo.push(...counters(take), ...marquees(take));
       });
-      document.querySelectorAll<HTMLElement>("[data-rise]").forEach((el) => {
-        gsap.from(el, {
-          autoAlpha: 0,
-          y: 28,
-          duration: 0.9,
-          delay: Number(el.dataset.rise) || 0,
-          scrollTrigger: { trigger: el, start: "top 94%", once: true },
-        });
-      });
-      document.querySelectorAll<HTMLElement>("[data-stagger]").forEach((el) => {
-        gsap.from(el.children, {
-          autoAlpha: 0,
-          y: 36,
-          duration: 0.9,
-          stagger: 0.06,
-          scrollTrigger: { trigger: el, start: "top 92%", once: true },
-        });
-      });
-    });
-    refresh = window.setTimeout(() => ScrollTrigger.refresh(), 400);
-    };
-    start = window.setTimeout(wait, 0);
-    return () => {
-      window.clearTimeout(start);
+      const px = take("[data-parallax]");
+      const mg = take("[data-magnetic]");
+      if (px.length || mg.length) {
+        const mm = gsap.matchMedia();
+        mm.add(DESKTOP_POINTER, () => parallax(px));
+        mm.add(FINE_POINTER, () => magnetic(mg));
+        media.push(mm);
+      }
       window.clearTimeout(refresh);
-      ctx?.revert();
+      refresh = window.setTimeout(() => ScrollTrigger.refresh(), 300);
+      const pending = all(MARKERS).some((el) => !claimed(el));
+      if (pending && polls++ < 20) timer = window.setTimeout(pass, 200);
     };
-  }, [pathname]);
+    const begin = () => {
+      raf = requestAnimationFrame(() => (raf = requestAnimationFrame(pass)));
+    };
+    const onLoad = () => (timer = window.setTimeout(begin, 0));
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", onLoad);
+      window.clearTimeout(timer);
+      window.clearTimeout(refresh);
+      cancelAnimationFrame(raf);
+      ctx.revert();
+      media.forEach((mm) => mm.revert());
+      undo.forEach((f) => f());
+    };
+  }, [pathname, lean]);
+}
+
+type Take = (sel: string) => HTMLElement[];
+const all = <T extends HTMLElement = HTMLElement>(sel: string) => [...document.querySelectorAll<T>(sel)];
+
+/** Split headings, rises, staggers, batches, clip reveals and dark-band sweeps. */
+function entrances(take: Take) {
+  take("[data-split]").forEach((el) => {
+    SplitText.create(el, {
+      type: "lines",
+      mask: "lines",
+      linesClass: "split-line",
+      autoSplit: true,
+      onSplit: (self) =>
+        gsap.from(self.lines, {
+          yPercent: 105,
+          duration: DUR.slow,
+          stagger: 0.07,
+          ease: "expo.out",
+          scrollTrigger: { trigger: el, start: "top 92%", once: true },
+        }),
+    });
+  });
+  take("[data-rise]").forEach((el) => {
+    gsap.from(el, {
+      autoAlpha: 0,
+      y: 28,
+      duration: DUR.base,
+      delay: Number(el.dataset.rise) || 0,
+      scrollTrigger: { trigger: el, start: "top 94%", once: true },
+    });
+  });
+  take("[data-stagger]").forEach((el) => {
+    gsap.from(el.children, {
+      autoAlpha: 0,
+      y: 36,
+      duration: DUR.base,
+      stagger: 0.06,
+      scrollTrigger: { trigger: el, start: "top 92%", once: true },
+    });
+  });
+  take("[data-batch]").forEach((el) => {
+    const items = [...el.children] as HTMLElement[];
+    if (!items.length) return;
+    gsap.set(items, { autoAlpha: 0, y: 44 });
+    ScrollTrigger.batch(items, {
+      start: "top 94%",
+      once: true,
+      onEnter: (batch) => gsap.to(batch, { autoAlpha: 1, y: 0, duration: DUR.base, stagger: 0.08, ease: "expo.out", overwrite: true }),
+    });
+  });
+  take('[data-reveal="clip"]').forEach((el) => {
+    const trigger = { trigger: el, start: "top 88%", once: true };
+    gsap.fromTo(el, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: DUR.slow, ease: "expo.out", clearProps: "clipPath", scrollTrigger: trigger });
+    const media = el.querySelector("img, video");
+    if (media) gsap.fromTo(media, { scale: 1.08 }, { scale: 1, duration: DUR.slow + 0.4, ease: "expo.out", clearProps: "scale", scrollTrigger: trigger });
+  });
+  take("[data-sweep]").forEach((el) => {
+    gsap.fromTo(
+      el,
+      { clipPath: "inset(7% 3.5% 7% 3.5% round 2.5rem)" },
+      { clipPath: "inset(0% 0% 0% 0% round 0rem)", ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "top 30%", scrub: 0.6 } },
+    );
+  });
+}
+
+/** Counts the first number in each [data-count] up from zero once it enters. Returns restorers. */
+function counters(take: Take): (() => void)[] {
+  return take("[data-count]").flatMap((el) => {
+    // Edit the text node React owns (never replace it), so later renders still land.
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let node: Text | null = null;
+    while (walker.nextNode()) {
+      if (/\d/.test(walker.currentNode.nodeValue ?? "")) {
+        node = walker.currentNode as Text;
+        break;
+      }
+    }
+    const original = node?.nodeValue ?? "";
+    const m = original.match(/^([^\d]*)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/);
+    if (!node || !m) return [];
+    const [, before, digits, after] = m;
+    const target = Number(digits.replace(/,/g, ""));
+    if (!Number.isFinite(target) || target === 0) return [];
+    const decimals = digits.includes(".") ? digits.split(".")[1].length : 0;
+    const grouped = digits.includes(",");
+    const fmt = (v: number) => (grouped ? v.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) : v.toFixed(decimals));
+    const textNode = node;
+    const state = { v: 0 };
+    textNode.nodeValue = before + fmt(0) + after;
+    const tween = gsap.to(state, {
+      v: target,
+      duration: DUR.slow + 0.5,
+      ease: "expo.out",
+      paused: true,
+      onUpdate: () => {
+        textNode.nodeValue = before + fmt(decimals ? state.v : Math.round(state.v)) + after;
+      },
+    });
+    ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => tween.play() });
+    return [
+      () => {
+        tween.kill();
+        if (textNode.nodeValue !== original && textNode.isConnected) textNode.nodeValue = original;
+      },
+    ];
+  });
+}
+
+/** Endless strips: children are cloned once, the track slides half its width, then loops. */
+function marquees(take: Take): (() => void)[] {
+  return take("[data-marquee]").map((track) => {
+    const originals = [...track.children];
+    const clones = originals.map((c) => {
+      const copy = c.cloneNode(true) as HTMLElement;
+      copy.setAttribute("aria-hidden", "true");
+      copy.querySelectorAll("a, button").forEach((n) => n.setAttribute("tabindex", "-1"));
+      track.appendChild(copy);
+      return copy;
+    });
+    const speed = Number(track.dataset.marquee) || 60; // px per second
+    const tween = gsap.fromTo(track, { xPercent: 0 }, { xPercent: -50, ease: "none", repeat: -1, duration: Math.max(8, track.scrollWidth / 2 / speed) });
+    const slow = () => gsap.to(tween, { timeScale: 0.25, duration: DUR.base, overwrite: true });
+    const resume = () => gsap.to(tween, { timeScale: 1, duration: DUR.base, overwrite: true });
+    track.addEventListener("pointerenter", slow);
+    track.addEventListener("pointerleave", resume);
+    const st = ScrollTrigger.create({ trigger: track, start: "top bottom", end: "bottom top", onToggle: (self) => (self.isActive ? tween.play() : tween.pause()) });
+    return () => {
+      st.kill();
+      tween.kill();
+      track.removeEventListener("pointerenter", slow);
+      track.removeEventListener("pointerleave", resume);
+      clones.forEach((c) => c.remove());
+      gsap.set(track, { clearProps: "transform" });
+    };
+  });
+}
+
+/** Scrubbed drift for [data-parallax]; runs only inside the desktop media query. */
+function parallax(els: HTMLElement[]) {
+  els.forEach((el) => {
+    const strength = Number(el.dataset.parallax) || 0.15;
+    const span = strength * 60;
+    gsap.fromTo(el, { yPercent: -span / 2 }, { yPercent: span / 2, ease: "none", scrollTrigger: { trigger: el.parentElement ?? el, start: "top bottom", end: "bottom top", scrub: true } });
+  });
+}
+
+/** Elements that lean toward the pointer; runs only for fine pointers. Returns its own cleanup. */
+function magnetic(els: HTMLElement[]) {
+  const offs = els.map((el) => {
+    const pull = Number(el.dataset.magnetic) || 0.3;
+    const xTo = gsap.quickTo(el, "x", { duration: DUR.base, ease: "expo.out" });
+    const yTo = gsap.quickTo(el, "y", { duration: DUR.base, ease: "expo.out" });
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      xTo(gsap.utils.clamp(-18, 18, (e.clientX - (r.left + r.width / 2)) * pull));
+      yTo(gsap.utils.clamp(-12, 12, (e.clientY - (r.top + r.height / 2)) * pull));
+    };
+    const leave = () => (xTo(0), yTo(0));
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+      gsap.set(el, { clearProps: "x,y" });
+    };
+  });
+  return () => offs.forEach((f) => f());
 }
 
 /** Ctrl/Cmd+K or "/" (outside a text field) opens search; Escape closes every overlay. */

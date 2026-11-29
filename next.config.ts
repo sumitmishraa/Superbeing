@@ -17,14 +17,17 @@ const isDev = process.env.NODE_ENV === "development";
  * user-supplied HTML and its only dangerouslySetInnerHTML is escaped JSON-LD (see src/lib/jsonld.tsx).
  * 'unsafe-eval' is added in development only, where React needs it for error overlays.
  */
+// Microsoft Clarity (heatmaps/recordings) is allowed only when a project id is configured; it loads after consent.
+const clarity = process.env.NEXT_PUBLIC_CLARITY_ID ? " https://www.clarity.ms https://*.clarity.ms" : "";
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${clarity}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${clarity}${clarity ? " https://c.bing.com" : ""}`,
   "font-src 'self'",
   "media-src 'self'",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  `connect-src 'self'${isDev ? " ws:" : ""}${clarity}`,
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "frame-src 'none'",

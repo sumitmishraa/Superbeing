@@ -206,7 +206,7 @@ export function HumanExplorer() {
   const leadDose = p && lead ? doseFor(p, lead) : null;
 
   return (
-    <section className="grain relative bg-night text-snow" aria-labelledby="body-h">
+    <section className="grain bleed overflow-hidden bg-night text-snow" aria-labelledby="body-h" data-sweep>
       <div className="wrap section relative z-[2] grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
         {/* The person on a turntable. */}
         <div className="pt-4 lg:col-span-6 lg:pt-0">
@@ -226,11 +226,11 @@ export function HumanExplorer() {
               turn.current.hovering = false;
               turn.current.dragging = false;
             }}
-            className="relative mx-auto aspect-[3/4] w-full max-w-[30rem] cursor-grab touch-pan-y rounded-[2rem] outline-none select-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-sky-2 focus-visible:ring-offset-4 focus-visible:ring-offset-night lg:max-w-[32rem]"
+            className="relative mx-auto aspect-[3/4] w-full max-w-[30rem] cursor-grab touch-pan-y rounded-[2rem] outline-none select-none active:cursor-grabbing focus-visible:ring-2 focus-visible:ring-sky-2 focus-visible:ring-offset-4 focus-visible:ring-offset-night lg:max-w-[34rem] 2xl:max-w-[40rem]"
             style={{ backgroundColor: rig.bg, transition: "background-color .6s" }}
           >
             <div className="absolute inset-0 overflow-hidden rounded-[2rem]">
-              <Image key={model} src={frameSrc(rig, 0)} alt="" fill sizes="(min-width: 1024px) 32rem, 92vw" className={`object-cover transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`} />
+              <Image key={model} src={frameSrc(rig, 0)} alt="" fill sizes="(min-width: 1536px) 40rem, (min-width: 1024px) 34rem, 92vw" className={`object-cover transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`} />
               <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full" />
               <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(255_255_255/0.14),transparent_20%,transparent_74%,rgb(2_29_66/0.35))]" />
             </div>
@@ -292,8 +292,8 @@ export function HumanExplorer() {
               <p data-panel-in className="eyebrow !text-sky-2">
                 Start with your body, not our catalogue
               </p>
-              <h2 id="body-h" data-panel-in className="h2 mt-3 !text-snow">
-                Tap where you want <em className="font-serif font-normal text-sky-2">support.</em>
+              <h2 id="body-h" data-panel-in className="mt-4 font-display text-[clamp(2.5rem,1.2rem+4vw,5rem)] leading-[0.92] font-bold tracking-[-0.045em] !text-snow">
+                Tap where you want support.
               </h2>
               <p data-panel-in className="lead mt-4 !text-snow/70">
                 Turn the person, tap a point, and see the one formula made for that everyday problem, with what food can do first.

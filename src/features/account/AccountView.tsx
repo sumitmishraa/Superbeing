@@ -6,6 +6,7 @@ import { PRODUCT_BY_SLUG, type Product } from "@/data/products";
 import { useHydrated, useStore } from "@/lib/store";
 import { gsap, reduceMotion } from "@/lib/gsap";
 import { AddressesTab, OrdersTab, PreferencesTab, RoutineTab } from "./AccountTabs";
+import { PageHeader } from "@/components/sb/PageHeader";
 
 /** /account: greeting, a vertical tab list (orders, routine, addresses, preferences, log out) and the open panel. Sends signed-out visitors to /login. */
 
@@ -41,14 +42,14 @@ export function AccountView() {
     .filter((p): p is Product => !!p && p.status === "live");
 
   return (
-    <div className="wrap grid gap-10 pt-10 pb-24 md:grid-cols-12 md:gap-6 md:pt-16">
+    <div className="pb-24">
+      <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "Account" }]} title={`Hello, ${s.profile.name.split(" ")[0]}`} lead={s.profile.email} />
+    <div className="wrap grid gap-10 pt-10 md:grid-cols-12 md:gap-6 md:pt-14">
       <div className="md:col-span-4">
-        <p className="crumbs">[{s.profile.email}]</p>
-        <h1 className="h-display mt-3">Hello, {s.profile.name.split(" ")[0]}</h1>
-        <ul className="mt-8" role="tablist" aria-label="Account sections" aria-orientation="vertical">
+        <ul role="tablist" aria-label="Account sections" aria-orientation="vertical">
           {TABS.map((t) => (
             <li key={t.id}>
-              <button type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`${TAB_TEXT} ${tab === t.id ? "text-charcoal" : "text-[#b4b4b4] hover:text-charcoal"}`}>
+              <button type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`${TAB_TEXT} ${tab === t.id ? "text-charcoal" : "text-graphite/60 hover:text-charcoal"}`}>
                 {t.label}
               </button>
             </li>
@@ -74,6 +75,7 @@ export function AccountView() {
         {tab === "addresses" && <AddressesTab addresses={s.addresses} />}
         {tab === "preferences" && <PreferencesTab prefs={s.prefs} setPrefs={s.setPrefs} profile={s.profile} />}
       </div>
+    </div>
     </div>
   );
 }

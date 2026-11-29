@@ -45,8 +45,8 @@ export function Disclaimer({ className = "" }: { className?: string }) {
 export function SectionHead({ kicker, title, sub, as: As = "h2", center, id }: { kicker?: string; title: string; sub?: string; as?: "h1" | "h2" | "h3"; center?: boolean; id?: string }) {
   return (
     <div className={center ? "text-center" : ""}>
-      {kicker && <p className="font-display text-[0.8125rem] font-semibold tracking-[0.1em] text-accent uppercase">{kicker}</p>}
-      <As id={id} className={`${As === "h1" ? "h-display" : "h-section"} mt-1`}>{title}</As>
+      {kicker && <p className="font-display text-[0.9375rem] font-semibold text-accent">{kicker}</p>}
+      <As id={id} className={`${As === "h1" ? "page-title" : "font-display text-[clamp(1.375rem,1.05rem+1vw,2rem)] leading-[1.1] font-bold tracking-[-0.03em] text-charcoal"} mt-1.5`}>{title}</As>
       {sub && <p className={`mt-2 max-w-[60ch] text-[1rem] text-body ${center ? "mx-auto" : ""}`}>{sub}</p>}
     </div>
   );

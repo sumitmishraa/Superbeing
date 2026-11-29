@@ -30,7 +30,7 @@ export function NewsletterPopup() {
 
   useEffect(() => {
     if (!hydrated || seen) return;
-    if (/^\/(cart|checkout|find)/.test(window.location.pathname)) return;
+    if (/^\/(cart|checkout|find|lp)/.test(window.location.pathname)) return;
     const show = () => setOpen(true);
     const t = window.setTimeout(show, DELAY_MS);
     const onScroll = () => {

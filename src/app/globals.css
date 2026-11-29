@@ -31,7 +31,10 @@
   --shadow-soft: 0 1px 2px rgb(3 40 89 / 0.06), 0 12px 32px -12px rgb(3 40 89 / 0.18);
   --shadow-lift: 0 2px 4px rgb(3 40 89 / 0.06), 0 24px 48px -16px rgb(3 40 89 / 0.28);
 
-  --gutter: clamp(1rem, 0.4rem + 2vw, 2.5rem);
+  /* Layout: content runs up to --page-max wide; the gutter grows with the screen so wide monitors
+     are filled by the page, not by empty side bands. */
+  --page-max: 1680px;
+  --gutter: clamp(1.25rem, 3.5vw, 4.5rem);
   --header-h: 76px;
   /* Motion: one house curve for reveals and wipes, one for UI. Durations: fast / base / slow. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -120,6 +123,12 @@
   letter-spacing: -0.012em;
 }
 
+/* Wide-screen breakpoints for the full-width layouts: 4-up grids from 1440px, 5-up from 1680px. */
+@theme {
+  --breakpoint-wide: 90rem;
+  --breakpoint-3xl: 105rem;
+}
+
 @theme inline {
   --color-snow: var(--snow);
   --color-off: var(--off);
@@ -205,15 +214,51 @@
 }
 
 @layer components {
-  .wrap {
-    padding-inline: var(--gutter);
-    margin-inline: auto;
-    max-width: 1280px;
-  }
+  /* .wrap: the one content container. --page-max is the content width; the gutter sits outside it,
+     so at 1920px the page keeps only the gutter plus a small margin at each side. */
+  .wrap,
   .wrap-wide {
     padding-inline: var(--gutter);
     margin-inline: auto;
-    max-width: 1440px;
+    max-width: calc(var(--page-max) + 2 * var(--gutter));
+  }
+  /* Reading measure for running text only. Layouts stay on .wrap. */
+  .wrap-text {
+    max-width: 68ch;
+  }
+  /* Edge-to-edge band: a full-width section with a .wrap inside it. */
+  .bleed {
+    position: relative;
+    width: 100%;
+  }
+  /* Numbered marker (01, 02) used where order matters, in place of an uppercase eyebrow. */
+  .idx {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+  .idx::after {
+    content: "";
+    width: 2.5rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.45;
+  }
+  /* Oversized display word, cropped by its band's overflow. Decorative only. */
+  .mega-crop {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 0.78;
+    white-space: nowrap;
+    font-size: clamp(6rem, 3rem + 16vw, 22rem);
+    pointer-events: none;
+    user-select: none;
   }
   .tnum {
     font-variant-numeric: tabular-nums;
@@ -597,7 +642,21 @@
   }
 }
 
+/* ───────── Motion primitives (run by Providers). Everything here is visible without script. ─────────
+   [data-marquee] is the moving track; its parent clips it. Without motion it simply wraps. */
+[data-marquee] {
+  display: flex;
+  width: max-content;
+}
+[data-reveal="clip"] {
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-marquee] {
+    width: auto;
+    flex-wrap: wrap;
+  }
   *,
   *::before,
   *::after {
@@ -718,10 +777,11 @@
   .section-tight {
     padding-block: clamp(2.5rem, 1.5rem + 3vw, 4rem);
   }
+  /* Legacy narrow container. Pages now use .wrap with a rail; kept so old markup still lays out. */
   .wrap-narrow {
     padding-inline: var(--gutter);
     margin-inline: auto;
-    max-width: 880px;
+    max-width: calc(880px + 2 * var(--gutter));
   }
   .h2 {
     font-family: var(--font-display);
@@ -737,8 +797,9 @@
     font-weight: 700;
     color: var(--charcoal);
     letter-spacing: -0.04em;
-    line-height: 1;
-    font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem);
+    line-height: 0.98;
+    font-size: clamp(2.5rem, 1.4rem + 3.4vw, 4.5rem);
+    text-wrap: balance;
   }
   .lead {
     font-size: 1.0625rem;

@@ -25,7 +25,7 @@ export const CONTACT_FAQ: { id?: string; q: string; a: string }[] = [
   {
     id: "delivery",
     q: "How does delivery work?",
-    a: "Delivery is free on orders of ₹999 or more, and ₹79 below that. Express delivery in metro cities is ₹149. You pay in cash or by UPI when your order arrives.",
+    a: "Delivery is free on orders of ₹2,999 or more (any two bottles, or a routine) and ₹79 below that. Express delivery in metro cities is ₹149. You pay in cash or by UPI when your order arrives.",
   },
   { q: "Can I subscribe?", a: "Yes. Choose monthly delivery on any product and save 15% on each delivery. Monthly deliveries are listed in your account." },
   { id: "returns", q: "Can I return an order?", a: "Unopened packs can be returned within 7 days of delivery. For anything else, write to us and we will sort it out." },
