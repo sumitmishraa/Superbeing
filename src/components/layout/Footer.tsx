@@ -133,12 +133,8 @@ export function Footer() {
           </p>
         </div>
       </div>
-      {/* The wordmark at full width, its lower edge cropped by the next row. Decorative. */}
-      <div aria-hidden className="pointer-events-none -mb-[3.5vw] overflow-hidden px-[var(--gutter)]">
-        <span className="logo-mask block w-full text-charcoal opacity-[0.07]" />
-      </div>
-      <div className="relative border-t border-line bg-snow">
-        <div className="wrap flex flex-col gap-3 py-6 text-[0.8125rem] md:flex-row md:items-center md:justify-between">
+      <div className="wrap">
+        <div className="flex flex-col gap-3 border-t border-line py-6 text-[0.8125rem] md:flex-row md:items-center md:justify-between">
           <p className="flex items-center gap-3">
             <Logo className="h-5 shrink-0 text-charcoal" label="Superbeing Nutrition" />
             <span>
@@ -158,10 +154,11 @@ export function Footer() {
             , public domain. Prices and offers are samples.
           </p>
         </div>
-        <p className="wrap pb-6 text-[0.75rem] leading-relaxed text-graphite">{DISCLAIMER}</p>
-        <p aria-hidden className="pointer-events-none -mb-[0.18em] text-center font-display text-[21vw] leading-[0.8] font-extrabold tracking-[-0.06em] text-white/[0.07] select-none">
-          superbeing
-        </p>
+        <p className="pb-8 text-[0.75rem] leading-relaxed text-graphite">{DISCLAIMER}</p>
+      </div>
+      {/* One wordmark, full width, its lower edge cropped by the page bottom. Decorative. */}
+      <div aria-hidden className="pointer-events-none -mb-[3.5vw] px-[var(--gutter)]">
+        <span className="logo-mask block w-full text-charcoal opacity-[0.07]" />
       </div>
     </footer>
   );
