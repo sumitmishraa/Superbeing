@@ -24,9 +24,13 @@ export function OffersSheet({ bill }: { bill: Quote }) {
         <div className="min-w-0 flex-1 text-[0.875rem] leading-snug">
           {c ? (
             <>
-              <p className="font-semibold text-charcoal">{c.code} applied</p>
-              <p className={c.valid ? "text-save" : "text-graphite"}>
-                {c.valid ? `You save ${formatINR(bill.discount)} with this code` : `Add ${formatINR(c.shortBy)} more to use this code`}
+              <p className="font-semibold text-charcoal">{c.valid ? `${c.code} applied` : c.code}</p>
+              <p className={c.valid || c.beatenByRoutine ? "text-save" : "text-graphite"}>
+                {c.valid
+                  ? `You save ${formatINR(bill.discount)} with this code`
+                  : c.beatenByRoutine
+                    ? `Your bottle saving of ${formatINR(bill.savings.routine + bill.savings.pack)} is bigger, so we used that instead`
+                    : `Add ${formatINR(c.shortBy)} more to use this code`}
               </p>
             </>
           ) : (

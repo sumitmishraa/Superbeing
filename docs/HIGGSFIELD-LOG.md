@@ -1,7 +1,8 @@
 # Higgsfield credit log: v5 "Clear Blue" redesign
 
-Budget set by the user: **≤ 300 credits**. Balance before: **647.06**. Balance now: **586.14**.
-**Spent: 60.92 credits** (v5: 33.84, v5.1: 8.00, v6: 19.08).
+Budget set by the user: **≤ 300 credits** (v5–v6), then a separate **≤ 200 credits** for the v7 trust layer (2 Dec 2026).
+Balance before: **647.06**. Balance now: about **540**.
+**Spent: about 107 credits** (v5: 33.84, v5.1: 8.00, v6: 19.08, v7: 42.00, v8.1: ~4).
 
 | Batch | Model | Jobs | Credits (approx.) | Used for |
 |---|---|---|---|---|
@@ -15,7 +16,14 @@ Budget set by the user: **≤ 300 credits**. Balance before: **647.06**. Balance
 | v6 banners: first try rejected (fake text on boxes), redone without text | `soul_2` then `gpt_image_2_6` 16:9 | 2 + 2 | ~4.3 | `public/media/v6/{subscribe,bulk}.webp` |
 | v6 skin tile redo (the soul tile had a printed t-shirt) | `gpt_image_2_6` high 2k 3:4 | 1 | ~2 | `public/media/v6/need-skin.webp` |
 
-Not used: the Seedance fallback (MAGI's turntables were clean on the first try) and GPT Image pack-in-hand shots.
+| v7 people holding each capsule bottle (pack front render uploaded as the reference; labels came out exact) | `gpt_image_2_6` high 2k 4:5 | 6 | ~12 | `public/media/v7/held/{slug}.webp` (PDP gallery "In hand") |
+| v7 one capsule / two capsules in hand, a palm and two hands of mixed pills | `gpt_image_2_6` high 2k 1:1 | 5 | ~10 | `public/media/v7/{capsule,pills}/*.webp` (One formula vs a handful) |
+| v7 bottle changing hands: couple at breakfast, two friends at the gym | `gpt_image_2_6` high 2k 16:9, pack references | 2 | ~4 | `public/media/v7/scene/*.webp` (Fact cards) |
+| v8.1 redo after Women Monthly moved to the white bottle: in-hand photo and the couple scene | `gpt_image_2_6` high 2k, new white pack render as reference | 2 | ~4 | `held/women-monthly-nutrition.webp`, `scene/couple.webp` |
+| v7 quality shots: capsule inspection, foil seal, balance | `gpt_image_2_6` high 2k 3:2 | 3 | ~6 | `public/media/v7/quality/*.webp`, NOT on the site until the CM confirms these steps |
+| v7 ring silhouettes (2 kept; 2 rejected, they read as unclothed bodies) | `recraft_v4_1` vector 3:4 | 4 | ~10 | `public/media/v7/ring/{her,him}.png` alpha masks (Benefit ring) |
+
+Not used: the Seedance fallback (MAGI's turntables were clean on the first try). v7 went the other way: GPT Image 2.6 with the real pack render as a reference reproduced every label faithfully, so pack-in-hand shots are now used.
 
 ## Rules followed
 - Raw, documentary prompts: natural light, real skin, Indian people of different ages and body types, no logos or text.

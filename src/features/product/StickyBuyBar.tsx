@@ -5,14 +5,14 @@ import { useEffect } from "react";
 import { formatINR, type Product } from "@/data/products";
 import { plinthSrc } from "@/lib/media";
 import type { PackOption } from "@/lib/store";
-import { AddToCart } from "@/components/ui";
+import { AddToCart, BuyNow } from "@/components/ui";
 
 /**
  * Bar pinned to the bottom of the screen (above the phone tab bar) once the main buy button has
  * scrolled away. Slides out of view and becomes inert while hidden. While it shows, it publishes
  * its height as --sticky-bar so floating buttons (SuperGuide) sit above it instead of on it.
  */
-export function StickyBuyBar({ p, option, subscribe, price, visible }: { p: Product; option: PackOption; subscribe: boolean; price: number; visible: boolean }) {
+export function StickyBuyBar({ p, option, subscribe, qty = 1, price, visible }: { p: Product; option: PackOption; subscribe: boolean; qty?: number; price: number; visible: boolean }) {
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty("--sticky-bar", visible ? "4.5rem" : "0px");
@@ -36,7 +36,8 @@ export function StickyBuyBar({ p, option, subscribe, price, visible }: { p: Prod
           <span className="block truncate text-[0.9375rem] font-medium text-charcoal">{p.name}</span>
           <span className="tnum text-[0.875rem]">{formatINR(price)}</span>
         </span>
-        <AddToCart product={p} option={option} subscribe={subscribe} withPrice={price} className="flex-1 md:max-w-[280px] md:flex-none" />
+        <AddToCart product={p} qty={qty} option={option} subscribe={subscribe} withPrice={price} className="flex-1 !px-3 md:max-w-[280px] md:flex-none" />
+        <BuyNow product={p} qty={qty} subscribe={subscribe} className="flex-1 !px-3 md:max-w-[200px] md:flex-none" />
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ import { useStore, useHydrated, cartTotals } from "@/lib/store";
 import { gsap, reduceMotion } from "@/lib/gsap";
 import { Icon, Logo } from "@/components/ui";
 import { AnnouncementBar } from "./AnnouncementBar";
-import { RangeMenu, ShopMenu } from "./MegaMenu";
+import { ShopMenu } from "./MegaMenu";
 
 /**
  * Sticky site header: announcement bar, logo, main navigation with mega-menus (desktop), menu
@@ -73,22 +73,19 @@ export function Header() {
           </div>
 
           <nav aria-label="Main" className="hidden items-center gap-4 lg:flex xl:gap-7 2xl:gap-9">
-            <Link href="/" className="nav-link" aria-current={pathname === "/" ? "page" : undefined}>
-              Home
-            </Link>
+            {/* v8: five plain choices. The logo is Home; "The Range" merged into Shop; Superheroes moved to the footer. */}
             <ShopMenu />
-            <RangeMenu />
-            <Link href="/subscribe" className="nav-link" aria-current={pathname === "/subscribe" ? "page" : undefined}>
-              Subscribe
+            <Link href="/find" className="nav-link" aria-current={pathname === "/find" ? "page" : undefined}>
+              Find my fit
             </Link>
-            <Link href="/superhero" className="nav-link" aria-current={pathname === "/superhero" ? "page" : undefined}>
-              Superheroes
+            <Link href="/subscribe" className="nav-link" aria-current={pathname === "/subscribe" ? "page" : undefined}>
+              Subscribe &amp; save 15%
             </Link>
             <Link href="/bulk" className="nav-link" aria-current={pathname === "/bulk" ? "page" : undefined}>
               Bulk orders
             </Link>
             <Link href="/contact" className="nav-link" aria-current={pathname === "/contact" ? "page" : undefined}>
-              Contact
+              Help
             </Link>
           </nav>
 

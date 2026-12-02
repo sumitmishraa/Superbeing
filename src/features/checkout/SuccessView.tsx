@@ -140,8 +140,8 @@ export function SuccessView() {
               Track this order
             </Link>
           )}
-          <Link href="/pantry" className="btn btn-outline">
-            See it in my pantry
+          <Link href="/account" className="btn btn-outline">
+            My orders
           </Link>
           <Link href="/shop" className="btn btn-off">
             Keep shopping

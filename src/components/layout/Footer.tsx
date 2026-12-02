@@ -9,51 +9,35 @@ import { MAX, cleanEmail } from "@/lib/validate";
 
 /** Site footer: link columns, address, newsletter sign-up (shows the FIRSTLABEL code; nothing is sent) and credits. */
 
+/** v8: three short columns (was four columns and 26 links, including tools now folded into Find my fit). */
 const COLS: [string, [string, string][]][] = [
   [
-    "Product",
+    "Shop",
     [
-      ["/shop", "Shop"],
-      ["/subscribe", "Subscribe and save"],
-      ["/bulk", "Bulk and business orders"],
-      ["/superhero", "Superhero stories"],
-      ["/search", "Search"],
-      ["/the-range", "The Range"],
-      ["/wishlist", "Wishlist"],
-    ],
-  ],
-  [
-    "Tools",
-    [
+      ["/shop", "All 6 formulas"],
       ["/find", "Find my fit"],
-      ["/scan", "Scan my stack"],
-      ["/together", "Can I take these together?"],
-      ["/flow", "Build my flow"],
-      ["/pantry", "My pantry"],
-      ["/food-first", "Food First"],
+      ["/the-range", "Compare formulas"],
+      ["/subscribe", "Subscribe and save 15%"],
+      ["/bulk", "Bulk and business orders"],
     ],
   ],
   [
-    "Learn",
+    "Help",
     [
-      ["/learn", "Questions answered"],
-      ["/worlds", "Worlds"],
-      ["/body", "Body explorer"],
-      ["/the-range#faq", "FAQs"],
-      ["/the-range#compare", "Compare formulas"],
-      ["/contact", "About us"],
-    ],
-  ],
-  [
-    "Information",
-    [
+      ["/account", "Track my order"],
       ["/contact#delivery", "Delivery"],
       ["/contact#returns", "Returns"],
-      ["/account", "Manage my account"],
-      ["/today", "My today"],
+      ["/the-range#faq", "FAQs"],
+      ["/contact", "Contact us"],
+    ],
+  ],
+  [
+    "Superbeing",
+    [
+      ["/learn", "Questions answered"],
+      ["/superhero", "Superhero stories"],
       ["/refer", "Refer a friend"],
       ["/privacy", "Privacy centre"],
-      ["/contact", "Contact us"],
     ],
   ],
 ];

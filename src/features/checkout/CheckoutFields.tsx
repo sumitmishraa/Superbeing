@@ -3,7 +3,7 @@
 import { formatINR } from "@/data/products";
 import { COD_FEE, EXPRESS_FEE, type Delivery, type Quote } from "@/lib/pricing";
 import { MAX } from "@/lib/validate";
-import { Field } from "@/components/ui";
+import { Field, Icon } from "@/components/ui";
 import { STATES, type CheckoutErrors, type CheckoutForm } from "./address";
 
 /** The checkout form's fieldsets: contact, address, delivery speed, payment and gift note. */
@@ -115,7 +115,7 @@ export function PaymentOptions({ value, onChange, pin, total }: { value: PayChoi
   const options: [PayChoice, string, string, boolean][] = [
     ["upi", "UPI", `Opens your UPI app. No extra fee: \u20b9${COD_FEE} less than cash on delivery.`, true],
     ["card", "Credit or debit card", "Visa, Mastercard, RuPay. No extra fee.", true],
-    ["wallet", "Wallet", "Paytm, Amazon Pay and others. No extra fee.", true],
+    // v8: wallets folded into UPI (Paytm and PhonePe pay by UPI), so the list is five short choices.
     ["netbanking", "Netbanking", "All major banks. No extra fee.", true],
     ["partial-cod", "\u20b999 now, rest on delivery", "No cash-handling fee, and no confirmation call.", !pin || pin.partialCod],
     ["cod", `Cash or UPI on delivery (+\u20b9${COD_FEE})`, pin && !pin.cod ? "Not available for this PIN code." : total > limit ? "Available up to \u20b9" + limit + "." : `Pay the courier when it arrives. \u20b9${COD_FEE} cash-handling fee.`, codOk],
@@ -145,7 +145,10 @@ export function PaymentOptions({ value, onChange, pin, total }: { value: PayChoi
           <span />
         </label>
       ))}
-      <p className="mt-3 text-[0.8125rem] text-graphite">Test mode: payments go through a sample gateway and no money moves.</p>
+      {process.env.NODE_ENV !== "production" && <p className="mt-3 text-[0.8125rem] text-graphite">Test mode: payments go through a sample gateway and no money moves.</p>}
+      <p className="mt-3 flex items-center gap-1.5 text-[0.8125rem] text-graphite">
+        <Icon.Shield className="size-4" /> Payments are encrypted. We never see or store your card or UPI PIN.
+      </p>
     </fieldset>
   );
 }

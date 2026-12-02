@@ -4,7 +4,7 @@ export { Logo } from "./Logo";
 export { VegMark } from "./VegMark";
 export { QtyStepper } from "./QtyStepper";
 export { WishlistButton } from "./WishlistButton";
-export { AddToCart } from "./AddToCart";
+export { AddToCart, BuyNow } from "./AddToCart";
 export { PackSizePicker } from "./PackSizePicker";
 export { ProductCard } from "./ProductCard";
 export { Carousel } from "./Carousel";

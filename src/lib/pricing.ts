@@ -179,6 +179,30 @@ export function routineSaving(cart: CartLine[]): number {
   return saved;
 }
 
+/* ───────── Multi-bottle packs (v8) ───────── */
+
+/**
+ * Bottles of one formula bought one-time together: 2 save 5%, 3 or more save 10% (user decision 2 Dec 2026).
+ * Any two bottles already cross the free-delivery line, so both pack sizes ship free too.
+ */
+export function packRate(qty: number): number {
+  return qty >= 3 ? 0.1 : qty === 2 ? 0.05 : 0;
+}
+
+/** Rupees saved by multi-bottle packs: per product, every one-time bottle of that product at its pack rate. */
+export function packSaving(cart: CartLine[]): number {
+  const bottles = new Map<string, number>();
+  for (const l of cart) if (!l.subscribe && l.option === "standard") bottles.set(l.slug, (bottles.get(l.slug) ?? 0) + l.qty);
+  let saved = 0;
+  for (const [slug, qty] of bottles) saved += Math.round((PRODUCT_BY_SLUG[slug]?.price ?? 0) * qty * packRate(qty));
+  return saved;
+}
+
+/** What `qty` one-time bottles of a product cost after the pack saving (used by the product page pills). */
+export function packTotal(p: Product, qty: number): number {
+  return p.price * qty - Math.round(p.price * qty * packRate(qty));
+}
+
 export type OfferState = "available" | "locked" | "first-order-only";
 
 /** Whether a code can be used now, and how far off it is when not. */
@@ -223,8 +247,10 @@ function itemTotalOf(cart: CartLine[]): number {
 
 export interface Savings {
   monthly: number;
-  /** Routine (bundle) saving, 0 when a code replaced it. */
+  /** Routine (two-formula pair) saving, 0 when a code or a bigger pack saving replaced it. */
   routine: number;
+  /** Multi-bottle pack saving, 0 when a code or a bigger routine saving replaced it. */
+  pack: number;
   coupon: number;
   delivery: number;
   total: number;
@@ -237,13 +263,18 @@ export function savingsBreakdown(cart: CartLine[], coupon: string | null): Savin
   const monthly = listTotal - afterMonthly;
   const offer = coupon ? OFFER_BY_CODE[coupon] : undefined;
   const couponCandidate = offer && afterMonthly >= offer.minItemTotal ? Math.round(afterMonthly * offer.rate) : 0;
-  const routineCandidate = routineSaving(cart);
-  // One saving per rupee: the code wins only when it beats the routine saving.
-  const couponOff = couponCandidate > routineCandidate ? couponCandidate : 0;
-  const routine = couponOff > 0 ? 0 : routineCandidate;
-  const itemTotal = afterMonthly - routine;
+  // One bundle saving per order: the bigger of the routine and multi-bottle savings (they never stack).
+  const routineRaw = routineSaving(cart);
+  const packRaw = packSaving(cart);
+  const bundleIsPack = packRaw > routineRaw;
+  const bundleCandidate = bundleIsPack ? packRaw : routineRaw;
+  // One saving per rupee: the code wins only when it beats the bundle saving.
+  const couponOff = couponCandidate > bundleCandidate ? couponCandidate : 0;
+  const routine = couponOff > 0 || bundleIsPack ? 0 : routineRaw;
+  const pack = couponOff > 0 || !bundleIsPack ? 0 : packRaw;
+  const itemTotal = afterMonthly - routine - pack;
   const delivery = itemTotal >= FREE_SHIPPING_AT ? DELIVERY_FEE : 0;
-  return { monthly, routine, coupon: couponOff, delivery, total: monthly + routine + couponOff + delivery };
+  return { monthly, routine, pack, coupon: couponOff, delivery, total: monthly + routine + pack + couponOff + delivery };
 }
 
 export interface Quote {
@@ -269,7 +300,7 @@ export interface Quote {
 export function quote(cart: CartLine[], coupon: string | null, delivery: Delivery = "standard", payment?: PaymentKind): Quote {
   const savings = savingsBreakdown(cart, coupon);
   const listTotal = cart.reduce((n, l) => n + lineListPrice(l), 0);
-  const itemTotal = listTotal - savings.monthly - savings.routine;
+  const itemTotal = listTotal - savings.monthly - savings.routine - savings.pack;
   const offer = coupon ? OFFER_BY_CODE[coupon] : undefined;
   const empty = itemTotal === 0;
   const deliveryFee = empty || savings.delivery > 0 ? 0 : DELIVERY_FEE;
@@ -280,7 +311,7 @@ export function quote(cart: CartLine[], coupon: string | null, delivery: Deliver
     listTotal,
     itemTotal,
     coupon: offer
-      ? { code: offer.code, title: offer.title, valid: savings.coupon > 0, shortBy: Math.max(0, offer.minItemTotal - itemTotal), beatenByRoutine: savings.coupon === 0 && savings.routine > 0 }
+      ? { code: offer.code, title: offer.title, valid: savings.coupon > 0, shortBy: Math.max(0, offer.minItemTotal - itemTotal), beatenByRoutine: savings.coupon === 0 && savings.routine + savings.pack > 0 }
       : null,
     discount: savings.coupon,
     deliveryFee,

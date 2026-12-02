@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Delivery } from "@/lib/pricing";
+import { formatINR } from "@/data/products";
 import { useHydrated, useStore } from "@/lib/store";
 import { api, attribution } from "@/lib/api";
 import { track } from "@/lib/analytics";
@@ -161,7 +162,17 @@ function Checkout() {
     );
   }
 
-  const cta = placing ? "Placing your order…" : !contactDone ? "Add contact details" : !addressDone ? "Add address to proceed" : "Place order";
+  // v8: the button names the amount and the action, so nobody wonders what tapping it will do.
+  const cod = payment === "cod" || payment === "partial-cod";
+  const cta = placing
+    ? "Placing your order…"
+    : !contactDone
+      ? "Add contact details"
+      : !addressDone
+        ? "Add address to continue"
+        : cod
+          ? `Place order · ${formatINR(bill.total)}`
+          : `Pay ${formatINR(bill.total)} securely`;
 
   return (
     <div className="wrap pt-6 pb-10 lg:pt-12">
@@ -205,6 +216,11 @@ function Checkout() {
             </p>
           )}
           <GiftNote gift={gift} setGift={setGift} note={giftNote} setNote={setGiftNote} />
+          {/* Desktop: the pay button also sits at the end of the form, where the eye already is. */}
+          <button type="submit" className="btn mt-8 hidden w-full !min-h-14 !text-[1.0625rem] lg:flex" disabled={placing} aria-busy={placing}>
+            {placing && <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+            {cta}
+          </button>
           <p className="mt-6 text-[0.8125rem] text-graphite">Food supplements are not for medicinal use.</p>
         </form>
 

@@ -52,3 +52,4 @@ next-env.d.ts
 # Higgsfield source clips and full-size stills (frames and webps in public/ are what ship)
 /tools/hero-frames/src/
 /.next-verify/
+/.next-build*/

@@ -20,6 +20,7 @@ export function ThemePicker() {
   }, []);
 
   // Never on cart, checkout or admin: nothing floats near the pay buttons (dead-click rule).
+  // On while the CEO compares the three themes (2 Dec). Set NEXT_PUBLIC_THEME_PICKER=false once one is chosen.
   if (process.env.NEXT_PUBLIC_THEME_PICKER === "false" || /^\/(cart|checkout|admin)/.test(path)) return null;
 
   const choose = (id: ThemeId) => {

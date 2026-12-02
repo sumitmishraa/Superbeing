@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { NEEDS, PRODUCTS } from "@/data/products";
 import { useStore } from "@/lib/store";
+import { whatsappLink } from "@/lib/whatsapp-link";
 import { Logo, PackMarquee } from "@/components/ui";
 import { useOverlay } from "./useOverlay";
 
@@ -20,16 +21,16 @@ export function MenuOverlay() {
   const { panel } = useOverlay<HTMLDivElement>(open, "drop", (el) => el.querySelector<HTMLElement>("[data-close]")?.focus());
   const close = () => setOpen(false);
 
+  // v8: buying first, then help. Superheroes and wishlist stay reachable from the footer and product pages.
   const pages = [
-    ["/shop", "Shop all"],
-    ["/subscribe", "Subscribe and save"],
-    ["/superhero", "Superheroes"],
-    ["/bulk", "Bulk orders"],
-    ["/find", "Find my fit"],
-    ["/wishlist", "Wishlist"],
-    ["/cart", "Cart"],
-    [profile ? "/account" : "/login", profile ? "Account" : "Log in"],
-    ["/contact", "Contact"],
+    ["/shop", "Shop all 6 formulas"],
+    ["/find", "Find my fit (2 questions)"],
+    ["/subscribe", "Subscribe and save 15%"],
+    ["/bulk", "Bulk and business orders"],
+    [profile ? "/account" : "/login", profile ? "My orders" : "Log in"],
+    ["/guide", "Ask SuperGuide"],
+    [whatsappLink("Hi Superbeing, I have a question about"), "WhatsApp us"],
+    ["/contact", "Help and contact"],
   ];
 
   return (

@@ -3,16 +3,17 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { NEED_BY_ID, type Product } from "@/data/products";
-import { hasDuo, ingredientImage, packAlt, packSrc, plinthSrc, type PackView } from "@/lib/media";
+import { hasDuo, heldPhoto, ingredientImage, packAlt, packSrc, plinthSrc, type PackView } from "@/lib/media";
 import { gsap, reduceMotion, useGSAP } from "@/lib/gsap";
 import { Turntable } from "./Turntable";
 
 /**
- * Product picture column: the main view (plinth shot, 360° turntable, back, duo or label close-up)
- * with thumbnail tabs under it. Key-ingredient pictures float around the pack and drift with the pointer.
+ * Product picture column: the main view (plinth shot, the pack in someone's hand, 360° turntable, back,
+ * duo or label close-up) with thumbnail tabs under it. Key-ingredient pictures float around the pack
+ * and drift with the pointer.
  */
 
-type View = PackView | "turn" | "plinth";
+type View = PackView | "turn" | "plinth" | "held";
 
 /** Where the floating ingredient pictures sit, in key-ingredient order. */
 const INGREDIENT_SPOTS = ["left-[2%] bottom-[6%] w-[26%]", "right-[3%] top-[8%] w-[20%]", "right-[1%] bottom-[12%] w-[22%]", "left-[4%] top-[14%] w-[17%]"];
@@ -21,6 +22,7 @@ function viewsFor(p: Product): { id: View; label: string }[] {
   if (p.status !== "live") return [];
   return [
     { id: "plinth", label: "Pack" },
+    ...(heldPhoto(p) ? [{ id: "held" as const, label: "In hand" }] : []),
     { id: "turn", label: "Turn the pack (360 degrees)" },
     { id: "back", label: "Back of pack" },
     ...(hasDuo(p) ? [{ id: "duo" as const, label: p.shape === "carton" ? "Carton and sachet" : "Three sachets" }] : []),
@@ -76,11 +78,11 @@ export function Gallery({ p }: { p: Product }) {
               style={v.id === "macro" ? { background: need.shade } : undefined}
             >
               <Image
-                src={v.id === "plinth" ? plinthSrc(p) : packSrc(p, v.id === "turn" ? "front" : v.id)}
+                src={v.id === "plinth" ? plinthSrc(p) : v.id === "held" ? heldPhoto(p)!.src : packSrc(p, v.id === "turn" ? "front" : v.id)}
                 alt=""
                 fill
                 sizes="72px"
-                className={v.id === "macro" || v.id === "plinth" ? "object-cover" : "object-contain"}
+                className={v.id === "macro" || v.id === "plinth" || v.id === "held" ? "object-cover" : "object-contain"}
               />
             </button>
           ))}
@@ -89,6 +91,8 @@ export function Gallery({ p }: { p: Product }) {
       <div ref={stage} className="relative order-1 aspect-[16/11] overflow-hidden rounded-[1.5rem] bg-surface shadow-[var(--shadow-soft)] md:aspect-square md:rounded-[1.75rem]" style={view === "macro" ? { background: need.shade } : undefined}>
         {view === "plinth" ? (
           <Image key="plinth" src={plinthSrc(p)} alt={packAlt(p)} fill priority sizes="(min-width:768px) 50vw, 100vw" data-pack={p.slug} className="object-cover motion-safe:animate-[fadein_.5s_ease-out]" />
+        ) : view === "held" && heldPhoto(p) ? (
+          <Image key="held" src={heldPhoto(p)!.src} alt={heldPhoto(p)!.alt} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover object-[50%_30%] motion-safe:animate-[fadein_.5s_ease-out]" />
         ) : view === "turn" && live ? (
           <div className="absolute inset-[6%_14%]">
             <Turntable p={p} />
@@ -107,6 +111,7 @@ export function Gallery({ p }: { p: Product }) {
         )}
         {view !== "macro" &&
           view !== "plinth" &&
+          view !== "held" &&
           keys.map((k, i) => (
             <div key={k} data-ing className={`pointer-events-none absolute aspect-square ${INGREDIENT_SPOTS[i]}`} aria-hidden>
               <Image src={ingredientImage(k)} alt="" fill sizes="15vw" className="object-contain" />

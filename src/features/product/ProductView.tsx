@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { NEED_BY_ID, PRODUCTS, PRODUCT_BY_SLUG, type Product } from "@/data/products";
-import { unitPrice } from "@/lib/pricing";
+import { packTotal, unitPrice } from "@/lib/pricing";
 import { useStore, type PackOption } from "@/lib/store";
 import { Carousel, Icon, ProductCard } from "@/components/ui";
 import { Gallery } from "./Gallery";
 import { BuyBox } from "./BuyBox";
-import { Infographic } from "./Infographic";
 import { CapsuleDiagram } from "@/components/sb/CapsuleDiagram";
+import { BenefitRing } from "@/features/home/BenefitRing";
 import { capsuleGroups } from "@/data/capsules";
 import { DoseSummary } from "./DoseSummary";
 import { StickyBuyBar } from "./StickyBuyBar";
-import { BeforeIBuy, Perspectives, PincodeCheck, ScienceLayers, TruthPanel, TwinSection, usePdpView } from "./TruthSections";
+import { BeforeIBuy, PincodeCheck, TwinSection, usePdpView } from "./TruthSections";
 
 /**
  * The product page, composed from the pieces in this folder. Owns the shared buy state (pack size,
@@ -50,10 +50,13 @@ export function ProductView({ slug }: { slug: string }) {
   const live = p.status === "live";
   const [option, setOption] = useState<PackOption>("standard");
   const [subscribe, setSubscribe] = useState(false);
+  const [qty, setQty] = useState(1);
   const [showBar, setShowBar] = useState(false);
   const buy = useRef<HTMLDivElement>(null);
   const pushRecent = useStore((s) => s.pushRecent);
-  const price = unitPrice(p, option, subscribe);
+  // Monthly delivery is one bottle a month; one-time buys can take 2 or 3 bottles at the pack saving.
+  const lineQty = subscribe ? 1 : qty;
+  const price = subscribe || option === "trial" ? unitPrice(p, option, subscribe) * lineQty : packTotal(p, lineQty);
 
   useEffect(() => pushRecent(p.slug), [p.slug, pushRecent]);
   usePdpView(p);
@@ -75,7 +78,7 @@ export function ProductView({ slug }: { slug: string }) {
       <div className="grain" style={{ background: `linear-gradient(180deg, color-mix(in oklab, ${NEED_BY_ID[p.need].colour} 10%, var(--off)) 0%, var(--snow) 70%)` }}>
         <section className="wrap relative z-[2] grid gap-5 pt-4 pb-16 md:grid-cols-12 md:gap-10 md:pt-10">
           <Gallery p={p} />
-          <BuyBox p={p} buyRef={buy} option={option} setOption={setOption} subscribe={subscribe} setSubscribe={setSubscribe} price={price} />
+          <BuyBox p={p} buyRef={buy} option={option} setOption={setOption} subscribe={subscribe} setSubscribe={setSubscribe} qty={qty} setQty={setQty} price={price} />
         </section>
       </div>
 
@@ -84,18 +87,18 @@ export function ProductView({ slug }: { slug: string }) {
           <PincodeCheck p={p} />
         </div>
       )}
-      {live && <ScienceLayers p={p} />}
+      {/* v8 CRO pass: six sections after the buy box (was thirteen). ScienceLayers, TwinSection, Infographic,
+          TruthPanel and Perspectives are parked in TruthSections/Infographic until their data is final. */}
+      {live && <BenefitRing product={p} />}
       {live && p.capsule && (
         <div id="capsule" className="wrap section-tight scroll-mt-28">
           <CapsuleDiagram groups={capsuleGroups(p)} seed={p.slug} productName={p.name} />
         </div>
       )}
+      {/* Kept on request (2 Dec): the 3D pack model. */}
       {live && <TwinSection p={p} />}
-      {live && <Infographic p={p} />}
       {live && <DoseSummary p={p} />}
-      {live && <TruthPanel p={p} />}
       {live && <BeforeIBuy p={p} />}
-      {live && <Perspectives p={p} />}
 
       <section className="wrap pb-24" aria-labelledby="same-h">
         <h2 id="same-h" className="sec-title" data-rise>
@@ -110,7 +113,7 @@ export function ProductView({ slug }: { slug: string }) {
         </div>
       </section>
 
-      {live && <StickyBuyBar p={p} option={option} subscribe={subscribe} price={price} visible={showBar} />}
+      {live && <StickyBuyBar p={p} option={option} subscribe={subscribe} qty={lineQty} price={price} visible={showBar} />}
     </div>
   );
 }

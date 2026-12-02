@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { formatINR } from "@/data/products";
 import { Icon, PackMarquee, PageTitle } from "@/components/ui";
-import { AddOnRail } from "./AddOnRail";
-import { PredictiveCart } from "./PredictiveCart";
 import { BillDetails } from "./BillDetails";
 import { LineItem } from "./LineItem";
 import { OffersSheet } from "./OffersSheet";
-import { SavingsBanner } from "./SavingsBanner";
 import { StickyPayBar } from "./StickyPayBar";
 import { TierProgress } from "./TierProgress";
 import { RoutineUpgrade } from "./RoutineUpgrade";
@@ -56,25 +54,24 @@ export function CartView() {
         <EmptyCart hydrated={hydrated} />
       ) : (
         <div className="wrap mt-6 grid gap-8 lg:mt-10 lg:grid-cols-12 lg:gap-6">
+          {/* v8: same order as the drawer: progress, lines, one suggestion. (PredictiveCart and SavingsBanner removed.) */}
           <div className="min-w-0 space-y-5 lg:col-span-7">
-            <SavingsBanner bill={bill} />
-            <RoutineUpgrade lines={lines} />
             <TierProgress bill={bill} />
             <UndoBar />
             <ul>
               {lines.map((l) => (
-                <LineItem key={l.slug + l.option} line={l} />
+                <LineItem key={l.slug + l.option} line={l} nudge={lines.length === 1} />
               ))}
             </ul>
-            <PredictiveCart lines={lines} />
-            <AddOnRail lines={lines} />
+            <RoutineUpgrade lines={lines} />
           </div>
           <div className="min-w-0 lg:col-span-4 lg:col-start-9">
             <div className="space-y-6 lg:sticky lg:top-24">
-              <OffersSheet bill={bill} />
               <BillDetails bill={bill} />
+              <OffersSheet bill={bill} />
               <Link href="/checkout" className="btn hidden w-full lg:flex">
-                Proceed to checkout
+                Checkout {formatINR(bill.total)}
+                <Icon.ChevronRight className="size-4" />
               </Link>
               <TrustRow />
             </div>
@@ -82,6 +79,7 @@ export function CartView() {
           <StickyPayBar total={bill.total} saved={bill.savings.total} mobileOnly>
             <Link href="/checkout" className="btn shrink-0">
               Checkout
+              <Icon.ChevronRight className="size-4" />
             </Link>
           </StickyPayBar>
         </div>

@@ -23,6 +23,7 @@ import { FLAGS } from "@/lib/flags";
 import { perDayLabel } from "@/lib/pricing";
 import { is3D, useTier, type Tier } from "@/lib/quality";
 import { useStore } from "@/lib/store";
+import { whatsappLink } from "@/lib/whatsapp-link";
 import { SampleBadge, SectionHead, Verdict } from "@/components/sb/Kit";
 import { Turntable } from "./Turntable";
 import type { TwinMode } from "@/three/Pack";
@@ -424,8 +425,8 @@ export function BeforeIBuy({ p }: { p: Product }) {
             </ul>
             {res.reasons.length > 0 && <p className="text-[0.9375rem]">{res.reasons.join(" ")}</p>}
             <div className="flex flex-wrap gap-2">
-              <Link href="/scan" className="btn btn-sm btn-outline">Check against what I take</Link>
-              <Link href="/pantry" className="btn btn-sm btn-off">Open my pantry</Link>
+              <a href={whatsappLink(`Hi Superbeing, can I take ${p.name} with what I already take?`)} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline">Ask us on WhatsApp</a>
+              <Link href={`/guide?q=${encodeURIComponent(`Can I take ${p.name} with my other supplements?`)}`} className="btn btn-sm btn-off">Ask SuperGuide</Link>
             </div>
           </div>
         )}

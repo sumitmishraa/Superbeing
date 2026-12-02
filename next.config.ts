@@ -79,7 +79,14 @@ const nextConfig: NextConfig = {
   },
   // v6 sells six capsules. Old product URLs (shared links, search results) land on the shop instead of a 404.
   async redirects() {
-    return RETIRED.map((slug) => ({ source: `/products/${slug}`, destination: "/shop", permanent: true }));
+    return [
+      ...RETIRED.map((slug) => ({ source: `/products/${slug}`, destination: "/shop", permanent: true })),
+      // v8 CRO pass: nine "help me choose" tools for six products confused people. They are parked (code kept,
+      // temporary redirects) so each journey ends in Find my fit or the shop. Remove a line to bring a tool back.
+      ...["/for-you", "/body", "/worlds", "/worlds/:world"].map((source) => ({ source, destination: "/find", permanent: false })),
+      ...["/scan", "/together", "/flow", "/pantry", "/food-first"].map((source) => ({ source, destination: "/shop", permanent: false })),
+      { source: "/today", destination: "/account", permanent: false },
+    ];
   },
 };
 

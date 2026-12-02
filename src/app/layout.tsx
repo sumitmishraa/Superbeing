@@ -7,10 +7,8 @@ import { Footer } from "@/components/layout/Footer";
 import { CartDrawer } from "@/components/layout/CartDrawer";
 import { SearchPalette } from "@/components/layout/SearchPalette";
 import { MenuOverlay } from "@/components/layout/MenuOverlay";
-import { NewsletterPopup } from "@/components/layout/NewsletterPopup";
 import { QuickShop } from "@/components/layout/QuickShop";
 import { Providers } from "@/components/layout/Providers";
-import { GuideLauncher } from "@/components/sb/GuideLauncher";
 import { ThemePicker } from "@/components/sb/ThemePicker";
 import { Measure } from "@/components/sb/Measure";
 import { THEME_SCRIPT } from "@/lib/theme";
@@ -98,8 +96,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SearchPalette />
           <CartDrawer />
           <QuickShop />
-          <NewsletterPopup />
-          <GuideLauncher />
+          {/* v8 CRO pass: no email popup (FIRSTLABEL is already automatic) and no floating guide button;
+              SuperGuide is linked inline from the menu, product pages and /find. */}
           <ThemePicker />
           <Measure />
         </Providers>

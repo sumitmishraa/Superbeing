@@ -9,6 +9,7 @@ import { perDayLabel, perServe } from "@/lib/pricing";
 import { isRecommendable } from "@/lib/compliance";
 import { gsap, reduceMotion, useGSAP } from "@/lib/gsap";
 import { AddToCart } from "@/components/ui/AddToCart";
+import { Icon } from "@/components/ui/icons";
 
 /**
  * Home hero (v6): a full-bleed product spotlight, after SuperYou's bold product banners. Each
@@ -218,7 +219,7 @@ export function ProductHero() {
     <section ref={root} aria-labelledby="hero-title" aria-roledescription="carousel" className="relative">
       <div className="relative lg:h-[calc(100svh-var(--header-h)-2.5rem)] lg:min-h-[38rem] lg:max-h-[58rem]">
         {/* Stage: full-bleed scenes, packs, dose callouts. */}
-        <div ref={stageRef} data-stage className="relative aspect-square overflow-hidden bg-night sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto">
+        <div ref={stageRef} data-stage className="relative aspect-[5/4] overflow-hidden bg-night sm:aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto">
           {ITEMS.map((s, n) => (
             <div key={s.slug} data-scene className="absolute inset-0" style={{ opacity: n === 0 ? 1 : 0 }} aria-hidden>
               <Image src={`/media/v6/hero/${s.slug}.webp`} alt="" fill priority={n === 0} sizes="100vw" className="hero-scene object-cover" style={{ ["--focus" as string]: s.focus }} />
@@ -309,7 +310,8 @@ export function ProductHero() {
           key={cur.slug}
           className="relative z-[5] px-[var(--gutter)] pt-6 pb-10 lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:w-[calc(max(var(--gutter),calc((100vw-1280px)/2+var(--gutter)))+min(40rem,46vw))] lg:flex-col lg:justify-center lg:pt-0 lg:pr-4 lg:pb-0 lg:pl-[max(var(--gutter),calc((100vw-1280px)/2+var(--gutter)))]"
         >
-          <h1 id="hero-title" className="overflow-hidden">
+          {/* Phones: the brand pill stays for screen readers only, so price and Add reach the first screen. */}
+          <h1 id="hero-title" className="overflow-hidden max-lg:sr-only">
             <span
               data-l
               className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.75rem] font-semibold sm:text-[0.8125rem] ${dark ? "bg-surface text-charcoal shadow-[var(--shadow-soft)] lg:bg-white/12 lg:text-white lg:shadow-none lg:ring-1 lg:ring-white/25" : "bg-surface text-charcoal shadow-[var(--shadow-soft)]"}`}
@@ -322,7 +324,7 @@ export function ProductHero() {
               </span>
             </span>
           </h1>
-          <p className="mt-5 overflow-hidden lg:mt-7">
+          <p className="overflow-hidden lg:mt-7">
             <span data-l className={`block font-serif text-[clamp(1.375rem,1.1rem+1vw,2rem)] leading-tight ${dark ? "text-cobalt lg:text-sky-2" : "text-cobalt"}`}>
               {cur.problem}
             </span>
@@ -332,6 +334,15 @@ export function ProductHero() {
               {cur.p.name}
             </span>
           </h2>
+
+          {/* v8, phones: price and Add to cart straight under the name, inside the first screen. */}
+          <div className="mt-4 flex items-center gap-3 lg:hidden">
+            <p className="tnum shrink-0 leading-tight text-graphite">
+              <strong className="block text-[1.375rem] font-bold text-charcoal">{formatINR(cur.p.price)}</strong>
+              <span className="text-[0.8125rem]">{perDayLabel(perServe(cur.p, "standard"))}</span>
+            </p>
+            <AddToCart product={cur.p} className="flex-1" />
+          </div>
           <p className="mt-4 overflow-hidden">
             <span data-l className={`block max-w-[30rem] text-[1.0625rem] leading-relaxed ${dark ? "text-body lg:text-white/80" : "text-body"}`}>
               {cur.p.tagline}
@@ -353,7 +364,10 @@ export function ProductHero() {
               <strong className={`font-semibold ${ink}`}>{doseCount(cur.p)} actives</strong> · every dose printed on the front · {cur.p.packCount}
             </span>
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 pb-1">
+          <Link href={`/products/${cur.p.slug}`} className="mt-5 inline-flex items-center gap-1.5 font-medium text-accent lg:hidden">
+            See every dose <Icon.ChevronRight className="size-4" />
+          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 pb-1 max-lg:hidden">
             <p className={`tnum leading-tight ${soft}`}>
               <strong className={`block text-[1.5rem] font-bold ${ink}`}>{formatINR(cur.p.price)}</strong>
               <span className="text-[0.8125rem]">{perDayLabel(perServe(cur.p, "standard"))}</span>

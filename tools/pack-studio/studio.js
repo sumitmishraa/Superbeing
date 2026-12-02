@@ -201,11 +201,17 @@ async function drawFront(p, w, h, o = {}) {
   return c;
 }
 
+/**
+ * Every product in the capsule range ships in the same white HDPE bottle, including formulas whose bead
+ * design is not final yet (Women Monthly, Dec 2026): those get the white bottle without the bead dots.
+ */
+const isCapsuleBottle = (p) => !!p && (!!p.capsule || /capsule/i.test(p.format || ""));
+
 /** Back of pack: every dose, in a white panel. */
 async function drawBack(p, w, h, o = {}) {
   const c = canvas(w, h);
   const ctx = c.getContext("2d");
-  ctx.fillStyle = p.capsule ? "#FFFFFF" : p.need.colour;
+  ctx.fillStyle = isCapsuleBottle(p) ? "#FFFFFF" : p.need.colour;
   ctx.fillRect(0, 0, w, h);
   const sealT = (o.sealTop || 0) * h;
   if (sealT) {
@@ -362,7 +368,7 @@ async function drawCapsuleFront(p, w, h) {
 
   // bead colours: powder plus each coated bead group
   const by = h * 0.8;
-  if (p.capsule) {
+  if (p.capsule?.beads?.length) {
     const r = u * 0.024;
     const dots = ["#F1ECE1", ...p.capsule.beads.map((b) => b.colour)];
     dots.forEach((col, i) => {
@@ -721,7 +727,7 @@ function frame(obj, aspect, fill = 0.86, fov = 20) {
 }
 
 async function heroObject(p, shape) {
-  if (p && p.capsule) return buildCapsuleBottle(p);
+  if (isCapsuleBottle(p)) return buildCapsuleBottle(p);
   if (shape === "carton" || shape === "stick" || shape === "melt") return buildSachet(p, shape);
   return buildJar(p, shape);
 }
@@ -832,7 +838,7 @@ async function render({ slug, blank, view = "front", frame: fi = 0, frames = 36,
     } else if (view === "back") obj.rotation.y = Math.PI - 0.22;
     else if (view === "macro") {
       obj.rotation.set(0.18, shape === "bottle" || shape === "tub" ? -0.05 : -0.62, 0.42);
-      scene.background = new THREE.Color(p.capsule ? "#E9EEF6" : p.need.shade);
+      scene.background = new THREE.Color(isCapsuleBottle(p) ? "#E9EEF6" : p.need.shade);
     } else obj.rotation.y = shape === "bottle" || shape === "tub" ? -0.25 : -0.3;
   }
 

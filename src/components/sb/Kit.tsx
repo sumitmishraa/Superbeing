@@ -31,6 +31,8 @@ export function ClaimList({ product, max }: { product: Product; max?: number }) 
 }
 
 export function SampleBadge({ label = "Sample data" }: { label?: string }) {
+  // Internal marker for the team; shoppers never see it unless NEXT_PUBLIC_SHOW_SAMPLE_DATA=true.
+  if (process.env.NEXT_PUBLIC_SHOW_SAMPLE_DATA !== "true") return null;
   return <span className="inline-flex items-center rounded-full border border-dashed border-graphite/60 px-2 py-0.5 text-[0.6875rem] font-medium tracking-wide text-graphite uppercase">{label}</span>;
 }
 

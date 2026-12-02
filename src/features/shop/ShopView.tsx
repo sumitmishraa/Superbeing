@@ -7,7 +7,7 @@ import { NEED_BY_ID, type NeedId } from "@/data/products";
 import { Flip, gsap, reduceMotion } from "@/lib/gsap";
 import { Icon, ProductCard } from "@/components/ui";
 import { PageHeader } from "@/components/sb/PageHeader";
-import { FILTER_KEYS, FORMATS, LINES, PER_PAGE, SORTS, filterProducts, type FilterDraft } from "./filters";
+import { FILTER_KEYS, LINES, PER_PAGE, SORTS, filterProducts, type FilterDraft } from "./filters";
 import { FilterDrawer } from "./FilterDrawer";
 import { NeedNav } from "./NeedNav";
 import { Pagination } from "./Pagination";
@@ -81,7 +81,6 @@ export function ShopView() {
   };
 
   const line = get("line");
-  const format = get("format");
   const liveCount = list.filter((p) => p.status === "live").length;
 
   return (
@@ -112,31 +111,21 @@ export function ShopView() {
       {/* Sticky toolbar: who it is for, format, filters, sort. */}
       <div className="sticky top-[var(--sticky-top,var(--header-h))] z-30 mt-8 transition-[top] duration-300 border-y border-line bg-snow/90 backdrop-blur-md">
         <div className="wrap flex items-center gap-3 py-3">
-          <div role="group" aria-label="Who it is for" className="hidden shrink-0 rounded-full bg-off p-1 md:flex">
-            {[{ id: "", label: "All" }, ...LINES].map((l) => (
-              <button
-                key={l.id || "all"}
-                type="button"
-                onClick={() => setParam("line", l.id || null)}
-                aria-pressed={line === l.id}
-                className="rounded-full px-3.5 py-1.5 text-[0.8125rem] text-charcoal transition-colors aria-pressed:bg-charcoal aria-pressed:text-snow"
-              >
-                {l.label.replace("For everyone", "Everyone")}
-              </button>
-            ))}
-          </div>
-          <div className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto">
-            {FORMATS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => setParam("format", format === f.id ? null : f.id)}
-                aria-pressed={format === f.id}
-                className="shrink-0 rounded-full border border-line px-3.5 py-1.5 text-[0.8125rem] whitespace-nowrap text-charcoal transition-colors hover:border-charcoal aria-pressed:border-charcoal aria-pressed:bg-charcoal aria-pressed:text-snow"
-              >
-                {f.label}
-              </button>
-            ))}
+          {/* v8: every product is a capsule, so the one-option Format row is gone; "who it is for" shows on phones too. */}
+          <div role="group" aria-label="Who it is for" className="no-scrollbar flex min-w-0 flex-1 overflow-x-auto">
+            <div className="flex shrink-0 rounded-full bg-off p-1">
+              {[{ id: "", label: "All" }, ...LINES].map((l) => (
+                <button
+                  key={l.id || "all"}
+                  type="button"
+                  onClick={() => setParam("line", l.id || null)}
+                  aria-pressed={line === l.id}
+                  className="min-h-9 rounded-full px-3.5 py-1.5 text-[0.8125rem] whitespace-nowrap text-charcoal transition-colors active:scale-95 aria-pressed:bg-charcoal aria-pressed:text-snow"
+                >
+                  {l.label.replace("For everyone", "Everyone")}
+                </button>
+              ))}
+            </div>
           </div>
           <button type="button" onClick={openFilters} className="flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-line px-3.5 text-[0.8125rem] text-charcoal hover:border-charcoal" aria-haspopup="dialog">
             <Icon.Filters className="size-4" />
@@ -186,7 +175,7 @@ export function ShopView() {
                       <span className="relative z-[2] font-display text-[1rem] font-semibold text-sky-2">Not sure where to start?</span>
                       <span className="relative z-[2]">
                         <span className="font-display block text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] leading-[0.98] font-bold tracking-[-0.035em] text-snow">
-                          Three questions. One place to start.
+                          Two questions. One place to start.
                         </span>
                         <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-haldi px-5 py-3 text-[0.9375rem] font-semibold text-white transition-transform group-hover:translate-x-1">
                           Find my fit →

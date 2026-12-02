@@ -3,10 +3,8 @@
 import Link from "next/link";
 import { useStore } from "@/lib/store";
 import { Icon } from "@/components/ui";
-import { AddOnRail } from "@/features/cart/AddOnRail";
 import { BillDetails } from "@/features/cart/BillDetails";
 import { LineItem } from "@/features/cart/LineItem";
-import { SavingsBanner } from "@/features/cart/SavingsBanner";
 import { PaySummary } from "@/features/cart/StickyPayBar";
 import { TierProgress } from "@/features/cart/TierProgress";
 import { RoutineUpgrade } from "@/features/cart/RoutineUpgrade";
@@ -59,26 +57,30 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
+            {/* v8: one progress bar, the lines, one suggestion, the bill. (Was six nudge and upsell modules.) */}
             <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 py-4">
-              <RoutineUpgrade lines={lines} />
-              <SavingsBanner bill={bill} />
               <TierProgress bill={bill} />
               <UndoBar />
               <ul>
                 {lines.map((l) => (
-                  <LineItem key={`${l.slug}-${l.option}`} line={l} compact />
+                  <LineItem key={`${l.slug}-${l.option}`} line={l} compact nudge={lines.length === 1} />
                 ))}
               </ul>
-              <AddOnRail lines={lines} />
+              <RoutineUpgrade lines={lines} />
               <BillDetails bill={bill} />
             </div>
             <div className="shrink-0 border-t border-line px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-20px_rgba(0,0,0,.3)]">
               <div className="flex items-center gap-4">
                 <PaySummary total={bill.total} saved={bill.savings.total} />
-                <Link href="/checkout" onClick={() => setOpen(false)} className="btn">
+                {/* "To pay" sits beside it, so the button stays one short word. */}
+                <Link href="/checkout" onClick={() => setOpen(false)} className="btn flex-1 !text-[1rem] whitespace-nowrap">
                   Checkout
+                  <Icon.ChevronRight className="size-4" />
                 </Link>
               </div>
+              <p className="mt-2 flex items-center justify-center gap-1.5 text-[0.8125rem] text-graphite">
+                <Icon.Shield className="size-4" /> Secure checkout · UPI, card or cash on delivery
+              </p>
               <Link href="/cart" onClick={() => setOpen(false)} className="mt-1 flex min-h-11 items-center justify-center text-[0.875rem] underline underline-offset-4">
                 View full cart
               </Link>

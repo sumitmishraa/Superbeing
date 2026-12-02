@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { FREE_SHIPPING_AT, LIVE_PRODUCTS } from "@/data/products";
 import { DELIVERY_FEE } from "@/lib/pricing";
 import { gsap, reduceMotion, SplitText, useGSAP } from "@/lib/gsap";
+import { Icon } from "@/components/ui";
 
 /**
  * Three small home sections that carry the brand voice between the commerce blocks:
@@ -13,11 +14,19 @@ import { gsap, reduceMotion, SplitText, useGSAP } from "@/lib/gsap";
  */
 
 
+function RepeatIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4" />
+    </svg>
+  );
+}
+
 const TRUST = [
-  { k: "Delivery", v: `Free over ₹${FREE_SHIPPING_AT.toLocaleString("en-IN")}`, s: `₹${DELIVERY_FEE} below that. Pincode check at checkout.` },
-  { k: "Payment", v: "UPI first", s: "Cards and wallets too. Cash on delivery +₹49. Prices include GST." },
-  { k: "Label", v: "Every dose printed", s: "No proprietary blends. The back of the pack is the whole formula." },
-  { k: "Subscribe", v: "15% off, every month", s: "WhatsApp heads-up before each dispatch. Skip or pause anytime." },
+  { k: "Delivery", icon: Icon.Truck, v: `Free over ₹${FREE_SHIPPING_AT.toLocaleString("en-IN")}`, s: `₹${DELIVERY_FEE} below that. Pincode check at checkout.` },
+  { k: "Payment", icon: Icon.Shield, v: "UPI first", s: "Cards and wallets too. Cash on delivery +₹49. Prices include GST." },
+  { k: "Label", icon: Icon.Flask, v: "Every dose printed", s: "No proprietary blends. The back of the pack is the whole formula." },
+  { k: "Subscribe", icon: RepeatIcon, v: "15% off, every month", s: "WhatsApp heads-up before each dispatch. Skip or pause anytime." },
 ];
 
 export function TrustRow() {
@@ -26,8 +35,13 @@ export function TrustRow() {
       <ul className="wrap grid grid-cols-2 lg:grid-cols-4">
         {TRUST.map((t, i) => (
           <li key={t.k} className={`py-6 pr-4 lg:py-8 ${i % 2 ? "pl-4 lg:pl-8" : "lg:pl-8"} ${i ? "lg:border-l" : ""} border-line ${i > 1 ? "border-t lg:border-t-0" : ""} ${i % 2 ? "border-l" : ""}`}>
-            <p className="text-[0.8125rem] font-medium text-accent">{t.k}</p>
-            <p className="font-display mt-1 text-[1.375rem] leading-none font-bold tracking-[-0.02em] text-charcoal" data-count={/\d/.test(t.v) ? "" : undefined}>
+            <p className="flex items-center gap-2.5 text-[0.8125rem] font-medium text-accent">
+              <span className="grid size-9 shrink-0 place-items-center rounded-full text-white" style={{ background: "var(--ring-ink)" }} aria-hidden>
+                <t.icon className="size-[1.125rem]" />
+              </span>
+              {t.k}
+            </p>
+            <p className="font-display mt-1 text-[1.375rem] leading-none font-bold tracking-[-0.02em] text-charcoal">
               {t.v}
             </p>
             <p className="mt-1.5 text-[0.8125rem] leading-snug text-graphite">{t.s}</p>

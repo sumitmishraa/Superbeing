@@ -45,8 +45,29 @@ function MonthlyToggle({ line }: { line: CartLine }) {
   );
 }
 
-/** One cart line: plinth thumbnail, name, pack and cost per day, quantity, remove, then the upgrade and monthly options. */
-export function LineItem({ line, compact = false }: { line: CartLine; compact?: boolean }) {
+/**
+ * "Make it 2 bottles · save 5% and free delivery" (v8). Shown only on a one-product cart, where the pack
+ * saving is certain to apply (no routine saving can outbid it), and only on one-time standard bottles.
+ */
+function PackNudge({ line }: { line: CartLine }) {
+  const setQty = useStore((s) => s.setQty);
+  if (line.subscribe || line.option !== "standard" || line.qty >= 3) return null;
+  const next = line.qty + 1;
+  const text = next === 2 ? "Make it 2 bottles · save 5% and free delivery" : "Make it 3 bottles · save 10%";
+  return (
+    <button
+      type="button"
+      onClick={() => setQty(line.slug, line.option, next)}
+      className="mt-2.5 flex w-full items-center justify-between gap-2 rounded-xl bg-save-soft px-3 py-2.5 text-left text-[0.8125rem] font-semibold text-save transition-transform active:scale-[0.98]"
+    >
+      {text}
+      <span className="shrink-0 rounded-full bg-save px-2.5 py-1 text-[0.75rem] text-white">+1</span>
+    </button>
+  );
+}
+
+/** One cart line: plinth thumbnail, name, pack and cost per day, quantity, remove, then the pack and monthly options. */
+export function LineItem({ line, compact = false, nudge = false }: { line: CartLine; compact?: boolean; nudge?: boolean }) {
   const p = PRODUCT_BY_SLUG[line.slug];
   const setQty = useStore((s) => s.setQty);
   const remove = useStore((s) => s.removeLine);
@@ -90,7 +111,9 @@ export function LineItem({ line, compact = false }: { line: CartLine; compact?: 
         </div>
       </div>
       <UpgradeNudge line={line} />
-      <MonthlyToggle line={line} />
+      {nudge && <PackNudge line={line} />}
+      {/* The drawer stays short: monthly delivery is chosen on the product page or the full cart. */}
+      {!compact && <MonthlyToggle line={line} />}
     </li>
   );
 }

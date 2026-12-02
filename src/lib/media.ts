@@ -101,6 +101,44 @@ export const NEED_TILE: Partial<Record<Product["need"], { src: string; alt: stri
   womens: { src: "/media/v6/need-womens.webp", alt: "A woman stretching on a yoga mat in her living room" },
 };
 
+/**
+ * v7 trust photography (Higgsfield, from our own pack renders as references): a real person holding each
+ * capsule bottle. Models, not customers or experts, so no image is captioned as a testimonial or endorsement.
+ */
+const HELD: Partial<Record<string, string>> = {
+  "super-men-cleartone": "A man holding a bottle of Super Men ClearTone by a bathroom window",
+  massbuild: "A man on a gym bench holding a bottle of MassBuild",
+  "stresscalm-nutrition": "A woman at her desk in the evening holding a bottle of StressCalm Nutrition",
+  "indian-vegetarian-complete": "A woman in her kitchen holding a bottle of Indian Vegetarian Complete",
+  "hair-root": "A woman with long hair holding a bottle of Hair Root 2.0 by a window",
+  "women-monthly-nutrition": "A woman in her living room holding a bottle of Women Monthly Nutrition",
+};
+export function heldPhoto(p: Product) {
+  const alt = HELD[p.slug];
+  return p.status === "live" && alt ? { src: `/media/v7/held/${p.slug}.webp`, alt } : null;
+}
+
+/** v7 comparison, quality and scene photographs (Higgsfield). */
+export const TRUST_MEDIA = {
+  oneHer: { src: "/media/v7/capsule/one-her.webp", alt: "A single Superbeing capsule held between two fingers, beads visible through the clear shell" },
+  oneHim: { src: "/media/v7/capsule/one-him.webp", alt: "A man holding one clear capsule filled with powder and coloured beads" },
+  two: { src: "/media/v7/capsule/two.webp", alt: "An open palm holding two clear capsules, the day's full dose" },
+  pillsPalm: { src: "/media/v7/pills/palm.webp", alt: "A palm full of mixed tablets, softgels and capsules from separate bottles" },
+  pillsHands: { src: "/media/v7/pills/hands.webp", alt: "Two cupped hands overflowing with assorted supplement pills" },
+  inspect: { src: "/media/v7/quality/inspect.webp", alt: "A gloved hand holding up one capsule from a tray during inspection" },
+  seal: { src: "/media/v7/quality/seal.webp", alt: "A gloved hand pressing a foil seal onto a MassBuild bottle before capping" },
+  weigh: { src: "/media/v7/quality/weigh.webp", alt: "A capsule on a precision balance beside a batch record" },
+  couple: { src: "/media/v7/scene/couple.webp", alt: "A couple at the breakfast table, one handing the other a bottle of StressCalm Nutrition" },
+  gym: { src: "/media/v7/scene/gym.webp", alt: "One man handing a friend a bottle of MassBuild after a workout" },
+} as const;
+
+/** Flat silhouettes for the benefit ring, used as CSS masks so their colour follows the theme. */
+export const RING_FIGURE: Record<Product["line"], string> = {
+  men: "/media/v7/ring/him.png",
+  women: "/media/v7/ring/her.png",
+  everyone: "/media/v7/ring/her.png",
+};
+
 /** Public-domain plates used for ingredient pictures (credited in the footer). */
 export const PLATE_CREDITS = [
   { label: "Köhler's Medizinal-Pflanzen (1887–1890)", href: "https://commons.wikimedia.org/wiki/Category:K%C3%B6hler%27s_Medizinal-Pflanzen" },

@@ -8,6 +8,7 @@ import { perDayLabel, perServe, unitPrice } from "@/lib/pricing";
 import { useStore } from "@/lib/store";
 import { Icon } from "./icons";
 import { WishlistButton } from "./WishlistButton";
+import { AddToCart } from "./AddToCart";
 
 const CARD_IMAGE_SIZES = "(min-width:1280px) 24vw, (min-width:640px) 45vw, 90vw";
 const ROUND_ACTION = "grid size-9 place-items-center rounded-full bg-snow text-charcoal shadow-sm hover:text-accent";
@@ -18,10 +19,10 @@ const ROUND_ACTION = "grid size-9 place-items-center rounded-full bg-snow text-c
  * (the MRP, incl. of all taxes) with price per day and the subscriber price, and an always-visible Add.
  * No stars: there are no verified reviews yet, so none are shown. `featured` adds Quick view beside Add.
  */
-export function ProductCard({ product: p, priority, featured }: { product: Product; priority?: boolean; featured?: boolean }) {
+// `featured` is kept for callers; v8 cards are the same everywhere (Quick view lives in the hover icons).
+export function ProductCard({ product: p, priority }: { product: Product; priority?: boolean; featured?: boolean }) {
   const live = p.status === "live";
   const openQuickShop = useStore((s) => s.setQuickShop);
-  const add = useStore((s) => s.addToCart);
   const need = NEED_BY_ID[p.need];
   const lead = p.keyIngredients[0];
   const leadDose = live && lead ? doseFor(p, lead) : null;
@@ -78,31 +79,19 @@ export function ProductCard({ product: p, priority, featured }: { product: Produ
             <span className="tnum shrink-0 font-semibold">{leadDose}</span>
           </p>
         )}
-        <div className="mt-auto flex items-end justify-between gap-2 pt-4">
-          <p className="tnum text-[0.8125rem] leading-tight text-graphite">
-            {live ? (
-              <>
-                <strong className="block text-[1.0625rem] font-semibold text-charcoal">{priceRange(p, formatINR)}</strong>
-                MRP · {perDayLabel(perServe(p, "standard"))}
-                <span className="block text-save">{formatINR(unitPrice(p, "standard", true))} with Subscribe</span>
-              </>
-            ) : (
-              "Coming soon"
-            )}
-          </p>
+        {/* v8: one price line, then one full-width Add (through AddToCart: fly-to-cart, tracking, double-tap lock). */}
+        <div className="mt-auto pt-4">
           {live ? (
-            <div className="flex shrink-0 gap-1.5">
-              {featured && (
-                <button type="button" onClick={() => openQuickShop(p.slug)} className="btn btn-sm btn-outline max-sm:hidden">
-                  Quick view
-                </button>
-              )}
-              <button type="button" onClick={() => add(p.slug, { option: "standard", open: true })} className="btn btn-sm" aria-label={`Add ${p.name} to cart`}>
-                Add
-              </button>
-            </div>
+            <>
+              <p className="tnum flex flex-wrap items-baseline gap-x-2 leading-tight">
+                <strong className="text-[1.0625rem] font-semibold text-charcoal">{priceRange(p, formatINR)}</strong>
+                <span className="text-[0.8125rem] text-graphite">{perDayLabel(perServe(p, "standard"))}</span>
+              </p>
+              <p className="tnum mt-0.5 text-[0.75rem] text-save">{formatINR(unitPrice(p, "standard", true))} on monthly delivery</p>
+              <AddToCart product={p} className="btn-sm mt-3 w-full" />
+            </>
           ) : (
-            <Link href={`/products/${p.slug}`} className="btn btn-sm btn-outline shrink-0">
+            <Link href={`/products/${p.slug}`} className="btn btn-sm btn-outline w-full">
               Read more
             </Link>
           )}

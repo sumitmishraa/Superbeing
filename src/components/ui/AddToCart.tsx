@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { formatINR, type Product } from "@/data/products";
 import { useHydrated, useStore, type PackOption } from "@/lib/store";
 import { gsap, reduceMotion } from "@/lib/gsap";
@@ -109,7 +110,8 @@ export function AddToCart({ product, qty = 1, option = "standard", subscribe = f
         if (lock.current) return;
         lock.current = true;
         add(product.slug, { qty, option, subscribe, open: false });
-        track("add_to_cart", { slug: product.slug, qty, subscribe, value: (withPrice ?? product.price) * qty });
+        // withPrice is what the button shows: the whole line (all bottles) when qty > 1.
+        track("add_to_cart", { slug: product.slug, qty, subscribe, value: withPrice ?? product.price * qty });
         flyToCart(product.slug);
         setAdded(true);
         roll(100);
@@ -126,6 +128,36 @@ export function AddToCart({ product, qty = 1, option = "standard", subscribe = f
       <span ref={label} className="inline-block" aria-live="polite">
         {text}
       </span>
+    </button>
+  );
+}
+
+/**
+ * Buy now (v8): adds the item without opening the drawer and goes straight to checkout, so a decided
+ * shopper reaches payment in one tap. Anything already in the cart stays there and is shown at checkout.
+ */
+export function BuyNow({ product, qty = 1, subscribe = false, className = "", withPrice }: Omit<AddToCartProps, "compact" | "light" | "option">) {
+  const add = useStore((s) => s.addToCart);
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  if (product.status !== "live") return null;
+  return (
+    <button
+      type="button"
+      className={`btn btn-buy-now ${className}`}
+      disabled={busy}
+      aria-busy={busy}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (busy) return;
+        setBusy(true);
+        add(product.slug, { qty, option: "standard", subscribe, open: false });
+        track("buy_now", { slug: product.slug, qty, subscribe, value: withPrice ?? product.price * qty });
+        router.push("/checkout");
+      }}
+    >
+      {busy ? "Going to checkout…" : `Buy now${withPrice ? ` ${formatINR(withPrice)}` : ""}`}
     </button>
   );
 }

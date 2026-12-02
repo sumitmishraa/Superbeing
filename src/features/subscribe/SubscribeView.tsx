@@ -76,7 +76,8 @@ function Builder() {
   const proceed = () => {
     for (const p of lines) addToCart(p.slug, { qty: qty[p.slug], option: "standard", subscribe: true, open: false });
     track("subscribe_builder", { lines: lines.length, total });
-    router.push("/cart");
+    // v8: the button says "Continue to checkout", so it goes straight there (it used to stop at /cart).
+    router.push("/checkout");
   };
 
   return (

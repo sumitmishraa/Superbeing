@@ -4,14 +4,13 @@ import { useEffect } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { ProductHero } from "./ProductHero";
 import { TrustRow } from "./Manifesto";
-import { InsideCapsule } from "./InsideCapsule";
-import { ProblemStrip } from "./ProblemStrip";
 import { ShopByNeed, HowItWorks, HomeFAQ, FinalCTA } from "./StorySections";
-import { Discover } from "./Discover";
 import { Featured } from "./Featured";
+import { InsideCapsule } from "./InsideCapsule";
+import { HumanExplorer } from "./HumanExplorer";
 import { WaysToBuy } from "@/features/subscribe/SubscribeView";
-import { SuperheroBand } from "@/features/superhero/SuperheroView";
-import { RoutinesBand } from "@/features/routines/RoutinesBand";
+import { BenefitRing } from "./BenefitRing";
+import { FactCards, OneVsMany } from "./TrustSections";
 
 /**
  * The home page as one conversion story (v6, six capsules):
@@ -29,17 +28,20 @@ export function HomePage() {
 
   return (
     <>
+      {/* v8 CRO pass: product first, eleven sections (was sixteen). ProblemStrip duplicated Shop by need;
+          InsideCapsule and the routines band live on product pages; Discover and Superheroes moved off home. */}
       <ProductHero />
       <TrustRow />
-      <ProblemStrip />
       <ShopByNeed />
       <Featured />
+      <BenefitRing />
+      {/* Kept on request (2 Dec): the capsule-opening scroll story and the 360° model. */}
       <InsideCapsule />
+      <FactCards />
+      <OneVsMany />
+      <HumanExplorer />
       <HowItWorks />
-      <RoutinesBand />
-      <Discover />
       <WaysToBuy />
-      <SuperheroBand />
       <HomeFAQ />
       <FinalCTA />
     </>

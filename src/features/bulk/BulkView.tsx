@@ -81,6 +81,18 @@ function BulkForm() {
 
   return (
     <form onSubmit={submit} className="grid gap-7 rounded-[1.75rem] bg-off p-5 ring-1 ring-line sm:p-8" noValidate>
+      <a
+        href={whatsappLink("Hi Superbeing, I'd like a bulk quote.")}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center justify-between gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line transition-transform hover:ring-charcoal active:scale-[0.99]"
+      >
+        <span>
+          <span className="block font-semibold text-charcoal">Prefer to talk?</span>
+          <span className="text-[0.875rem] text-graphite">Send us a WhatsApp and we will quote there.</span>
+        </span>
+        <Icon.Chat className="size-6 shrink-0 text-accent" />
+      </a>
       <fieldset>
         <legend className="font-semibold text-charcoal">What kind of buyer are you?</legend>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -161,14 +173,6 @@ function BulkForm() {
           <input name="email" type="email" required autoComplete="email" />
         </label>
         <label className="field">
-          <span>GSTIN (optional, for a GST invoice)</span>
-          <input name="gstin" maxLength={15} className="uppercase" placeholder="29ABCDE1234F1Z5" />
-        </label>
-        <label className="field">
-          <span>PAN (optional)</span>
-          <input name="pan" maxLength={10} className="uppercase" placeholder="ABCDE1234F" />
-        </label>
-        <label className="field">
           <span>Delivery PIN code</span>
           <input
             inputMode="numeric"
@@ -203,15 +207,32 @@ function BulkForm() {
             ))}
           </select>
         </label>
-        <label className="field">
-          <span>Needed by (optional)</span>
-          <input name="neededBy" type="date" />
-        </label>
       </div>
-      <label className="field">
-        <span>Anything else (optional)</span>
-        <textarea name="notes" rows={3} maxLength={800} placeholder="Several delivery addresses, gift notes, a recurring monthly order…" />
-      </label>
+      {/* v8: the optional fields fold away, so the form reads as nine short answers. */}
+      <details className="group rounded-2xl bg-surface p-4 ring-1 ring-line">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-medium text-charcoal">
+          More details (optional): GST invoice, date needed, notes
+          <Icon.Chevron className="size-4 transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <label className="field">
+            <span>GSTIN (for a GST invoice)</span>
+            <input name="gstin" maxLength={15} className="uppercase" placeholder="29ABCDE1234F1Z5" />
+          </label>
+          <label className="field">
+            <span>PAN</span>
+            <input name="pan" maxLength={10} className="uppercase" placeholder="ABCDE1234F" />
+          </label>
+          <label className="field">
+            <span>Needed by</span>
+            <input name="neededBy" type="date" />
+          </label>
+          <label className="field sm:col-span-2">
+            <span>Anything else</span>
+            <textarea name="notes" rows={3} maxLength={800} placeholder="Several delivery addresses, gift notes, a recurring monthly order…" />
+          </label>
+        </div>
+      </details>
 
       {error && (
         <p className="field-error" role="alert">
