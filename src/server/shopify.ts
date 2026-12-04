@@ -57,17 +57,21 @@ async function storefront<T>(query: string, variables: Record<string, unknown>, 
   return json.data;
 }
 
-const PRODUCTS_QUERY = `
-  query SuperbeingVariants($query: String!, $first: Int!) {
-    products(first: $first, query: $query) {
-      nodes {
-        handle
-        availableForSale
+/**
+ * One aliased `product(handle:)` lookup per cart product. This is Shopify's direct lookup, so it does
+ * not depend on the Storefront search index (the `products(query:)` search can lag or miss products
+ * that are published and active).
+ */
+function productsQuery(count: number): string {
+  const vars = Array.from({ length: count }, (_, i) => `$h${i}: String!`).join(", ");
+  const fields = `handle availableForSale
         variants(first: 1) { nodes { id availableForSale } }
-        sellingPlanGroups(first: 5) { nodes { sellingPlans(first: 10) { nodes { id } } } }
-      }
-    }
-  }`;
+        sellingPlanGroups(first: 5) { nodes { sellingPlans(first: 10) { nodes { id } } } }`;
+  const body = Array.from({ length: count }, (_, i) => `p${i}: product(handle: $h${i}) { ${fields} }`).join("\n  ");
+  return `query SuperbeingVariants(${vars}) {
+  ${body}
+}`;
+}
 
 const CART_CREATE = `
   mutation SuperbeingCart($input: CartInput!) {
@@ -143,12 +147,16 @@ export async function createCheckout(body: CheckoutBody, buyerIp?: string): Prom
   if (typeof lines === "string") return { error: lines, status: 400 };
   const handles = [...new Set(lines.map((l) => l.slug))];
   try {
-    const data = await storefront<{ products: { nodes: ShopifyProduct[] } }>(
-      PRODUCTS_QUERY,
-      { query: handles.map((h) => `handle:${h}`).join(" OR "), first: handles.length },
+    const data = await storefront<Record<string, ShopifyProduct | null>>(
+      productsQuery(handles.length),
+      Object.fromEntries(handles.map((h, i) => [`h${i}`, h])),
       buyerIp,
     );
-    const byHandle = new Map(data.products.nodes.map((p) => [p.handle, p]));
+    const byHandle = new Map<string, ShopifyProduct>();
+    handles.forEach((h, i) => {
+      const p = data[`p${i}`];
+      if (p) byHandle.set(h, p);
+    });
     const cartLines: { merchandiseId: string; quantity: number; sellingPlanId?: string }[] = [];
     for (const l of lines) {
       const name = PRODUCT_BY_SLUG[l.slug].name;
