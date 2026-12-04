@@ -1,5 +1,13 @@
 import { cartStillOpen, createCheckout, shopifyEnabled, type CheckoutBody } from "@/server/shopify";
-import { bad, readJson } from "@/server/session";
+
+/*
+ * Deliberately self-contained: this route does not import src/server/session.ts, because that file
+ * loads the site's own database at import time, and checkout must keep working without it.
+ */
+
+function bad(message: string, status = 400) {
+  return Response.json({ error: message }, { status });
+}
 
 /** The shopper's IP for Shopify's bot protection (Vercel sets x-forwarded-for). */
 function buyerIp(req: Request): string | undefined {
@@ -9,8 +17,16 @@ function buyerIp(req: Request): string | undefined {
 /** POST { lines, coupon, attribution } → { checkoutUrl, cartId }: starts a Shopify checkout for the site's cart. */
 export async function POST(req: Request) {
   if (!shopifyEnabled()) return bad("Shopify checkout is not switched on.", 404);
-  const body = await readJson<CheckoutBody>(req);
-  if (!body) return bad("Invalid request.");
+  const text = await req.text();
+  if (text.length > 64_000) return bad("Invalid request.");
+  let body: CheckoutBody;
+  try {
+    const parsed: unknown = JSON.parse(text);
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return bad("Invalid request.");
+    body = parsed as CheckoutBody;
+  } catch {
+    return bad("Invalid request.");
+  }
   const result = await createCheckout(body, buyerIp(req));
   if ("error" in result) return bad(result.error, result.status);
   return Response.json(result);
