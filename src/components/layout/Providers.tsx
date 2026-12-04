@@ -4,6 +4,7 @@ import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useStore } from "@/lib/store";
+import { useShopifyOrderCheck } from "@/features/checkout/shopify-cart";
 import { gsap, ScrollTrigger, SplitText, reduceMotion } from "@/lib/gsap";
 
 /**
@@ -40,6 +41,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   useResetOnNavigate(lenis, pathname);
   useScrollEntrances(pathname, lean);
   useKeyboardShortcuts();
+  useShopifyOrderCheck();
   return <>{children}</>;
 }
 
