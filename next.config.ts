@@ -63,6 +63,8 @@ const nextConfig: NextConfig = {
   ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   cacheComponents: true,
   partialPrefetching: true,
+  // Migrations run at request time from ./drizzle, which static tracing cannot see. Ship it with every API route.
+  outputFileTracingIncludes: { "/api/**/*": ["./drizzle/**/*"] },
   // Do not advertise the framework, and never ship readable source maps to browsers.
   poweredByHeader: false,
   productionBrowserSourceMaps: false,

@@ -19,6 +19,10 @@ const YEAR = 60 * 60 * 24 * 365;
 
 function secret(): string {
   if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  if (process.env.VERCEL || process.env.NODE_ENV === "production") {
+    // The serverless filesystem is read-only, and a key that changes per instance would log everyone out.
+    throw new Error("SESSION_SECRET is not set. Add a long random value to the environment variables.");
+  }
   // Local development: one random key, kept beside the database so sessions survive restarts.
   const file = path.join(process.cwd(), ".data", "session.key");
   if (!existsSync(file)) {
@@ -54,8 +58,9 @@ export async function currentUserId(): Promise<string | null> {
 
 /** The current user, creating an anonymous one (and its cookie) when needed. */
 export async function ensureUser(): Promise<typeof schema.users.$inferSelect> {
-  await ready();
+  // Read the cookie first: it marks the route as dynamic, so `next build` never reaches the database.
   const id = await currentUserId();
+  await ready();
   if (id) {
     const row = await db.query.users.findFirst({ where: eq(schema.users.id, id) });
     if (row) return row;
@@ -76,7 +81,9 @@ export async function clearUserCookie() {
 
 /* ───────── Admin ───────── */
 
-export const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "superbeing-admin";
+// Production without ADMIN_PASSWORD gets a random per-process value, so nobody can log in with the dev default.
+export const ADMIN_PASSWORD =
+  process.env.ADMIN_PASSWORD ?? (process.env.VERCEL || process.env.NODE_ENV === "production" ? randomBytes(24).toString("hex") : "superbeing-admin");
 
 export async function isAdmin(): Promise<boolean> {
   return unsign((await cookies()).get(ADMIN_COOKIE)?.value) === "admin";
