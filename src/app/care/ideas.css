@@ -1,0 +1,74 @@
+/* v10 Care: styles for the ideas surface only. Scope every rule under .care; theme tokens only. */
+@layer components {
+  .care .i-grid {
+    display: grid;
+    gap: 0.875rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 768px) {
+    .care .i-grid {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1rem;
+    }
+    .care .i-card {
+      grid-column: span 2;
+    }
+    .care .i-card.i-wide {
+      grid-column: span 3;
+    }
+  }
+  .care .i-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-radius: var(--c-r);
+    background: var(--c-field);
+    transition: background-color 0.3s var(--ease-out);
+  }
+  .care .i-card.i-wide {
+    padding: 1.75rem;
+  }
+  .care .i-card.i-on {
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+  }
+  .care .i-card.i-on :is(.c-h3, .c-note, .c-text, .i-name) {
+    color: var(--c-on-deep);
+  }
+  .care .i-name {
+    font-weight: 600;
+    color: var(--c-ink);
+    font-size: 1rem;
+  }
+  .care .i-pitch {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem);
+    color: var(--c-ink);
+  }
+  .care .i-wide .i-pitch {
+    font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.75rem);
+  }
+  .care .i-card.i-on .i-pitch {
+    color: var(--c-on-deep);
+  }
+  .care .i-vote {
+    min-height: 44px;
+  }
+  .care .i-track {
+    height: 0.875rem;
+    border-radius: 999px;
+    background: var(--c-raised);
+    overflow: hidden;
+  }
+  .care .i-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 0.6s var(--ease-out);
+  }
+}

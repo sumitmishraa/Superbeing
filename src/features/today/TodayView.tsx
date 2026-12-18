@@ -18,6 +18,7 @@ import { track } from "@/lib/analytics";
 import { useStore } from "@/lib/store";
 import { PreviewTag, SectionHead, Verdict } from "@/components/sb/Kit";
 import { PageHeader } from "@/components/sb/PageHeader";
+import { toolCrumbs } from "@/data/universe";
 
 interface PItem { id: string; slug: string | null; label: string; status: string; refill: { remaining: number; status: string; daysLeft: number } }
 interface ORow { id: string; status: string; total: number; paymentStatus: string; discount: number; placedAt: string }
@@ -74,7 +75,7 @@ export function TodayView() {
   return (
     <div className="pb-24">
       <PageHeader
-        crumbs={[{ href: "/", label: "Home" }, { label: "My today" }]}
+        crumbs={toolCrumbs("/today", "My today")}
         title={me?.user.name ? `Hi ${me.user.name.split(" ")[0]}` : "Your day"}
         aside={<p className="flex items-center gap-3 text-[0.875rem] text-graphite"><PreviewTag /> One next move at a time, from what you told us.</p>}
       />

@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { NEED_BY_ID, type NeedId } from "@/data/products";
 import { Flip, gsap, reduceMotion } from "@/lib/gsap";
+import { useMode } from "@/lib/mode";
 import { Icon, ProductCard } from "@/components/ui";
 import { PageHeader } from "@/components/sb/PageHeader";
 import { FILTER_KEYS, LINES, PER_PAGE, SORTS, filterProducts, type FilterDraft } from "./filters";
@@ -26,10 +27,13 @@ export function ShopView() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [draft, setDraft] = useState<FilterDraft>({});
 
+  const mode = useMode();
+  // Value mode (v9) sorts by price unless the shopper picked a sort themselves.
+  const defaultSort = mode === "value" ? "price-asc" : "need";
   const get = (k: string) => sp.get(k) ?? "";
   const need = get("need") as NeedId | "";
-  const sort = get("sort") || "need";
-  const list = useMemo(() => filterProducts((k) => sp.get(k) ?? ""), [sp]);
+  const sort = get("sort") || defaultSort;
+  const list = useMemo(() => filterProducts((k) => sp.get(k) || (k === "sort" ? defaultSort : "")), [sp, defaultSort]);
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const page = Math.min(pages, Math.max(1, Number(sp.get("page")) || 1));
   const pageList = list.slice((page - 1) * PER_PAGE, page * PER_PAGE);
@@ -51,7 +55,7 @@ export function ShopView() {
     if (k !== "page") next.delete("page");
     replaceQuery(next);
   };
-  const setSort = (value: string) => setParam("sort", value === "need" ? null : value);
+  const setSort = (value: string) => setParam("sort", value === defaultSort ? null : value);
 
   useLayoutEffect(() => {
     if (!flip.current || !grid.current) return;

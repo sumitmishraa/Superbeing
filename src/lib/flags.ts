@@ -11,6 +11,8 @@ export const FLAGS = {
   creatorContent: false,
   /** P1 previews (Today, worlds, generative UI) are shown with a "preview" marker. */
   p1Previews: true,
+  /** v9 evidence library (/evidence): ingredient research summaries. Off until the science team and counsel approve the wording. */
+  evidenceLibrary: false,
 } as const;
 
 export type FlagName = keyof typeof FLAGS;

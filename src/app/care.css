@@ -1,0 +1,453 @@
+/* ───────── v10 "Care" layer ─────────
+   Used only by the product page and the tool pages (Get me sorted, Food check, Super Play, Build it
+   with us, My space, Look closer, the honesty pages, modes, the tools hub). Home, shop, cart and
+   checkout never render a .care wrapper, so nothing here changes them.
+
+   House rules (tasteskill v2): one ground, one ink, one accent; surfaces separated by a tone step,
+   never a hairline or a resting shadow; no gradients; no eyebrow labels; sentence case; one radius
+   for surfaces and full pills for controls. Colours only come from the theme tokens in globals.css,
+   so the blue, warm and night themes all work.
+
+   The signature device is the label slip: Superbeing prints every dose on the label, so plans, doses,
+   totals and steps are set as a printed slip with dotted leaders and an inverted total bar. */
+
+@layer components {
+  .care {
+    --c-r: 20px; /* the one surface radius */
+    --c-ground: var(--snow);
+    --c-raised: var(--surface);
+    --c-field: var(--off);
+    --c-deep: var(--charcoal);
+    --c-on-deep: var(--snow);
+    --c-ink: var(--charcoal);
+    --c-text: var(--body);
+    --c-soft: var(--graphite);
+    --c-dot: color-mix(in oklab, var(--charcoal) 35%, transparent);
+    --c-float: 0 18px 40px -18px color-mix(in oklab, var(--charcoal) 45%, transparent);
+    color: var(--c-text);
+  }
+
+  /* ── Type: five steps only ── */
+  .care .c-display {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 1.55rem + 3.7vw, 4.75rem);
+    line-height: 0.98;
+    font-weight: 650;
+    letter-spacing: -0.04em;
+    color: var(--c-ink);
+    text-wrap: balance;
+  }
+  .care .c-h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 1.3rem + 1.7vw, 2.75rem);
+    line-height: 1.04;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    color: var(--c-ink);
+    text-wrap: balance;
+  }
+  .care .c-h3 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--c-ink);
+  }
+  .care .c-lead {
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    line-height: 1.55;
+    color: var(--c-text);
+    max-width: 54ch;
+  }
+  .care .c-text {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--c-text);
+  }
+  .care .c-note {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--c-soft);
+  }
+  .care .c-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Surfaces ── */
+  .care .c-raised {
+    background: var(--c-raised);
+    border-radius: var(--c-r);
+  }
+  .care .c-field {
+    background: var(--c-field);
+    border-radius: var(--c-r);
+  }
+  .care .c-deep {
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+    border-radius: var(--c-r);
+  }
+  .care .c-deep :is(h1, h2, h3, .c-h2, .c-h3, .c-display) {
+    color: var(--c-on-deep);
+  }
+  .care .c-deep :is(.c-text, .c-lead, .c-note) {
+    color: color-mix(in oklab, var(--c-on-deep) 86%, transparent);
+  }
+  .care .c-media {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--c-r);
+    background: var(--c-field);
+  }
+
+  /* ── The label slip ── */
+  .care .c-slip {
+    position: relative;
+    background: var(--c-raised);
+    color: var(--c-ink);
+    border-radius: var(--c-r) var(--c-r) 0 0;
+    padding: 1.5rem 1.5rem 2.25rem;
+    font-variant-numeric: tabular-nums;
+    /* Zigzag tear along the bottom edge. */
+    --zz: 10px;
+    -webkit-mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zz)) 100%;
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--zz)) 100%;
+  }
+  .care .c-slip-head {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+    margin-top: 1.25rem;
+  }
+  .care .c-slip-head:first-child {
+    margin-top: 0;
+  }
+  .care .c-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-block: 0.4rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .care .c-row > .c-lead-dots {
+    flex: 1 1 1.5rem;
+    min-width: 1.5rem;
+    height: 4px;
+    align-self: center;
+    translate: 0 0.2em;
+    background: radial-gradient(circle, var(--c-dot) 1.4px, transparent 1.6px) 0 50% / 8px 4px repeat-x;
+  }
+  .care .c-row > .c-row-value {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .care .c-row-hint {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--c-soft);
+    font-weight: 400;
+  }
+  .care .c-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 1rem -1.5rem 0;
+    padding: 0.85rem 1.5rem;
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+    font-weight: 650;
+    font-size: 1.0625rem;
+  }
+
+  /* ── Controls ── */
+  .care .c-seg {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--c-field);
+  }
+  .care .c-seg > button,
+  .care .c-seg > label {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--c-ink);
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out),
+      color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .care .c-seg > :is(button, label):hover {
+    background: color-mix(in oklab, var(--c-raised) 60%, transparent);
+  }
+  .care .c-seg > :is(button[aria-checked="true"], button[aria-pressed="true"], label:has(input:checked)) {
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+  }
+  .care .c-seg > :is(button, label):active {
+    transform: scale(0.97);
+  }
+  .care .c-seg > label:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .care .c-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    background: var(--c-field);
+    color: var(--c-ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.25;
+    transition:
+      background-color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .care button.c-chip:hover,
+  .care a.c-chip:hover {
+    background: color-mix(in oklab, var(--c-field) 70%, var(--accent) 12%);
+  }
+  .care button.c-chip:active {
+    transform: scale(0.97);
+  }
+  .care .c-chip[aria-pressed="true"],
+  .care .c-chip[aria-checked="true"],
+  .care .c-chip[aria-selected="true"] {
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+  }
+
+  /* A choice card: radio or checkbox inside a label. Selected = the deep field, not an outline. */
+  .care .c-choice {
+    display: flex;
+    gap: 0.85rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--c-r);
+    background: var(--c-field);
+    color: var(--c-ink);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out),
+      color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .care .c-choice:hover {
+    background: color-mix(in oklab, var(--c-field) 75%, var(--accent) 10%);
+  }
+  .care .c-choice:active {
+    transform: scale(0.99);
+  }
+  .care .c-choice:has(input:checked) {
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+  }
+  .care .c-choice:has(input:checked) :is(.c-note, .c-text) {
+    color: color-mix(in oklab, var(--c-on-deep) 82%, transparent);
+  }
+  .care .c-choice:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .care .c-choice .c-tick {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: 0.1rem;
+    border-radius: 999px;
+    background: var(--c-raised);
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--c-ink) 40%, transparent);
+  }
+  .care .c-choice:has(input:checked) .c-tick {
+    box-shadow: none;
+    background: var(--c-on-deep);
+  }
+  .care .c-choice:has(input:checked) .c-tick::after {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 999px;
+    background: var(--c-deep);
+  }
+
+  .care .c-input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.85rem 1.1rem;
+    border-radius: 16px;
+    background: var(--c-raised);
+    color: var(--c-ink);
+    font-size: 1rem;
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--c-ink) 18%, transparent);
+    transition: box-shadow 0.2s var(--ease-out);
+  }
+  .care .c-input:focus {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .care .c-input::placeholder {
+    color: var(--c-soft);
+  }
+
+  /* Quiet text action: a link that looks like one. */
+  .care .c-link {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent);
+    transition: text-decoration-color 0.2s var(--ease-out);
+  }
+  /* Minimal hides the hero photo: let the words use the full row. */
+  :root[data-mode="minimal"] .care header.wrap > .c-media ~ *,
+  :root[data-mode="minimal"] .care header.wrap > div:first-child:not(.c-media) {
+    grid-column: 1 / -1;
+  }
+
+  /* Larger invisible hit area (44px) without changing layout. */
+  .care .c-link {
+    position: relative;
+  }
+  .care .c-link::after {
+    content: "";
+    position: absolute;
+    inset: -0.7rem -0.25rem;
+  }
+  .care .c-link:hover {
+    text-decoration-color: currentColor;
+  }
+  .care .c-deep .c-link {
+    color: var(--c-on-deep);
+    text-decoration-color: color-mix(in oklab, var(--c-on-deep) 45%, transparent);
+  }
+
+  /* Native <details> drawer. Works with no script, keyboard and screen readers. */
+  .care .c-reveal {
+    border-radius: var(--c-r);
+    background: var(--c-field);
+  }
+  .care .c-reveal > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 56px;
+    padding: 0.9rem 1.15rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 600;
+    color: var(--c-ink);
+    border-radius: var(--c-r);
+  }
+  .care .c-reveal > summary::-webkit-details-marker {
+    display: none;
+  }
+  .care .c-reveal > summary::after {
+    content: "";
+    flex: none;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    rotate: 45deg;
+    translate: 0 -0.15rem;
+    transition:
+      rotate 0.25s var(--ease-out),
+      translate 0.25s var(--ease-out);
+  }
+  .care .c-reveal[open] > summary::after {
+    rotate: 225deg;
+    translate: 0 0.15rem;
+  }
+  .care .c-reveal > summary:hover {
+    background: color-mix(in oklab, var(--c-field) 80%, var(--accent) 8%);
+  }
+  .care .c-reveal > .c-reveal-body {
+    padding: 0 1.15rem 1.15rem;
+  }
+
+  /* Entrance helper for things that appear after an action (results, toasts). */
+  .care .c-enter {
+    animation: c-enter 0.5s var(--ease-out) both;
+  }
+  @keyframes c-enter {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+  .care .c-pop {
+    animation: c-pop 0.45s var(--ease-out) both;
+  }
+  @keyframes c-pop {
+    from {
+      opacity: 0;
+      scale: 0.92;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .care .c-enter,
+    .care .c-pop {
+      animation: none;
+    }
+  }
+
+  /* Pressable surfaces (cards that are links). */
+  .care .c-press {
+    transition:
+      transform 0.2s var(--ease-out),
+      background-color 0.2s var(--ease-out);
+  }
+  .care .c-press:hover {
+    transform: translateY(-2px);
+  }
+  .care .c-press:active {
+    transform: translateY(0) scale(0.99);
+  }
+  .care .c-press:hover .c-zoom {
+    scale: 1.04;
+  }
+  .care .c-zoom {
+    transition: scale 0.6s var(--ease-out);
+  }
+
+  /* Floating layers (only things that truly float get a shadow). */
+  .care .c-float {
+    box-shadow: var(--c-float);
+  }
+}
+
+/* Experience modes: still modes drop the care motion too. */
+:root:is([data-mode="express"], [data-mode="calm"], [data-mode="accessible"], [data-mode="minimal"]) .care :is(.c-enter, .c-pop) {
+  animation: none;
+}
+:root:is([data-mode="express"], [data-mode="calm"], [data-mode="accessible"], [data-mode="minimal"]) .care :is(.c-press, .c-press:hover, .c-zoom) {
+  transform: none;
+  scale: none;
+}

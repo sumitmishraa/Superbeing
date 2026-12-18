@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { NEED_BY_ID, PRODUCTS, PRODUCT_BY_SLUG } from "@/data/products";
+import { safeTagline } from "@/features/product/pdp/helpers";
 import { ProductView } from "@/features/product/ProductView";
 import { JsonLd, breadcrumbLd, productLd } from "@/lib/jsonld";
 import { packAlt, plinthSrc } from "@/lib/media";
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   return pageMeta({
     title: p.name,
     // Coming-soon products publish name and format only.
-    description: p.status === "live" ? `${p.tagline} ${p.packCount}. Every active dose printed on the label.` : `${p.name}. ${p.format}. Coming soon.`,
+    description: p.status === "live" ? `${safeTagline(p)} ${p.packCount}. Every active dose printed on the label.` : `${p.name}. ${p.format}. Coming soon.`,
     path: `/products/${p.slug}`,
     image: { url: plinthSrc(p), alt: packAlt(p) },
   });

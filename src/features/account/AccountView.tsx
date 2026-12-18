@@ -6,7 +6,9 @@ import { PRODUCT_BY_SLUG, type Product } from "@/data/products";
 import { useHydrated, useStore } from "@/lib/store";
 import { gsap, reduceMotion } from "@/lib/gsap";
 import { AddressesTab, OrdersTab, PreferencesTab, RoutineTab } from "./AccountTabs";
+import Link from "next/link";
 import { PageHeader } from "@/components/sb/PageHeader";
+import { ACCOUNT_SPACE } from "@/data/copy/space";
 
 /** /account: greeting, a vertical tab list (orders, routine, addresses, preferences, log out) and the open panel. Sends signed-out visitors to /login. */
 
@@ -67,6 +69,11 @@ export function AccountView() {
             </button>
           </li>
         </ul>
+        <Link href="/my-space" className="mt-8 block rounded-2xl bg-off p-5 transition-colors hover:bg-surface">
+          <span className="block font-display text-[1.25rem] font-semibold text-charcoal">{ACCOUNT_SPACE.title}</span>
+          <span className="mt-1 block text-[0.9375rem] text-body">{ACCOUNT_SPACE.text}</span>
+          <span className="mt-3 inline-block font-semibold text-accent underline underline-offset-4">{ACCOUNT_SPACE.cta}</span>
+        </Link>
       </div>
 
       <div ref={panel} className="md:col-span-7 md:col-start-6" role="tabpanel">

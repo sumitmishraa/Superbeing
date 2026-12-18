@@ -31,9 +31,16 @@ export function ClaimList({ product, max }: { product: Product; max?: number }) 
 }
 
 export function SampleBadge({ label = "Sample data" }: { label?: string }) {
-  // Internal marker for the team; shoppers never see it unless NEXT_PUBLIC_SHOW_SAMPLE_DATA=true.
-  if (process.env.NEXT_PUBLIC_SHOW_SAMPLE_DATA !== "true") return null;
-  return <span className="inline-flex items-center rounded-full border border-dashed border-graphite/60 px-2 py-0.5 text-[0.6875rem] font-medium tracking-wide text-graphite uppercase">{label}</span>;
+  // Hidden by CSS (.sample-badge) unless NEXT_PUBLIC_SHOW_SAMPLE_DATA=true or the shopper picks Truth mode (v9),
+  // so anyone who wants to can see exactly which records are still examples.
+  return (
+    <span
+      className="sample-badge items-center rounded-full border border-dashed border-graphite/60 px-2 py-0.5 text-[0.6875rem] font-medium tracking-wide text-graphite uppercase"
+      data-always={process.env.NEXT_PUBLIC_SHOW_SAMPLE_DATA === "true" ? "" : undefined}
+    >
+      {label}
+    </span>
+  );
 }
 
 export function PreviewTag() {
@@ -127,7 +134,23 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onClose();
+      if (e.key !== "Tab" || !ref.current) return;
+      // Keep keyboard focus inside the open sheet (aria-modal): wrap from last to first and back.
+      const f = [...ref.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0];
+      const last = f[f.length - 1];
+      const at = document.activeElement;
+      if (e.shiftKey && (at === first || at === ref.current)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (at === last || !ref.current.contains(at))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     addEventListener("keydown", onKey);
     return () => {
       removeEventListener("keydown", onKey);

@@ -17,6 +17,7 @@ import { FLAGS } from "@/lib/flags";
 import { track } from "@/lib/analytics";
 import { PreviewTag, ProductMini, SectionHead, ShareRow } from "@/components/sb/Kit";
 import { PageHeader } from "@/components/sb/PageHeader";
+import { toolCrumbs } from "@/data/universe";
 
 export const CATEGORY_WORLDS: Record<string, { label: string; intro: string; goals: string[]; flag?: "glpArc" }> = {
   stress: { label: "Stress & sleep", intro: "Mental load builds through the workday. Small resets through the day add up, and so does a steady evening.", goals: ["calm", "wind-down"] },
@@ -104,7 +105,7 @@ function StressTimeline() {
 export function WorldsIndex() {
   return (
     <div className="pb-24">
-      <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "Worlds" }]} title="Shop by the kind of day you're having" aside={<p className="flex items-center gap-3 text-[0.875rem] text-graphite"><PreviewTag /> Worlds are a preview: real days first, products only where they fit.</p>} />
+      <PageHeader crumbs={toolCrumbs("/worlds", "Worlds")} title="Shop by the kind of day you're having" aside={<p className="flex items-center gap-3 text-[0.875rem] text-graphite"><PreviewTag /> Worlds are a preview: real days first, products only where they fit.</p>} />
       <div className="wrap mt-10 md:mt-14">
       <h2 className="h2">Category worlds</h2>
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" data-batch>

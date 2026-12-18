@@ -15,7 +15,8 @@ import { NEED_BY_ID, type Product } from "@/data/products";
 import { ROUTINE_META } from "@/data/truth/graph";
 import type { Tier } from "@/lib/quality";
 
-export type TwinMode = "spin" | "front" | "back" | "open" | "pour" | "size" | "serve";
+/** v9 adds "exploded" (lid, seal and capsules lifted apart) and "usage" (one serving beside water). */
+export type TwinMode = "spin" | "front" | "back" | "open" | "pour" | "size" | "serve" | "exploded" | "usage";
 
 function labelTexture(p: Product, side: "front" | "back", w: number, h: number) {
   const scale = 512 / Math.max(w, h);
@@ -178,20 +179,26 @@ export function PackTwin({ product: p, mode, tier }: { product: Product; mode: T
   const backMat = useMemo(() => new THREE.MeshStandardMaterial({ map: back, roughness: 0.45 }), [back]);
   const isTub = p.shape === "bottle" || p.shape === "tub";
   const sachet = p.shape === "stick" || p.shape === "melt" || p.shape === "carton";
+  const lidY = isTub ? h / 2 : h / 2 - 0.03;
 
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
     const k = Math.min(1, dt * 4);
-    const wantRot = mode === "back" ? Math.PI : mode === "front" || mode === "size" || mode === "serve" ? 0 : mode === "pour" || mode === "open" ? -0.5 : g.rotation.y + dt * 0.5;
+    const wantRot = mode === "back" ? Math.PI : mode === "front" || mode === "size" || mode === "serve" || mode === "usage" ? 0 : mode === "exploded" ? -0.35 : mode === "pour" || mode === "open" ? -0.5 : g.rotation.y + dt * 0.5;
     g.rotation.y = mode === "spin" ? wantRot : THREE.MathUtils.lerp(g.rotation.y, wantRot, k);
-    const wantX = mode === "pour" ? -0.35 : mode === "size" ? -0.45 : mode === "serve" ? -0.3 : 0;
+    const wantX = mode === "pour" ? -0.35 : mode === "size" ? -0.45 : mode === "serve" || mode === "usage" ? -0.3 : 0;
+    g.position.y = THREE.MathUtils.lerp(g.position.y, mode === "exploded" ? -0.18 : 0, k);
     g.position.x = THREE.MathUtils.lerp(g.position.x, wantX, k);
     const tilt = mode === "pour" && sachet ? -2.2 : 0;
     g.rotation.z = THREE.MathUtils.lerp(g.rotation.z, tilt, Math.min(1, dt * 2.5));
     const shrink = mode === "size" ? 0.45 : 1;
     g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, shrink, k));
-    if (lid.current) lid.current.rotation.x = THREE.MathUtils.lerp(lid.current.rotation.x, mode === "open" || mode === "pour" ? -1.9 : 0, k);
+    if (lid.current) {
+      lid.current.rotation.x = THREE.MathUtils.lerp(lid.current.rotation.x, mode === "open" || mode === "pour" ? -1.9 : 0, k);
+      // Exploded view lifts the lid straight up instead of hinging it.
+      lid.current.position.y = THREE.MathUtils.lerp(lid.current.position.y, lidY + (mode === "exploded" ? 0.5 : 0), k);
+    }
     if (strip.current) {
       const open = mode === "open" || mode === "pour";
       strip.current.position.y = THREE.MathUtils.lerp(strip.current.position.y, open ? h / 2 + 0.18 : h / 2 - 0.04, k);
@@ -287,6 +294,31 @@ export function PackTwin({ product: p, mode, tier }: { product: Product; mode: T
         </group>
       )}
 
+      {/* Exploded: foil seal and three capsules float between the lifted lid and the bottle. */}
+      {mode === "exploded" && isTub && (
+        <group position={[0, h / 2 + 0.05, 0]}>
+          <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[w * 0.96, 48]} />
+            <meshStandardMaterial color="#d9dde3" metalness={0.8} roughness={0.3} side={THREE.DoubleSide} />
+          </mesh>
+          {[-0.09, 0, 0.09].map((x, i) => (
+            <mesh key={x} position={[x, 0.18 + (i % 2) * 0.05, 0.04]} rotation={[0, 0, Math.PI / 2 + (i - 1) * 0.4]}>
+              <capsuleGeometry args={[0.03, 0.07, 6, 16]} />
+              <meshStandardMaterial color={need.colour} roughness={0.35} />
+            </mesh>
+          ))}
+        </group>
+      )}
+      {/* Usage: one serving on the counter beside a glass of water. */}
+      {mode === "usage" && (
+        <group position={[0.12, -0.39, 0.25]}>
+          <mesh rotation={[0, 0.3, Math.PI / 2]}>
+            <capsuleGeometry args={[0.03, 0.07, 6, 16]} />
+            <meshStandardMaterial color={need.colour} roughness={0.35} />
+          </mesh>
+        </group>
+      )}
+      {mode === "usage" && <Glass fill={0.8} />}
       {(mode === "pour" || mode === "serve") && <Glass fill={mode === "serve" || mode === "pour" ? Math.min(1, (ml || 200) / 250) : 0} />}
       {sachet && <Pour colour={need.colour} active={mode === "pour"} />}
 

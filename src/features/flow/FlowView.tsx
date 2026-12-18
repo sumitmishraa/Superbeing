@@ -17,6 +17,7 @@ import { recommendableSlug } from "@/lib/compliance";
 import { useStore } from "@/lib/store";
 import { SectionHead, ShareRow, Verdict } from "@/components/sb/Kit";
 import { PageHeader } from "@/components/sb/PageHeader";
+import { toolCrumbs } from "@/data/universe";
 
 export function FlowView() {
   const [placements, setPlacements] = useState<Placement[]>([]);
@@ -75,7 +76,7 @@ export function FlowView() {
 
   return (
     <div className="pb-24">
-      <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "Build my flow" }]} title="Your day, with nothing doubled up" lead="Add products and we place them where the pack says. Drag or tap to move. Timing only ever comes from the approved instructions." />
+      <PageHeader crumbs={toolCrumbs("/flow", "Build my flow")} title="Your day, with nothing doubled up" lead="Add products and we place them where the pack says. Drag or tap to move. Timing only ever comes from the approved instructions." />
       <div className="wrap mt-10 md:mt-14">
 
       <div className="mt-6 flex flex-wrap gap-2" aria-label="Products">

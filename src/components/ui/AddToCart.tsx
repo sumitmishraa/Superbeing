@@ -67,7 +67,27 @@ function NotifyButton({ product, className }: { product: Product; className: str
   );
 }
 
+/**
+ * Puts the shopper's chosen line in the bag. With `exact` (the product page), a line of the same pack
+ * that was bought the other way (once or monthly) is set to exactly what was chosen instead of being
+ * merged into it, so Buy once never turns into a subscription and Monthly never inherits extra bottles.
+ * Same-way repeats still add on top, as before.
+ */
+function putInBag(product: Product, o: { qty: number; option: PackOption; subscribe: boolean; exact?: boolean }) {
+  const st = useStore.getState();
+  const option: PackOption = o.option === "trial" && product.trialPack ? "trial" : "standard";
+  const line = o.exact ? st.cart.find((l) => l.slug === product.slug && l.option === option) : undefined;
+  if (line && line.subscribe !== o.subscribe) {
+    st.setQty(product.slug, option, o.qty);
+    st.toggleSubscribe(product.slug, option);
+    return;
+  }
+  st.addToCart(product.slug, { qty: o.qty, option: o.option, subscribe: o.subscribe, open: false });
+}
+
 type AddToCartProps = {
+  /** Product page: set the line to exactly this choice when the same pack is already in the bag the other way. */
+  exact?: boolean;
   product: Product;
   qty?: number;
   option?: PackOption;
@@ -85,8 +105,7 @@ type AddToCartProps = {
  * Adds a live product to the cart: the pack flies to the cart icon, then the drawer opens, and
  * the label rolls to "Added" for 1.5 s. Coming-soon products get a Notify me button instead.
  */
-export function AddToCart({ product, qty = 1, option = "standard", subscribe = false, className = "", withPrice, compact, light }: AddToCartProps) {
-  const add = useStore((s) => s.addToCart);
+export function AddToCart({ product, qty = 1, option = "standard", subscribe = false, className = "", withPrice, compact, light, exact }: AddToCartProps) {
   const [added, setAdded] = useState(false);
   const label = useRef<HTMLSpanElement>(null);
   // A ref, not state: two taps in the same frame must still add only one pack.
@@ -109,7 +128,7 @@ export function AddToCart({ product, qty = 1, option = "standard", subscribe = f
         // Dead-click rule: answer at once, never double-add on a second tap, then show the cart.
         if (lock.current) return;
         lock.current = true;
-        add(product.slug, { qty, option, subscribe, open: false });
+        putInBag(product, { qty, option, subscribe, exact });
         // withPrice is what the button shows: the whole line (all bottles) when qty > 1.
         track("add_to_cart", { slug: product.slug, qty, subscribe, value: withPrice ?? product.price * qty });
         flyToCart(product.slug);
@@ -136,8 +155,7 @@ export function AddToCart({ product, qty = 1, option = "standard", subscribe = f
  * Buy now (v8): adds the item without opening the drawer and goes straight to checkout, so a decided
  * shopper reaches payment in one tap. Anything already in the cart stays there and is shown at checkout.
  */
-export function BuyNow({ product, qty = 1, subscribe = false, className = "", withPrice }: Omit<AddToCartProps, "compact" | "light" | "option">) {
-  const add = useStore((s) => s.addToCart);
+export function BuyNow({ product, qty = 1, option = "standard", subscribe = false, className = "", withPrice, exact }: Omit<AddToCartProps, "compact" | "light">) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   if (product.status !== "live") return null;
@@ -152,7 +170,7 @@ export function BuyNow({ product, qty = 1, subscribe = false, className = "", wi
         e.stopPropagation();
         if (busy) return;
         setBusy(true);
-        add(product.slug, { qty, option: "standard", subscribe, open: false });
+        putInBag(product, { qty, option, subscribe, exact });
         track("buy_now", { slug: product.slug, qty, subscribe, value: withPrice ?? product.price * qty });
         router.push("/checkout");
       }}

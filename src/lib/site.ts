@@ -30,6 +30,18 @@ export const BRAND = {
   fssai: process.env.NEXT_PUBLIC_FSSAI_LICENCE ?? "",
 };
 
+/**
+ * Grievance officer (Consumer Protection (E-Commerce) Rules, as amended by G.S.R. 789(E), in force
+ * 1 Jan 2027: name, email, landline and mobile must be shown). Empty until the company appoints
+ * one and supplies the details; /consumer-rights then says so plainly instead of inventing them.
+ */
+export const GRIEVANCE = {
+  name: process.env.NEXT_PUBLIC_GRIEVANCE_NAME ?? "",
+  email: process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL ?? "",
+  landline: process.env.NEXT_PUBLIC_GRIEVANCE_LANDLINE ?? "",
+  mobile: process.env.NEXT_PUBLIC_GRIEVANCE_MOBILE ?? "",
+};
+
 export const absUrl = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 
 /**

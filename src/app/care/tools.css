@@ -1,0 +1,20 @@
+/* v10 Care: styles for the tools surface only. Scope every rule under .care; theme tokens only. */
+@layer components {
+  /* Tabs on the hub: 44px touch target, and the selected tab uses the deep field. */
+  .care .c-chip.t-tab {
+    background: var(--snow);
+    min-height: 44px;
+    padding-inline: 1.125rem;
+  }
+  .care .c-chip.t-tab[aria-selected="true"] {
+    background: var(--c-deep) !important;
+    color: var(--c-on-deep);
+  }
+  .care .t-tab:focus-visible {
+    outline: 2px solid var(--c-ink);
+    outline-offset: 2px;
+  }
+  .care [role="tabpanel"][hidden] {
+    display: none;
+  }
+}

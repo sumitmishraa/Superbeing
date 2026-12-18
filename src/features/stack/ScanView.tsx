@@ -16,6 +16,7 @@ import { track } from "@/lib/analytics";
 import { StackReport } from "@/components/sb/StackReport";
 import { Empty, SectionHead } from "@/components/sb/Kit";
 import { PageHeader } from "@/components/sb/PageHeader";
+import { toolCrumbs } from "@/data/universe";
 
 type Entry = { kind: "sb"; slug: string; id: string } | { kind: "ext"; input: ExternalInput; id: string };
 const KEY = "sb-stack";
@@ -195,7 +196,7 @@ export function ScanView({ together }: { together?: boolean }) {
   return (
     <div className="pb-24">
       <PageHeader
-        crumbs={[{ href: "/", label: "Home" }, { label: together ? "Label check" : "Scan my stack" }]}
+        crumbs={together ? toolCrumbs("/together", "Label check") : toolCrumbs("/scan", "Scan my stack")}
         title={together ? "Can I take these together?" : "What do you already take?"}
         lead={together ? "Pick two or more. We show shared nutrients with daily totals, the warnings that apply and when to ask a professional. It's a label comparison, not a medical check of drug interactions." : "Add everything you take, any brand. We'll show overlap, duplicates and what to finish first, before you buy anything new."}
       />

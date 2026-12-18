@@ -11,6 +11,7 @@ import { HumanExplorer } from "./HumanExplorer";
 import { WaysToBuy } from "@/features/subscribe/SubscribeView";
 import { BenefitRing } from "./BenefitRing";
 import { FactCards, OneVsMany } from "./TrustSections";
+import { UniverseBand } from "@/features/universe/UniverseBand";
 
 /**
  * The home page as one conversion story (v6, six capsules):
@@ -34,13 +35,18 @@ export function HomePage() {
       <TrustRow />
       <ShopByNeed />
       <Featured />
-      <BenefitRing />
-      {/* Kept on request (2 Dec): the capsule-opening scroll story and the 360° model. */}
-      <InsideCapsule />
-      <FactCards />
-      <OneVsMany />
-      <HumanExplorer />
+      {/* v9: story-only sections. Express mode (src/lib/mode.ts) folds this block away; buying sections stay. */}
+      <div data-optional>
+        <BenefitRing />
+        {/* Kept on request (2 Dec): the capsule-opening scroll story and the 360° model. */}
+        <InsideCapsule />
+        <FactCards />
+        <OneVsMany />
+        <HumanExplorer />
+      </div>
       <HowItWorks />
+      {/* v9 two-speed site: the one door from the store to the five worlds. Static SVG, no 3D on home. */}
+      <UniverseBand />
       <WaysToBuy />
       <HomeFAQ />
       <FinalCTA />

@@ -1,0 +1,250 @@
+/* v10 Care: styles for the play surface only. Scope every rule under .care; theme tokens only. */
+@layer components {
+  /* Hub: one featured game with a photograph, then compact slips for the rest. */
+  .care .pl-feature,
+  .care .pl-slip {
+    border-radius: var(--c-r);
+    background: var(--c-field);
+    color: var(--c-ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  .care .pl-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    width: 100%;
+  }
+  .care .pl-feature-photo {
+    position: relative;
+    display: block;
+    min-height: 13rem;
+    border-radius: 0;
+  }
+  .care .pl-feature-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.75rem;
+  }
+  .care .pl-slip {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    padding: 1.1rem 1.25rem;
+  }
+  .care .pl-slip-text {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .care .pl-feature.is-got,
+  .care .pl-slip.is-got {
+    background: color-mix(in oklab, var(--save) 14%, var(--c-field));
+  }
+  .care .pl-feature:hover,
+  .care .pl-slip:hover {
+    background: color-mix(in oklab, var(--c-field) 78%, var(--accent) 10%);
+  }
+  .care .pl-feature:focus-visible,
+  .care .pl-slip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .care .pl-feature .btn,
+  .care .pl-slip .btn {
+    pointer-events: none;
+  }
+  @media (min-width: 640px) {
+    .care .pl-feature {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+    .care .pl-feature-photo {
+      min-height: 100%;
+    }
+  }
+  @media (max-width: 480px) {
+    .care .pl-slip {
+      flex-wrap: wrap;
+    }
+    .care .pl-slip-text {
+      flex-basis: calc(100% - 60px);
+    }
+    .care .pl-slip .btn {
+      margin-left: 60px;
+    }
+  }
+
+  .care .pl-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* Quiz answers. */
+  .care .pl-opt {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 56px;
+    padding: 0.8rem 1.1rem;
+    text-align: left;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--c-ink);
+    border-radius: 16px;
+    background: var(--c-field);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .care .pl-opt:not(:disabled):hover {
+    background: color-mix(in oklab, var(--c-field) 75%, var(--accent) 12%);
+  }
+  .care .pl-opt:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+  .care .pl-opt:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .care .pl-opt.is-right {
+    background: var(--save);
+    color: var(--snow);
+  }
+  .care .pl-opt.is-miss {
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+  }
+  .care .pl-opt.is-dim {
+    opacity: 0.55;
+  }
+
+  /* Match: a row per nutrient; tap to aim, then tap a food. */
+  .care .pl-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 60px;
+    padding: 0.7rem 1.1rem;
+    text-align: left;
+    border-radius: 16px;
+    background: var(--c-field);
+    color: var(--c-ink);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out),
+      color 0.2s var(--ease-out);
+  }
+  .care .pl-row:disabled {
+    cursor: default;
+  }
+  .care .pl-row-name {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 1.1875rem;
+    letter-spacing: -0.02em;
+  }
+  .care .pl-row-food {
+    min-height: 1.5rem;
+    padding-inline: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    font-weight: 600;
+    justify-self: start;
+  }
+  .care .pl-row-food:not(:empty) {
+    background: var(--c-raised);
+    min-height: 2.25rem;
+  }
+  .care .pl-row.is-active {
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+  }
+  .care .pl-row.is-active .pl-row-food {
+    background: color-mix(in oklab, var(--c-on-deep) 16%, transparent);
+    font-weight: 500;
+  }
+  .care .pl-row.is-right {
+    background: color-mix(in oklab, var(--save) 22%, var(--c-field));
+  }
+  .care .pl-row.is-miss {
+    background: color-mix(in oklab, var(--haldi) 18%, var(--c-field));
+  }
+  .care .pl-row:focus-visible,
+  .care .pl-food:focus-visible,
+  .care .pl-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .care .pl-food {
+    min-height: 48px;
+    padding-inline: 1.25rem;
+    font-weight: 600;
+  }
+  .care .pl-food[aria-pressed="true"] {
+    background: color-mix(in oklab, var(--c-field) 70%, var(--c-ink) 14%);
+    color: var(--c-ink);
+  }
+
+  /* Memory: four columns of cards; face-down is the deep field. */
+  .care .pl-deck {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.6rem;
+    max-width: 30rem;
+  }
+  .care .pl-card {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: 16px;
+    background: var(--c-deep);
+    cursor: pointer;
+    transition: transform 0.15s var(--ease-out);
+  }
+  .care .pl-card:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  .care .pl-card.is-up {
+    background: var(--c-field);
+    color: var(--c-ink);
+  }
+  .care .pl-card.is-found {
+    background: color-mix(in oklab, var(--save) 20%, var(--c-field));
+    cursor: default;
+  }
+  .care .pl-card-back {
+    width: 38%;
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--c-on-deep) 18%, transparent);
+  }
+  .care .pl-card-face {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    width: 100%;
+    padding: 0.25rem;
+  }
+  .care .pl-card-face svg {
+    width: 78%;
+    height: auto;
+  }
+  .care .pl-card-name {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.1;
+  }
+  @media (min-width: 640px) {
+    .care .pl-card-name {
+      font-size: 0.9375rem;
+    }
+  }
+}

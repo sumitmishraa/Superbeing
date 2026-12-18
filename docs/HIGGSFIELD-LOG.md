@@ -39,3 +39,24 @@ Not used: the Seedance fallback (MAGI's turntables were clean on the first try).
 FFMPEG=<path to ffmpeg with libwebp> node tools/hero-frames/extract.mjs her path/to/her.mp4
 ```
 (`python -c "import imageio_ffmpeg;print(imageio_ffmpeg.get_ffmpeg_exe())"` prints a usable ffmpeg.)
+
+## v9 (December 2026): no images generated
+
+- Budget agreed with the user: up to 100 credits, after checking the balance and quoting the cost.
+- Balance check: the connected Higgsfield account is on the free plan with **0 credits**, so nothing was quoted or generated.
+- What the site uses instead: the five worlds use the existing pack-studio renders, the 3D capsule hub (`src/three/Universe.tsx`) and drawn diagrams. No stock or third-party images were added. The spec's linked images were used only as mood references.
+- To add world scenes later: top up the account, quote one scene per world (5 images) and log each prompt, model and cost here before it ships.
+
+## v10 "Care" (18 December 2026): 12 real-life photos
+
+- Budget agreed with the user: under 100 credits. Balance before: 444.68 (Plus plan). Quoted 2 credits per image before generating.
+- Model `gpt_image_2_6`, high quality, 2K, 4:5. Each live pack's real front render (`public/packs/<slug>/front.webp`) was uploaded and passed as an image reference, so every label is the real label.
+- One batch of 12 jobs, all accepted on the first pass (no retries). **Spent: about 24 credits.**
+- Raw PNGs are kept out of git (`tools/v10-raw/`). Optimised with `node tools/v10/optimize.mjs` to `public/media/v10/{pdp,tools}/<name>.webp` (1440w) and `-720.webp`.
+
+| Batch | Model | Jobs | Credits | Used for |
+| --- | --- | --- | --- | --- |
+| v10-pdp | gpt_image_2_6 high 2K 4:5 + pack ref | 6 | 12 | PDP "in your day" photo, one per live SKU (kitchen chai, gym bag, evening desk, tiffin packing, office desk, sofa planner) |
+| v10-tools | gpt_image_2_6 high 2K 4:5 (2 with pack refs) | 6 | 12 | Tool page heroes: Get me sorted, Food check (thali, no pack), Super Play, Build it with us, My space, Your rights here |
+
+Rules kept: Indian adults in ordinary daily moments, no white coats, no before/after, no body-shape framing, no health outcome implied. QC photos (`v7/quality`) are still never used on the site.

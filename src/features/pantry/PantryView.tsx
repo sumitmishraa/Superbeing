@@ -15,6 +15,7 @@ import { useStore } from "@/lib/store";
 import { Empty, SectionHead, Verdict, type Tone } from "@/components/sb/Kit";
 import { StackReport } from "@/components/sb/StackReport";
 import { PageHeader } from "@/components/sb/PageHeader";
+import { toolCrumbs } from "@/data/universe";
 
 interface PantryItem {
   id: string;
@@ -174,7 +175,7 @@ export function PantryView() {
   const items = data?.items ?? [];
   return (
     <div className="pb-24">
-      <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "My pantry" }]} title="What you have, and when you'll need more" lead="Orders land here automatically. Add anything else you take, any brand, so overlap and refills stay honest." />
+      <PageHeader crumbs={toolCrumbs("/pantry", "My pantry")} title="What you have, and when you'll need more" lead="Orders land here automatically. Add anything else you take, any brand, so overlap and refills stay honest." />
       <div className="wrap mt-10 md:mt-14">
       <div className="mt-8 grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">

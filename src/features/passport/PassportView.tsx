@@ -44,9 +44,19 @@ export function PassportView({ sku, batch }: { sku: string; batch: string }) {
     <div className="pb-24">
       <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "Product passport" }]} title={p.name}>
         <div className="flex flex-wrap items-center gap-2">
-          <Verdict tone={b.release === "released" && !expired ? "good" : "warn"}>{b.release === "released" ? (expired ? "Genuine · past expiry" : "Genuine · released batch") : "Batch in quarantine (not yet released)"}</Verdict>
+          {/* v9 honesty fix: an example record never shows a "Genuine" verdict or "Passed" tests. */}
+          {b.demo ? (
+            <Verdict tone="warn">Example record, not a real batch</Verdict>
+          ) : (
+            <Verdict tone={b.release === "released" && !expired ? "good" : "warn"}>{b.release === "released" ? (expired ? "Genuine · past expiry" : "Genuine · released batch") : "Batch in quarantine (not yet released)"}</Verdict>
+          )}
           <SampleBadge />
         </div>
+        {b.demo && (
+          <p className="mt-4 max-w-[60ch] text-[0.9375rem] text-body">
+            This page shows how a pack&apos;s passport will look. The dates, licence and test results below are examples. Real batch records replace them before the first pack ships.
+          </p>
+        )}
       </PageHeader>
       <WithRail
         className="mt-10 md:mt-14"
@@ -78,7 +88,7 @@ export function PassportView({ sku, batch }: { sku: string; batch: string }) {
           {b.tests.map((t) => (
             <li key={t.name} className="flex items-center justify-between py-4 text-[0.9375rem]">
               {t.name}
-              <Verdict tone={t.status === "passed" ? "good" : "warn"}>{t.status === "passed" ? "Passed" : "Pending"}</Verdict>
+              <Verdict tone={b.demo ? "warn" : t.status === "passed" ? "good" : "warn"}>{b.demo ? "Example" : t.status === "passed" ? "Passed" : "Pending"}</Verdict>
             </li>
           ))}
         </ul>

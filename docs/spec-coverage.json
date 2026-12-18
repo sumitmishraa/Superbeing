@@ -1,0 +1,588 @@
+{
+  "title": "Super Being Nutrition master spec: coverage in v9",
+  "asOf": "2026-12-18",
+  "statuses": {
+    "live": "Already on the site before v9, working",
+    "returned": "Built earlier, parked in v8, back in v9 inside a world",
+    "new": "Built in v9",
+    "partial": "Part of the item is built; the rest is named in the note",
+    "later": "Planned for a later phase; not built",
+    "blocked": "Held for a legal, safety or regulatory reason",
+    "needs-input": "Needs a decision or a fact from the company"
+  },
+  "cutoff": "Part 21 stops after marketplace categories #1 and #19 of the 35 planned. Everything after that point was not received and is not counted.",
+  "items": [
+    {
+      "id": "p1-objectives",
+      "part": 1,
+      "section": "1. Fundamental business objectives",
+      "item": "India-first D2C store selling only what can be sold legally today",
+      "status": "live",
+      "evidence": [
+        "src/app/shop/page.tsx",
+        "src/lib/compliance.ts"
+      ],
+      "note": "Six capsules on sale. Blocked SKUs stay hidden by the compliance module."
+    },
+    {
+      "id": "p1-segments",
+      "part": 1,
+      "section": "2. Final customer segments",
+      "item": "20 customer segments",
+      "status": "partial",
+      "evidence": [
+        "src/data/universe.ts",
+        "src/app/worlds/page.tsx"
+      ],
+      "note": "Adults, women, men, vegetarians, gym, shift and office workers are served by goals, worlds and Find my fit. Children and teens: parent-led food content only, no child profiles (DPDP child-data rules). International: later."
+    },
+    {
+      "id": "p2-worlds",
+      "part": 2,
+      "section": "3. Five signature 3D worlds",
+      "item": "Body, Life, Truth, Me and Community worlds",
+      "status": "new",
+      "evidence": [
+        "src/app/universe/page.tsx",
+        "src/app/universe/[world]/page.tsx",
+        "src/three/Universe.tsx",
+        "src/features/universe/CapsuleMap.tsx"
+      ],
+      "note": "Live 3D capsule hub where the device allows it, SVG twin everywhere else. 25 tools and pages grouped into the five worlds."
+    },
+    {
+      "id": "p2-modes",
+      "part": 2,
+      "section": "4. Eleven selectable experience modes",
+      "item": "Energy, Calm, Truth, Value, Express, Explore, Accessible, Minimal",
+      "status": "new",
+      "evidence": [
+        "src/lib/modes.ts",
+        "src/lib/mode.ts",
+        "src/components/sb/ModePicker.tsx"
+      ],
+      "note": "8 of 11 built. Applied before first paint, remembered on the device, nothing sent to a server."
+    },
+    {
+      "id": "p2-modes-later",
+      "part": 2,
+      "section": "4. Eleven selectable experience modes",
+      "item": "Creator, Family, Local modes",
+      "status": "later",
+      "evidence": [],
+      "note": "Need creator storefronts, family profiles with parental consent, and regional-language content first. Shown as 'planned', not as empty options."
+    },
+    {
+      "id": "p2-five-angle",
+      "part": 2,
+      "section": "5. Five-angle 3D product visualisation",
+      "item": "Front, back, inside, exploded and usage views",
+      "status": "new",
+      "evidence": [
+        "src/app/look-closer/page.tsx",
+        "src/three/Pack.tsx",
+        "src/features/product/LookCloserView.tsx"
+      ],
+      "note": "Built from the real pack renders and label data. No coating chemistry or excipients shown (CM documents are restricted)."
+    },
+    {
+      "id": "p2-360",
+      "part": 2,
+      "section": "5. Five-angle 3D product visualisation",
+      "item": "360° rotation, ingredient hotspots, tappable labels, recycling info",
+      "status": "live",
+      "evidence": [
+        "src/app/products/[slug]/page.tsx",
+        "src/three/Pack.tsx"
+      ],
+      "note": "Product page twin, label X-ray and pack recycling notes."
+    },
+    {
+      "id": "p2-ar",
+      "part": 2,
+      "section": "5. Five-angle 3D product visualisation",
+      "item": "AR scale and virtual unboxing",
+      "status": "later",
+      "evidence": [],
+      "note": "Needs measured pack dimensions and a USDZ/GLB pipeline."
+    },
+    {
+      "id": "p2-batch-twin",
+      "part": 2,
+      "section": "5. Five-angle 3D product visualisation",
+      "item": "Batch-linked digital product twin",
+      "status": "partial",
+      "evidence": [
+        "src/app/passport/[sku]/[batch]/page.tsx"
+      ],
+      "note": "Passport pages exist; records are examples and now say so on screen. Real batch data comes from the manufacturer at launch."
+    },
+    {
+      "id": "p3-nav",
+      "part": 3,
+      "section": "6. Main navigation and Gen Z terminology",
+      "item": "28 customer-facing labels",
+      "status": "partial",
+      "evidence": [
+        "src/components/layout/Header.tsx",
+        "src/components/layout/MenuOverlay.tsx",
+        "src/data/universe.ts"
+      ],
+      "note": "Header keeps five plain buying links plus Explore (v8 finding: fewer choices sold more). Find My Fit, Check My Stack, Get Me Sorted, My Super Space, Super Play, Build It With Us and Proof, Not Hype are live under those names inside the worlds."
+    },
+    {
+      "id": "p4-home",
+      "part": 4,
+      "section": "7. Personalised 3D homepage (sections 1–9)",
+      "item": "Homepage sections",
+      "status": "live",
+      "evidence": [
+        "src/features/home/HomePage.tsx"
+      ],
+      "note": "One new band leads to the universe. Express mode folds the story sections away."
+    },
+    {
+      "id": "p4-everyday",
+      "part": 4,
+      "section": "8. Preventive wellness universe (sections 10–20)",
+      "item": "Wellness education sections",
+      "status": "partial",
+      "evidence": [
+        "src/app/learn/page.tsx",
+        "src/app/goals/[goal]/page.tsx",
+        "src/app/food-check/page.tsx"
+      ],
+      "note": "Called 'everyday foundations' on site: 'preventive' is a disease-claim risk under FSSAI rules and our own linter."
+    },
+    {
+      "id": "p4-commerce",
+      "part": 4,
+      "section": "9. Personalised commerce (sections 21–30)",
+      "item": "Personalised commerce",
+      "status": "live",
+      "evidence": [
+        "src/app/find/page.tsx",
+        "src/app/compare/page.tsx",
+        "src/app/subscribe/page.tsx",
+        "src/app/get-me-sorted/page.tsx"
+      ],
+      "note": "Find my fit, compare, subscribe, and the new Get me sorted cart."
+    },
+    {
+      "id": "p4-family",
+      "part": 4,
+      "section": "10. Family universe (sections 31–39)",
+      "item": "Family profiles and caregiver tools",
+      "status": "later",
+      "evidence": [],
+      "note": "Needs verifiable parental consent under the DPDP Rules before any child or family profile."
+    },
+    {
+      "id": "p4-journey",
+      "part": 4,
+      "section": "11. Journey, rewards and repeat purchases (sections 40–47)",
+      "item": "Orders, refills, referral",
+      "status": "live",
+      "evidence": [
+        "src/app/account/page.tsx",
+        "src/app/refer/page.tsx",
+        "src/app/my-space/page.tsx"
+      ],
+      "note": "Rewards points (Super Perks) not built; see Part 10."
+    },
+    {
+      "id": "p4-play",
+      "part": 4,
+      "section": "12. Play, learn, community and co-creation (sections 48–52)",
+      "item": "Play, learn, co-create",
+      "status": "new",
+      "evidence": [
+        "src/app/super-play/page.tsx",
+        "src/app/build-it-with-us/page.tsx",
+        "src/app/learn/page.tsx"
+      ],
+      "note": ""
+    },
+    {
+      "id": "p4-global",
+      "part": 4,
+      "section": "13. Global nutrition and knowledge (sections 53–57)",
+      "item": "Global knowledge sections",
+      "status": "later",
+      "evidence": [],
+      "note": "India first. Global needs a country-by-country claims review."
+    },
+    {
+      "id": "p5-established",
+      "part": 5,
+      "section": "14A. Sixteen established categories",
+      "item": "16 categories to outperform",
+      "status": "partial",
+      "evidence": [
+        "src/data/products.ts"
+      ],
+      "note": "6 of 16 territories covered by the live capsules (daily basics, women, men, hair, stress, strength). Hydration, gut, strips and children: blocked or later (ORS, GLP, child-safety and claim limits)."
+    },
+    {
+      "id": "p5-whitespace",
+      "part": 5,
+      "section": "14B. Twenty-four white-space opportunities",
+      "item": "24 white-space ideas",
+      "status": "new",
+      "evidence": [
+        "src/data/ideas.ts",
+        "src/app/api/votes/route.ts",
+        "src/features/admin/TargetDemand.tsx"
+      ],
+      "note": "Turned into a one-vote-per-person demand test, ranked in /admin. Still hypotheses until votes and pre-orders show demand."
+    },
+    {
+      "id": "p6-superguide",
+      "part": 6,
+      "section": "15. SuperGuide conversational AI",
+      "item": "SuperGuide",
+      "status": "live",
+      "evidence": [
+        "src/app/guide/page.tsx",
+        "src/server/ai.ts"
+      ],
+      "note": "Facts come only from the engines; every reply passes the compliance linter. v9 adds the prepare_cart tool."
+    },
+    {
+      "id": "p6-findfit",
+      "part": 6,
+      "section": "16. Find My Fit decision engine",
+      "item": "Find My Fit",
+      "status": "live",
+      "evidence": [
+        "src/app/find/page.tsx",
+        "src/engines/advisor.ts"
+      ],
+      "note": ""
+    },
+    {
+      "id": "p6-genui",
+      "part": 6,
+      "section": "17. Generative UI: Build My Page",
+      "item": "Build My Page",
+      "status": "returned",
+      "evidence": [
+        "src/app/for-you/page.tsx"
+      ],
+      "note": "Back in the Life world."
+    },
+    {
+      "id": "p6-agentic",
+      "part": 6,
+      "section": "18. Agentic checkout: Get Me Sorted",
+      "item": "Steps 1–9: understand, check, compare, cost, offers, prepare, review",
+      "status": "new",
+      "evidence": [
+        "src/app/get-me-sorted/page.tsx",
+        "src/engines/prepare.ts"
+      ],
+      "note": "Budget-aware, never adds blocked SKUs, and every set passes the Scan My Stack overlap check."
+    },
+    {
+      "id": "p6-agentic-pay",
+      "part": 6,
+      "section": "18. Agentic checkout: Get Me Sorted",
+      "item": "Step 10: complete the transaction",
+      "status": "blocked",
+      "evidence": [],
+      "note": "Deliberately not built: the shopper always pays at checkout. Autonomous payment needs RBI e-mandate rules and an explicit consent design."
+    },
+    {
+      "id": "p7-pdp",
+      "part": 7,
+      "section": "19. Product detail page features",
+      "item": "Doses, claims, how to take, warnings, recycling",
+      "status": "live",
+      "evidence": [
+        "src/app/products/[slug]/page.tsx"
+      ],
+      "note": ""
+    },
+    {
+      "id": "p7-truth",
+      "part": 7,
+      "section": "20. Super Truth features",
+      "item": "Passport, overlap check, change log, consumer rights",
+      "status": "new",
+      "evidence": [
+        "src/app/what-changed/page.tsx",
+        "src/app/consumer-rights/page.tsx",
+        "src/app/scan/page.tsx",
+        "src/app/together/page.tsx",
+        "docs/DARK-PATTERN-AUDIT.md"
+      ],
+      "note": "What changed? and Your rights here are new; Scan and Together returned."
+    },
+    {
+      "id": "p7-evidence",
+      "part": 7,
+      "section": "20. Super Truth features",
+      "item": "Ingredient evidence library",
+      "status": "blocked",
+      "evidence": [
+        "src/app/evidence/page.tsx",
+        "src/data/evidence.ts"
+      ],
+      "note": "Built and switched off (flags.evidenceLibrary) until the science team and counsel approve the wording."
+    },
+    {
+      "id": "p8-apps",
+      "part": 8,
+      "section": "Super Life: 30 consumer applications",
+      "item": "30 apps",
+      "status": "partial",
+      "evidence": [
+        "src/app/pantry/page.tsx",
+        "src/app/today/page.tsx",
+        "src/app/flow/page.tsx",
+        "src/app/my-space/page.tsx"
+      ],
+      "note": "Built as web tools, not native apps: pantry, today, flow, scan, together, food check, my space. Native apps are a later phase."
+    },
+    {
+      "id": "p8-mini",
+      "part": 8,
+      "section": "21. Ten additional mini applications",
+      "item": "Use What I Have, Monthly Nutrition, Refill Check, Compare Anything",
+      "status": "partial",
+      "evidence": [
+        "src/app/pantry/page.tsx",
+        "src/app/my-space/page.tsx",
+        "src/app/compare/page.tsx"
+      ],
+      "note": "Lunchbox, Recipe Rescue and Appointment Ready: later."
+    },
+    {
+      "id": "p9-ux",
+      "part": 9,
+      "section": "All 80 consumer-first UX features",
+      "item": "80 UX features",
+      "status": "partial",
+      "evidence": [
+        "docs/CRO-PLAYBOOK.md"
+      ],
+      "note": "The honesty features (no fake urgency, price history, example-data markers) are live. Not mapped one by one in this pass."
+    },
+    {
+      "id": "p10-games",
+      "part": 10,
+      "section": "22. All 20 original games",
+      "item": "Skill and learning games",
+      "status": "new",
+      "evidence": [
+        "src/app/super-play/page.tsx",
+        "src/data/play.ts"
+      ],
+      "note": "4 built: quiz, match the nutrient, memory match, 7-day Food First challenge. Facts sourced from NIN and IFCT 2017."
+    },
+    {
+      "id": "p10-chance",
+      "part": 10,
+      "section": "22. All 20 original games",
+      "item": "Spin, scratch and mystery-box games",
+      "status": "blocked",
+      "evidence": [],
+      "note": "Chance-based prizes need a legal view under the Online Gaming Act 2025 and Rules 2026."
+    },
+    {
+      "id": "p10-perks",
+      "part": 10,
+      "section": "23. Super Perks loyalty",
+      "item": "Points and tiers",
+      "status": "later",
+      "evidence": [],
+      "note": "Badges only for now; points need accounting and expiry rules."
+    },
+    {
+      "id": "p10-community",
+      "part": 10,
+      "section": "24. Community and co-creation",
+      "item": "Co-creation, referrals, stories",
+      "status": "partial",
+      "evidence": [
+        "src/app/build-it-with-us/page.tsx",
+        "src/app/refer/page.tsx",
+        "src/app/superhero/page.tsx"
+      ],
+      "note": "Forums and creator storefronts: later, with moderation."
+    },
+    {
+      "id": "p11-commerce",
+      "part": 11,
+      "section": "25. Online commerce essentials",
+      "item": "Cart, checkout, COD, tracking, invoices",
+      "status": "live",
+      "evidence": [
+        "src/app/checkout/page.tsx",
+        "src/app/track/[id]/page.tsx",
+        "src/app/invoice/[id]/page.tsx"
+      ],
+      "note": "₹49 COD fee on full COD only."
+    },
+    {
+      "id": "p11-omni",
+      "part": 11,
+      "section": "26. Omnichannel sales integration",
+      "item": "Marketplaces, quick commerce, retail",
+      "status": "later",
+      "evidence": [],
+      "note": ""
+    },
+    {
+      "id": "p11-supply",
+      "part": 11,
+      "section": "27. Supply chain intelligence",
+      "item": "Stock, refill prediction, pincode check",
+      "status": "partial",
+      "evidence": [
+        "src/app/api/pincode",
+        "src/engines/advisor.ts"
+      ],
+      "note": "Stock levels are example data until the warehouse feed exists."
+    },
+    {
+      "id": "p12-benchmark",
+      "part": 12,
+      "section": "28. 250-competitor benchmark",
+      "item": "250 competitors",
+      "status": "partial",
+      "evidence": [
+        "docs/COMPETITOR-TEARDOWN.md"
+      ],
+      "note": "A handful audited by hand (see the teardown). The 250 list is unaudited, as the spec itself says."
+    },
+    {
+      "id": "p12-research",
+      "part": 12,
+      "section": "31. Continuous market research engine",
+      "item": "Demand research",
+      "status": "new",
+      "evidence": [
+        "src/app/api/votes/route.ts",
+        "docs/RESEARCH-V9.md"
+      ],
+      "note": "Votes are the first measured demand signal."
+    },
+    {
+      "id": "p13-rnd",
+      "part": 13,
+      "section": "32–33. Product development and manufacturing",
+      "item": "R&D cycle",
+      "status": "needs-input",
+      "evidence": [],
+      "note": "Formulation, pilots and stability work sit with the science team and the contract manufacturer."
+    },
+    {
+      "id": "p14-brain",
+      "part": 14,
+      "section": "34. 25 central AI capabilities",
+      "item": "Central AI brain",
+      "status": "partial",
+      "evidence": [
+        "src/server/ai.ts",
+        "src/engines/advisor.ts"
+      ],
+      "note": "Intent, tool use and on-device memory exist in SuperGuide. Enterprise memory and multi-agent orchestration: later."
+    },
+    {
+      "id": "p15-mcp",
+      "part": 15,
+      "section": "48 proprietary MCP service families",
+      "item": "48 MCP services",
+      "status": "later",
+      "evidence": [],
+      "note": "SuperGuide's 8 engine tools are the seed. Exposing them as MCP services is a later phase."
+    },
+    {
+      "id": "p16-engines",
+      "part": 16,
+      "section": "60 AI intelligence engines",
+      "item": "60 engines",
+      "status": "partial",
+      "evidence": [
+        "src/engines/advisor.ts",
+        "src/engines/overlap.ts",
+        "src/engines/food.ts",
+        "src/engines/prepare.ts",
+        "src/engines/economics.ts"
+      ],
+      "note": "Five tested engines cover the Indian Food Context, Affordability, Regret Prevention, Decision Fatigue and Trust items. The rest are named, not built."
+    },
+    {
+      "id": "p17-cac",
+      "part": 17,
+      "section": "38–40. Low-CAC acquisition",
+      "item": "Referral, landing pages, SEO, llms.txt",
+      "status": "live",
+      "evidence": [
+        "src/app/lp/[slug]/page.tsx",
+        "src/app/refer/page.tsx",
+        "public/llms.txt",
+        "src/app/sitemap.ts"
+      ],
+      "note": ""
+    },
+    {
+      "id": "p18-retention",
+      "part": 18,
+      "section": "41–42. Retention system",
+      "item": "Subscriptions, refill reminders, pause",
+      "status": "live",
+      "evidence": [
+        "src/app/subscribe/page.tsx",
+        "src/app/api/subscriptions",
+        "src/app/pantry/page.tsx"
+      ],
+      "note": ""
+    },
+    {
+      "id": "p19-money",
+      "part": 19,
+      "section": "43–45. 48 monetisation models and memberships",
+      "item": "Monetisation",
+      "status": "partial",
+      "evidence": [
+        "src/app/bulk/page.tsx",
+        "src/app/subscribe/page.tsx"
+      ],
+      "note": "D2C, subscriptions and bulk are live. Paid memberships and ads: later."
+    },
+    {
+      "id": "p20-target",
+      "part": 20,
+      "section": "47. Target commercial model",
+      "item": "₹1,100 order, ₹715 cost, ₹250 CAC, 50% repeat",
+      "status": "new",
+      "evidence": [
+        "src/engines/economics.ts",
+        "src/features/admin/TargetDemand.tsx"
+      ],
+      "note": "Reproduces ₹135, ₹307.5, 35% and 2,491 orders a day. Target versus actual in /admin."
+    },
+    {
+      "id": "p21-market",
+      "part": 21,
+      "section": "48. Marketplace-ready architecture",
+      "item": "Super Market marketplace",
+      "status": "later",
+      "evidence": [],
+      "note": "Spec cut off after categories #1 and #19 of 35."
+    },
+    {
+      "id": "facts-company",
+      "part": 0,
+      "section": "Facts the site needs",
+      "item": "Grievance officer, country of origin, FSSAI licence, phone numbers",
+      "status": "needs-input",
+      "evidence": [
+        "src/lib/site.ts"
+      ],
+      "note": "Fields exist and show 'Being appointed' until filled. Required before 1 January 2027."
+    }
+  ]
+}

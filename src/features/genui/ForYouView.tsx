@@ -19,6 +19,7 @@ import { whatsappLink } from "@/lib/api";
 import { ClaimList, PreviewTag, ProductMini } from "@/components/sb/Kit";
 import { GoalStrip } from "@/features/home/Discover";
 import { PageHeader, RailAsk, RailProducts, WithRail } from "@/components/sb/PageHeader";
+import { toolCrumbs } from "@/data/universe";
 
 const EXAMPLES = ["Something easy for a hot office commute", "Exam week, can't focus", "Gym in an hour", "Bloated after weekend dinners", "Travelling next week, want something portable"];
 
@@ -98,7 +99,7 @@ export function ForYouView() {
   return (
     <div className="pb-24">
       <PageHeader
-        crumbs={[{ href: "/", label: "Home" }, { label: "For you" }]}
+        crumbs={toolCrumbs("/for-you", "For you")}
         title={plan ? plan.title : "Describe your day. We'll build the page."}
         lead={plan ? undefined : "Tell us the situation in your own words and we lay out what helps, in the order you need it."}
         aside={

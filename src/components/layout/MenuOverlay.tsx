@@ -6,6 +6,7 @@ import { NEEDS, PRODUCTS } from "@/data/products";
 import { useStore } from "@/lib/store";
 import { whatsappLink } from "@/lib/whatsapp-link";
 import { Logo, PackMarquee } from "@/components/ui";
+import { TOOLS_MENU } from "@/data/copy/tools";
 import { useOverlay } from "./useOverlay";
 
 /** Full-screen menu opened from the header's menu button (phones): needs in large type, page links and a pack strip. */
@@ -57,6 +58,15 @@ export function MenuOverlay() {
           {pages.map(([href, label]) => (
             <Link key={href} href={href} onClick={close} className="nav-link self-start" data-overlay-item>
               {label}
+            </Link>
+          ))}
+          {/* v10: the free tools, same list as the header's Tools menu. */}
+          <p className="mt-4 text-[1rem] font-medium text-charcoal" data-overlay-item>
+            {TOOLS_MENU.label}
+          </p>
+          {[...TOOLS_MENU.items, TOOLS_MENU.all].map((t) => (
+            <Link key={t.href} href={t.href} onClick={close} className="nav-link flex min-h-11 items-center self-start" data-overlay-item>
+              {t.label}
             </Link>
           ))}
         </nav>

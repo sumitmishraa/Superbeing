@@ -1,4 +1,5 @@
 import { doseCount, type Product } from "@/data/products";
+import { safeDifference } from "./pdp/helpers";
 import { DoseBars } from "./DoseBars";
 
 /** "14 actives, every dose shown" with the largest doses as bars, beside who it is for and what makes it different. */
@@ -26,7 +27,7 @@ export function DoseSummary({ p }: { p: Product }) {
         </div>
         <div data-rise="0.1">
           <p className="text-[0.875rem] font-semibold">What makes it different</p>
-          <p className="mt-3 text-[1rem] leading-snug">{p.difference}</p>
+          <p className="mt-3 text-[1rem] leading-snug">{safeDifference(p)}</p>
         </div>
       </div>
     </section>

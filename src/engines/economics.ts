@@ -292,6 +292,54 @@ export function firewall(p: PromoProposal, c: CostConfig = DEFAULT_COSTS): Firew
   return { verdict, margin: breakdown.margin, contribution: breakdown.contribution, afterCac, reasons, breakdown };
 }
 
+/* ───────── Target model (head's master spec, Part 20) ───────── */
+
+export interface TargetInputs {
+  /** Order value, ₹. */
+  orderValue: number;
+  /** Direct cost per order (product, packing, freight, payment), ₹. */
+  directCost: number;
+  /** Cost to acquire one new customer, ₹. */
+  cac: number;
+  /** Share of customers who buy once more (0–1). */
+  repeatRate: number;
+  /** Cost to bring a customer back for the repeat order (reminders, offers), ₹. */
+  lifecycleCost: number;
+  /** Annual revenue goal, ₹. */
+  annualRevenue: number;
+}
+
+/** The head's own inputs: ₹1,100 order, ₹715 direct cost, ₹250 CAC, 50% repeat once, ₹40 lifecycle cost, ₹100 crore. */
+export const HEAD_TARGET: TargetInputs = { orderValue: 1100, directCost: 715, cac: 250, repeatRate: 0.5, lifecycleCost: 40, annualRevenue: 100_00_00_000 };
+
+export interface TargetResult {
+  grossMargin: number;
+  /** Contribution per order before acquisition, ₹. */
+  perOrder: number;
+  /** First order after CAC, ₹ (negative = loss). */
+  firstOrder: number;
+  /** One acquired customer with the expected repeat, ₹. */
+  cohort: number;
+  ordersPerDay: number;
+  /** Highest CAC at which the cohort still breaks even, ₹. */
+  breakEvenCac: number;
+}
+
+/** Pure arithmetic of the head's unit model, so the report's calculator and /admin show the same numbers. */
+export function targetModel(i: TargetInputs): TargetResult {
+  const perOrder = i.orderValue - i.directCost;
+  const firstOrder = perOrder - i.cac;
+  const repeatValue = i.repeatRate * (perOrder - i.lifecycleCost);
+  return {
+    grossMargin: i.orderValue > 0 ? r2(perOrder / i.orderValue) : 0,
+    perOrder: r2(perOrder),
+    firstOrder: r2(firstOrder),
+    cohort: r2(firstOrder + repeatValue),
+    ordersPerDay: i.orderValue > 0 ? Math.round(i.annualRevenue / i.orderValue / 365) : 0,
+    breakEvenCac: r2(perOrder + repeatValue),
+  };
+}
+
 /* ───────── Pincode → zone (used by economics and serviceability) ───────── */
 
 export function zoneForPin(pin: string): Zone {

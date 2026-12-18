@@ -7,7 +7,7 @@
  * Every timestamp is an ISO-8601 string in UTC. Seeded demo rows carry demo = 1.
  */
 
-import { sqliteTable, text, integer, real, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, index, primaryKey } from "drizzle-orm/sqlite-core";
 
 const json = <T>(name: string) => text(name, { mode: "json" }).$type<T>();
 
@@ -262,6 +262,21 @@ export const waitlist = sqliteTable("waitlist", {
   contact: text("contact").notNull(),
   createdAt: text("created_at").notNull(),
 });
+
+/**
+ * Build It With Us (v9): one vote per person per white-space idea. The composite primary key is
+ * the one-vote rule, enforced by the database rather than by the API alone. Ideas live in
+ * src/data/ideas.ts; only the id is stored.
+ */
+export const votes = sqliteTable(
+  "votes",
+  {
+    userId: text("user_id").notNull(),
+    idea: text("idea").notNull(),
+    createdAt: text("created_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.idea] }), index("votes_idea_idx").on(t.idea)],
+);
 
 export const settings = sqliteTable("settings", {
   key: text("key").primaryKey(),

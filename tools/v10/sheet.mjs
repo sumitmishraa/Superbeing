@@ -1,0 +1,11 @@
+import sharp from "sharp";
+import fs from "node:fs";
+import path from "node:path";
+const dir = process.argv[2], out = process.argv[3];
+const files = fs.readdirSync(dir).filter(f=>f.endsWith(".png")).sort();
+const W=400,H=500;
+const tiles = await Promise.all(files.map(f=>sharp(path.join(dir,f)).resize(W,H,{fit:"cover"}).jpeg({quality:80}).toBuffer()));
+const cols=4, rows=Math.ceil(files.length/cols);
+const comp = tiles.map((b,i)=>({input:b,left:(i%cols)*W,top:Math.floor(i/cols)*H}));
+await sharp({create:{width:cols*W,height:rows*H,channels:3,background:"#fff"}}).composite(comp).jpeg({quality:80}).toFile(out);
+console.log(files.join(" | "));

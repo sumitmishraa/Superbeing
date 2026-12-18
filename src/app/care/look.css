@@ -1,0 +1,62 @@
+/* v10 Care: styles for the look surface only. Scope every rule under .care; theme tokens only. */
+@layer components {
+  /* The viewer: a calm field with the pack centred in it. */
+  .care .lk-stage {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--c-r);
+    background: var(--c-field);
+  }
+
+  /* Angle picker: each angle is a small picture. Selected = the deep field, not an outline. */
+  .care .lk-angle {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.35rem 0.35rem 0.5rem;
+    border-radius: var(--c-r);
+    background: var(--c-field);
+    color: var(--c-ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .care .lk-angle:hover {
+    background: color-mix(in oklab, var(--c-field) 70%, var(--accent) 12%);
+  }
+  .care .lk-angle:active {
+    transform: scale(0.97);
+  }
+  .care .lk-angle[aria-checked="true"] {
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+  }
+  .care .lk-angle-pic {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: calc(var(--c-r) - 8px);
+    background: var(--c-raised);
+  }
+
+  /* The exploded stack drawing. */
+  .care .lk-exploded text {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--c-ink);
+  }
+  .care .lk-exploded [data-guide] {
+    stroke: var(--graphite);
+    stroke-width: 1.5;
+    stroke-dasharray: 3 6;
+    opacity: 0.5;
+  }
+}

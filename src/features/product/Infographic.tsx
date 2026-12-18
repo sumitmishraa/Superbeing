@@ -2,6 +2,7 @@ import Image from "next/image";
 import { NEED_BY_ID, type Product } from "@/data/products";
 import { doseFor, hasDuo, ingredientImage, packAlt, packSrc } from "@/lib/media";
 import { Icon } from "@/components/ui";
+import { safeDifference, safeTagline } from "./pdp/helpers";
 
 /**
  * Long-form panel in the product's need colour: name and pack, "What is it?", "Why you'll love it"
@@ -26,7 +27,7 @@ export function Infographic({ p }: { p: Product }) {
               {plainName}
             </h2>
             <p className="mt-3 text-[1rem] opacity-90">{p.format}</p>
-            <p className="mt-6 max-w-[48ch] text-[1.0625rem] font-medium">{p.tagline}</p>
+            <p className="mt-6 max-w-[48ch] text-[1.0625rem] font-medium">{safeTagline(p)}</p>
           </div>
           <div className="relative aspect-[4/3]">
             <Image src={showDuo ? packSrc(p, "duo") : packSrc(p)} alt={packAlt(p, showDuo ? "duo" : "front")} fill sizes="(min-width:768px) 45vw, 90vw" className="object-contain" />
@@ -37,7 +38,7 @@ export function Infographic({ p }: { p: Product }) {
           <div>
             <h3 className="font-display text-[1.5rem] font-semibold">What is {plainName}?</h3>
             <p className="mt-3 text-[0.9375rem]">{p.forWho}</p>
-            <p className="mt-3 text-[0.9375rem]">{p.difference}</p>
+            <p className="mt-3 text-[0.9375rem]">{safeDifference(p)}</p>
           </div>
           <div>
             <h3 className="font-display text-[1.5rem] font-semibold">Why you&apos;ll love it</h3>

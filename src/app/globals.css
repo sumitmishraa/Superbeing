@@ -1,4 +1,15 @@
 @import "tailwindcss";
+/* v10: scoped "Care" layer for the product page and tool pages only (see care.css). */
+@import "./care.css";
+@import "./care/pdp.css";
+@import "./care/sorted.css";
+@import "./care/food.css";
+@import "./care/play.css";
+@import "./care/ideas.css";
+@import "./care/space.css";
+@import "./care/look.css";
+@import "./care/truth.css";
+@import "./care/tools.css";
 
 /* ───────── Superbeing design tokens v5 "Clear Blue": 60 · 30 · 10 ─────────
    60% ice white (page, cards) · 30% navy #032859 (ink, dark chapters) with cobalt #447EF2 as the
@@ -971,4 +982,74 @@
   --fact-a: #0b2a5e;
   --fact-b: #1b4fae;
   --vs-warm: #132a4f;
+}
+
+/* ───────── v9 experience modes (src/lib/mode.ts). <html data-mode> is set before first paint. ───────── */
+
+/* Still modes: the same rules as the system's reduced-motion setting. */
+:root:is([data-mode="express"], [data-mode="calm"], [data-mode="accessible"], [data-mode="minimal"]) {
+  & [data-marquee] {
+    width: auto;
+    flex-wrap: wrap;
+  }
+  & *,
+  & *::before,
+  & *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Express: story-only sections fold away; buying, prices and help stay. */
+:root[data-mode="express"] [data-optional] {
+  display: none !important;
+}
+
+/* Value: cost per day reads first. */
+:root[data-mode="value"] [data-perday] {
+  color: var(--charcoal);
+  font-weight: 600;
+}
+
+/* Truth: every example-data marker is visible (they are hidden from shoppers otherwise). */
+.sample-badge {
+  display: none;
+}
+:root[data-mode="truth"] .sample-badge,
+.sample-badge[data-always] {
+  display: inline-flex;
+}
+
+/* Calm: quieter page, no parallax drift, no grain. */
+:root[data-mode="calm"] {
+  & .grain::after {
+    display: none;
+  }
+  & [data-parallax] {
+    transform: none !important;
+  }
+}
+
+/* Accessible: larger type, underlined links, a thick focus ring. */
+:root[data-mode="accessible"] {
+  font-size: 112.5%;
+  & main a:not(.btn, .pill-option, .icon-btn) {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  & :focus-visible {
+    outline: 3px solid var(--accent) !important;
+    outline-offset: 3px !important;
+  }
+}
+
+/* Minimal: decorative imagery and textures go; words, prices and buttons stay. */
+:root[data-mode="minimal"] {
+  & [data-decor],
+  & .grain::after,
+  & [data-marquee] {
+    display: none !important;
+  }
 }

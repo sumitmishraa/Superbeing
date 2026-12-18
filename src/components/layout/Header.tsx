@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useStore, useHydrated, cartTotals } from "@/lib/store";
 import { gsap, reduceMotion } from "@/lib/gsap";
 import { Icon, Logo } from "@/components/ui";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { ShopMenu } from "./MegaMenu";
+import { TOOLS_MENU } from "@/data/copy/tools";
 
 /**
  * Sticky site header: announcement bar, logo, main navigation with mega-menus (desktop), menu
@@ -27,6 +28,91 @@ function CartCount({ n }: { n: number }) {
     <span ref={badge} className="tnum absolute -top-1 -right-1 grid size-[18px] place-items-center rounded-full bg-accent text-[0.6875rem] font-semibold text-snow">
       {n}
     </span>
+  );
+}
+
+/**
+ * "Tools" dropdown (v10): a disclosure button. Opens on click, Enter or Space, and on mouse hover.
+ * Escape closes it and puts focus back on the button; so does moving focus or the pointer away.
+ */
+function ToolsNav({ active }: { active: boolean }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const timer = useRef<number>(0);
+  const byHover = useRef(false);
+  const listId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+
+  const close = (refocus: boolean) => {
+    setOpen(false);
+    byHover.current = false;
+    if (refocus) button.current?.focus();
+  };
+
+  return (
+    <div
+      ref={root}
+      className="relative"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "mouse") return;
+        window.clearTimeout(timer.current);
+        if (!open) byHover.current = true;
+        setOpen(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "mouse") return;
+        timer.current = window.setTimeout(() => close(false), 160);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          e.stopPropagation();
+          close(true);
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close(false);
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        className={`nav-link flex items-center gap-1 ${active ? "!text-accent" : ""}`}
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => {
+          // A click right after a hover-open keeps the menu open; otherwise it toggles.
+          if (byHover.current) byHover.current = false;
+          else setOpen((o) => !o);
+        }}
+      >
+        {TOOLS_MENU.label}
+        <Icon.Chevron className={`size-3.5 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <ul id={listId} className="absolute top-full left-1/2 z-50 mt-1 w-64 -translate-x-1/2 rounded-[20px] bg-snow p-2 shadow-[0_18px_40px_-24px_rgba(0,0,0,.25)]">
+          {[...TOOLS_MENU.items, TOOLS_MENU.all].map((t, i, all) => (
+            <li key={t.href}>
+              <Link
+                href={t.href}
+                onClick={() => close(false)}
+                className={`flex min-h-11 items-center rounded-xl px-4 text-[0.9375rem] text-charcoal transition-colors hover:bg-off hover:text-accent focus-visible:bg-off ${i === all.length - 1 ? "font-medium" : ""}`}
+              >
+                {t.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -78,6 +164,8 @@ export function Header() {
             <Link href="/find" className="nav-link" aria-current={pathname === "/find" ? "page" : undefined}>
               Find my fit
             </Link>
+            {/* v10: the free tools, third, so they sit between choosing and buying. */}
+            <ToolsNav active={!!pathname && /^\/(universe|get-me-sorted|food-check|my-space|super-play|build-it-with-us|look-closer|consumer-rights|what-changed)/.test(pathname)} />
             <Link href="/subscribe" className="nav-link" aria-current={pathname === "/subscribe" ? "page" : undefined}>
               Subscribe &amp; save 15%
             </Link>

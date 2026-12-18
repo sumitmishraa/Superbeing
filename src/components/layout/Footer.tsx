@@ -34,9 +34,12 @@ const COLS: [string, [string, string][]][] = [
   [
     "Superbeing",
     [
+      ["/universe", "Explore the five worlds"],
       ["/learn", "Questions answered"],
       ["/superhero", "Superhero stories"],
       ["/refer", "Refer a friend"],
+      ["/what-changed", "What changed?"],
+      ["/consumer-rights", "Your rights here"],
       ["/privacy", "Privacy centre"],
     ],
   ],

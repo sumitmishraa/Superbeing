@@ -85,7 +85,7 @@ export function ProductCard({ product: p, priority }: { product: Product; priori
             <>
               <p className="tnum flex flex-wrap items-baseline gap-x-2 leading-tight">
                 <strong className="text-[1.0625rem] font-semibold text-charcoal">{priceRange(p, formatINR)}</strong>
-                <span className="text-[0.8125rem] text-graphite">{perDayLabel(perServe(p, "standard"))}</span>
+                <span className="text-[0.8125rem] text-graphite" data-perday>{perDayLabel(perServe(p, "standard"))}</span>
               </p>
               <p className="tnum mt-0.5 text-[0.75rem] text-save">{formatINR(unitPrice(p, "standard", true))} on monthly delivery</p>
               <AddToCart product={p} className="btn-sm mt-3 w-full" />

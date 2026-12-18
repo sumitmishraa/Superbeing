@@ -9,9 +9,11 @@ import { SearchPalette } from "@/components/layout/SearchPalette";
 import { MenuOverlay } from "@/components/layout/MenuOverlay";
 import { QuickShop } from "@/components/layout/QuickShop";
 import { Providers } from "@/components/layout/Providers";
+import { GuideLauncher } from "@/components/sb/GuideLauncher";
 import { ThemePicker } from "@/components/sb/ThemePicker";
 import { Measure } from "@/components/sb/Measure";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { MODE_SCRIPT } from "@/lib/modes";
 import { JsonLd, organizationLd, websiteLd } from "@/lib/jsonld";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -84,6 +86,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Applies the saved or shared theme before first paint (see src/lib/theme.ts). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        {/* Applies the saved experience mode (Express, Calm, Accessible…) before first paint (src/lib/modes.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
       </head>
       <body>
         <JsonLd data={[organizationLd(), websiteLd()]} />
@@ -96,8 +100,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SearchPalette />
           <CartDrawer />
           <QuickShop />
-          {/* v8 CRO pass: no email popup (FIRSTLABEL is already automatic) and no floating guide button;
-              SuperGuide is linked inline from the menu, product pages and /find. */}
+          {/* No email popup (FIRSTLABEL is already automatic). SuperGuide's launcher hides itself on
+              /guide, /admin, /checkout and /cart and lifts above the mobile bars. */}
+          <GuideLauncher />
           <ThemePicker />
           <Measure />
         </Providers>

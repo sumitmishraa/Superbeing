@@ -11,6 +11,7 @@ import { api, useApi } from "@/lib/api";
 import { SampleBadge, Verdict } from "@/components/sb/Kit";
 import { CommunityAdmin } from "./CommunityAdmin";
 import { CroPanel, type Cro } from "./CroPanel";
+import { DemandPanel, TargetPanel, type Demand, type Target } from "./TargetDemand";
 
 interface Rollup { key: string; label?: string; orders: number; revenue: number; contribution: number; margin: number; aov: number }
 interface Admin {
@@ -25,6 +26,8 @@ interface Admin {
   waitlist: { slug: string; n: number }[];
   coupons: { code: string; status: string; rate: number; minOrder: number }[];
   cro: Cro;
+  demand: Demand[];
+  target: Target;
 }
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
@@ -143,6 +146,11 @@ export function AdminView() {
       </dl>
 
       <CroPanel cro={data.cro} onChange={reload} />
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <TargetPanel target={data.target} demo={data.demoData} />
+        <DemandPanel demand={data.demand} />
+      </div>
 
       <CommunityAdmin />
 

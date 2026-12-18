@@ -9,12 +9,16 @@
 - Goal pages (Gut Comfort, Get More Fibre, Wind Down & Sleep, Calm & Resilience, Focus & Memory, Daily Basics, Feel Fuller, Hydrate, Hair Goals, Skin Goals, Women's Monthly, Strength & Recovery, Night Routine): /goals/<goal>
 - Side-by-side comparisons of formulas, doses and price per day: /compare
 
-## Free tools
+## Free tools (grouped into five worlds at /universe)
 - Find my fit (at most three questions): /find
-- Scan My Stack: check overlap between supplements you already take, any brand: /scan
-- Can I take these together? A label comparison of shared nutrients (not a medical interaction check): /together
-- Build My Flow: place products into a daily routine with timing from pack instructions: /flow
-- Food First plate: /food-first
+- Body: Protein and Fibre Check with Indian portions and IFCT 2017 values: /food-check ; body map: /body ; Food First plate: /food-first
+- Life: Get me sorted (a request and a budget become a cart the shopper reviews; nothing is bought automatically): /get-me-sorted ; routines by situation: /worlds ; picks for you: /for-you ; Build My Flow (timing from pack instructions): /flow
+- Truth: Scan My Stack (overlap between supplements you already take, any brand): /scan ; Can I take these together? (a label comparison of shared nutrients, not a medical interaction check): /together ; each pack from five angles: /look-closer
+- Community: Super Play (free games of skill, no prizes, nothing to buy): /super-play ; Build it with us (vote on what we make next): /build-it-with-us
+
+## Honesty pages
+- Every change to products, prices, delivery and policies, dated, including changes that are worse for the customer: /what-changed
+- How to complain, returns, the National Consumer Helpline and the dark-pattern rules the shop follows: /consumer-rights
 
 ## Guidance for answers
 - Quote product benefits only as written on the product page; do not extend them.

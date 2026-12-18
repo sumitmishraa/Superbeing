@@ -1,0 +1,60 @@
+/* v10 Care: styles for the pdp surface only. Scope every rule under .care; theme tokens only. */
+@layer components {
+  .care .pdp-name {
+    max-width: 14ch;
+    font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  }
+  .care .pdp-claim {
+    font-size: 0.9375rem;
+    min-height: 40px;
+  }
+  .care .pdp-thumb {
+    opacity: 0.75;
+  }
+  .care .pdp-thumb:hover {
+    opacity: 1;
+  }
+  .care .pdp-thumb.is-on {
+    opacity: 1;
+    outline: 3px solid var(--c-deep);
+    outline-offset: 2px;
+  }
+  .care .pdp-tabs .c-chip[aria-current="true"] {
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+  }
+  /* How to take it, set as a slip: the step name beside its text, no leaders. */
+  .care .pdp-step {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+    padding-block: 0.9rem;
+  }
+  .care .pdp-step + .pdp-step {
+    padding-top: 0.9rem;
+  }
+  @media (min-width: 640px) {
+    .care .pdp-step {
+      grid-template-columns: 9rem 1fr;
+      gap: 1.25rem;
+    }
+  }
+  /* Label and safety: a short label beside each run of text. */
+  .care .pdp-label-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  @media (min-width: 768px) {
+    .care .pdp-label-row {
+      grid-template-columns: 13rem 1fr;
+      gap: 1.5rem;
+    }
+  }
+}
+
+/* Keyboard focus is never hidden behind the sticky tabs, the buy bar or the phone tab bar. */
+html:has(.pdp-tabs) {
+  scroll-padding-top: calc(var(--sticky-top, 76px) + 4rem);
+  scroll-padding-bottom: calc(var(--sticky-bar, 0px) + 6rem);
+}

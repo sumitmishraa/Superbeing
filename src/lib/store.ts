@@ -213,7 +213,16 @@ export const useStore = create<StoreState>()(
         const qty = clampInt(opts.qty ?? 1, 1, 9);
         const cart = [...get().cart];
         const i = cart.findIndex((l) => l.slug === slug && l.option === option);
-        if (i >= 0) cart[i] = { ...cart[i], qty: Math.min(9, cart[i].qty + qty) };
+        // Choosing Monthly for a line that is in the bag as a one-time buy REPLACES that line with the
+        // monthly choice (its qty, not the sum): adding the two would silently turn a one-time
+        // 2-bottle order into 3 bottles every month. Any other add keeps the old behaviour (sum the qty,
+        // keep the line's choice), so callers that pass subscribe:false as a default never silently
+        // cancel an existing monthly line.
+        if (i >= 0)
+          cart[i] =
+            opts.subscribe === true && !cart[i].subscribe
+              ? { ...cart[i], qty, subscribe: true }
+              : { ...cart[i], qty: Math.min(9, cart[i].qty + qty) };
         else cart.push({ slug, option, qty, subscribe: opts.subscribe ?? false });
         set({ cart, cartOpen: opts.open ?? true });
       },

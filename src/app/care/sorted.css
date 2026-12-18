@@ -1,0 +1,275 @@
+/* v10 Care: styles for the sorted surface only (Get me sorted and SuperGuide). Scope every rule under .care; theme tokens only. */
+@layer components {
+  /* ── Get me sorted: the three step cards ── */
+  .care .s-step-card {
+    padding: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .care .s-step-card {
+      padding: 2rem;
+    }
+  }
+  .care .s-step-card .c-chip:not([aria-pressed="true"]) {
+    background: var(--c-raised);
+  }
+  .care .s-area {
+    min-height: 7.5rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .care .s-budget {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+    border-radius: 28px;
+    width: 100%;
+    max-width: 34rem;
+  }
+  @media (min-width: 40rem) {
+    .care .s-budget {
+      grid-auto-flow: column;
+      grid-template-columns: none;
+      border-radius: 999px;
+      width: auto;
+      max-width: none;
+    }
+  }
+  .care .s-rupee {
+    position: relative;
+  }
+  .care .s-rupee > span {
+    position: absolute;
+    inset-block: 0;
+    left: 1.1rem;
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+  .care .s-rupee > .c-input {
+    padding-left: 2.3rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .care .s-choice {
+    align-items: flex-start;
+  }
+  .care .s-val {
+    display: inline-block;
+    max-width: 11rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+  @media (min-width: 64rem) {
+    .care .s-val {
+      max-width: 15rem;
+    }
+  }
+  .care .s-expert {
+    padding: 1.5rem;
+  }
+
+  /* ── PlanCard (also used inside SuperGuide) ── */
+  .care .s-plan {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    gap: 0.9rem;
+    padding: 0.85rem;
+    color: var(--c-ink);
+  }
+  @media (min-width: 40rem) {
+    .care .s-plan {
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+      gap: 1.1rem;
+      padding: 1rem;
+    }
+  }
+  .care .s-plan-pic {
+    align-self: start;
+    aspect-ratio: 1;
+    background: var(--c-raised);
+  }
+  .care .s-plan.c-raised .s-plan-pic {
+    background: var(--c-field);
+  }
+  .care .s-plan-name {
+    overflow-wrap: anywhere;
+  }
+  .care .s-plan-reason {
+    margin-top: 0.35rem;
+    line-height: 1.45;
+  }
+  .care .s-step {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--c-raised);
+  }
+  .care .s-plan.c-raised .s-step {
+    background: var(--c-field);
+  }
+  .care .s-step > button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--c-ink);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .care .s-step > button:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--c-ink) 10%, transparent);
+  }
+  .care .s-step > button:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+  .care .s-step > button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .care .s-step > button:focus-visible,
+  .care .s-remove:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .care .s-step > output {
+    min-width: 1.9rem;
+    text-align: center;
+    font-weight: 650;
+    color: var(--c-ink);
+  }
+  .care .s-remove {
+    min-height: 44px;
+    padding-inline: 0.25rem;
+    background: none;
+    cursor: pointer;
+    font-size: 0.9375rem;
+  }
+
+  /* ── SuperGuide ── */
+  .care .s-bubble {
+    max-width: 100%;
+    padding: 0.95rem 1.15rem;
+    border-radius: var(--c-r);
+    font-size: 1rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+  .care .s-bubble-a {
+    background: var(--c-field);
+    color: var(--c-ink);
+  }
+  .care .s-bubble-u {
+    max-width: 88%;
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+  }
+  .care .s-composer .c-input {
+    min-height: 48px;
+    border-radius: 999px;
+    padding-inline: 1.25rem;
+  }
+  .care .s-iconbtn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background: var(--c-field);
+    color: var(--c-ink);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .care .s-iconbtn:hover {
+    background: color-mix(in oklab, var(--c-field) 70%, var(--accent) 14%);
+  }
+  .care .s-iconbtn:active {
+    transform: scale(0.95);
+  }
+  .care .s-iconbtn[aria-pressed="true"] {
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+  }
+  .care .s-iconbtn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .care .s-iconbtn.s-send {
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+  }
+  .care .s-iconbtn.s-send:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .care .s-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 1.55rem;
+  }
+  .care .s-dots > i {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--c-soft);
+    animation: s-dot 1.2s var(--ease-out) infinite;
+  }
+  .care .s-dots > i:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+  .care .s-dots > i:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+  @keyframes s-dot {
+    0%,
+    70%,
+    100% {
+      opacity: 0.35;
+      translate: 0 0;
+    }
+    35% {
+      opacity: 1;
+      translate: 0 -4px;
+    }
+  }
+  .care .s-chips {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .care .s-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .care .s-chips > * {
+    flex: none;
+  }
+  .care .s-panel {
+    background: var(--c-ground);
+    color: var(--c-text);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .care .s-dots > i {
+      animation: none;
+      opacity: 0.7;
+    }
+  }
+}
+
+:root:is([data-mode="express"], [data-mode="calm"], [data-mode="accessible"], [data-mode="minimal"]) .care .s-dots > i {
+  animation: none;
+  opacity: 0.7;
+}

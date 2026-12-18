@@ -13,6 +13,7 @@ import { visibleGoals } from "@/engines/advisor";
 import { track } from "@/lib/analytics";
 import { SectionHead, ShareRow } from "@/components/sb/Kit";
 import { PageHeader } from "@/components/sb/PageHeader";
+import { toolCrumbs } from "@/data/universe";
 
 const GROUPS = [
   { id: "veg", label: "Vegetables", colour: "#7fae5b", ideas: "Sabzi, salad, palak, bhindi" },
@@ -55,7 +56,7 @@ export function FoodFirstView() {
   const missing = GROUPS.filter((g) => !on.includes(g.id));
   return (
     <div className="pb-24">
-      <PageHeader crumbs={[{ href: "/", label: "Home" }, { label: "Food First" }]} title="Build today's plate" lead="Tap what you've eaten today. Most goals start here, before any product." />
+      <PageHeader crumbs={toolCrumbs("/food-first", "Food First")} title="Build today's plate" lead="Tap what you've eaten today. Most goals start here, before any product." />
       <div className="wrap mt-10 md:mt-14">
       <div className="mt-8 grid gap-10 lg:grid-cols-2">
         <div className="relative mx-auto w-full max-w-[420px]">

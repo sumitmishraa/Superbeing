@@ -53,3 +53,6 @@ next-env.d.ts
 /tools/hero-frames/src/
 /.next-verify/
 /.next-build*/
+
+# v10 Higgsfield originals (optimised copies live in public/media/v10)
+/tools/v10-raw/

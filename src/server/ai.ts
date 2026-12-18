@@ -17,6 +17,7 @@ import { GOALS } from "@/data/truth/goals";
 import { scienceFor } from "@/data/truth/science";
 import { giveMeOne, noBuy, parseIntent, visibleGoals, type GiveMeOneResult } from "@/engines/advisor";
 import { analyzeStack, itemFromExternal, itemFromSlug, type StackAnalysis, type StackItem } from "@/engines/overlap";
+import { prepareCart, type PrepareResult } from "@/engines/prepare";
 import { isRecommendable, MEDICAL_CONTEXT, recommendableSlug, sanitize, SAFE_FALLBACK } from "@/lib/compliance";
 import { perDayLabel, perServe } from "@/lib/pricing";
 
@@ -32,7 +33,9 @@ export type GuideCard =
   | { type: "stack"; analysis: StackAnalysis; labels: string[] }
   | { type: "compare"; slugs: string[] }
   | { type: "escalate"; kind: "expert" | "doctor" | "human" | "adverse-event"; reason: string }
-  | { type: "link"; href: string; label: string };
+  | { type: "link"; href: string; label: string }
+  /** v9 Get me sorted: a cart prepared from the shopper's request. The shopper reviews it; nothing is bought. */
+  | { type: "prepared"; result: PrepareResult };
 
 export interface GuideReply {
   text: string;
@@ -146,6 +149,7 @@ How to answer:
 - Always use the tools for any fact about a product, ingredient, dose, price or overlap. Never state a dose, benefit or price from memory.
 - When a tool returns product cards, the website shows each product's approved claims under your reply. Do not restate benefits yourself; describe format, timing, price per day and what's in it.
 - "Food First": if food or a habit would do the job, say so. Not buying is a fine outcome.
+- When the shopper asks you to put a set together for several needs, or gives a monthly budget, use prepare_cart. It only prepares a cart for the shopper to review; never say anything has been bought or added.
 
 Hard rules (regulatory, never break):
 - Never say a product treats, cures, prevents or heals anything. Never name diseases or conditions as targets. Never promise results or speed of results. Never mention weight loss, fat burning, hangovers, ORS, or any prescription drug brand.
@@ -211,6 +215,21 @@ const tools: Anthropic.Beta.BetaTool[] = [
     input_schema: { type: "object", properties: { ingredient: { type: "string" } }, required: ["ingredient"], additionalProperties: false },
   },
   {
+    name: "prepare_cart",
+    description: "Get me sorted: turn the shopper's request (needs, diet, budget) into a prepared cart of up to three products within a monthly budget, delivery included. Leaves out clashing products and routes medical or pregnancy requests to an expert. The shopper reviews the cart and adds it themselves; nothing is bought.",
+    strict: true,
+    input_schema: {
+      type: "object",
+      properties: {
+        request: { type: "string" },
+        monthly_budget: { type: ["integer", "null"] },
+        safety: { type: "string", enum: ["none", "pregnant", "medication"] },
+      },
+      required: ["request", "monthly_budget", "safety"],
+      additionalProperties: false,
+    },
+  },
+  {
     name: "escalate",
     description: "Hand off to a human: nutrition expert, doctor/pharmacist advice, customer support, or an adverse-event report.",
     strict: true,
@@ -254,6 +273,12 @@ function runTool(name: string, input: ToolInput, cards: GuideCard[]): unknown {
       const key = nutrientKeyFor(String(input.ingredient));
       slugs.slice(0, 4).forEach((slug) => cards.push({ type: "product", slug }));
       return slugs.map((s) => ({ slug: s, name: PRODUCT_BY_SLUG[s].name, perDay: TRUTH_BY_SLUG[s].perDay[key] }));
+    }
+    case "prepare_cart": {
+      const budget = typeof input.monthly_budget === "number" && input.monthly_budget > 0 ? Math.min(input.monthly_budget, 100000) : null;
+      const result = prepareCart({ request: String(input.request ?? "").slice(0, 300), budget, safety: input.safety as never });
+      cards.push({ type: "prepared", result });
+      return { ...result, lines: result.lines.map((l) => ({ ...l, name: PRODUCT_BY_SLUG[l.slug]?.name })), note: "Prepared only. The shopper reviews it and adds it to their bag. Items already at home are checked on the Get me sorted page (/get-me-sorted)." };
     }
     case "escalate": {
       cards.push({ type: "escalate", kind: input.kind as never, reason: String(input.reason).slice(0, 200) });

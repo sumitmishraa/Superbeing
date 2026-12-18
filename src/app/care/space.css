@@ -1,0 +1,17 @@
+/* v10 Care: styles for the space surface only. Scope every rule under .care; theme tokens only. */
+@layer components {
+  .care .sp-badge {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--graphite);
+    font-weight: 600;
+  }
+  .care .sp-badge.is-earned {
+    background: var(--charcoal);
+    color: var(--snow);
+  }
+}

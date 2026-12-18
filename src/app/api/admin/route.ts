@@ -1,6 +1,7 @@
 import { desc, eq, gte, sql } from "drizzle-orm";
+import { IDEAS } from "@/data/ideas";
 import { PRODUCT_BY_SLUG } from "@/data/products";
-import { cacByCampaign, contribution, DEFAULT_COSTS, firewall, rollup, type Campaign, type Channel, type CostConfig, type EconRow, type PayMethod, type PromoProposal, type Zone } from "@/engines/economics";
+import { cacByCampaign, contribution, DEFAULT_COSTS, firewall, HEAD_TARGET, rollup, targetModel, type Campaign, type Channel, type CostConfig, type EconRow, type PayMethod, type PromoProposal, type Zone } from "@/engines/economics";
 import { cleanCoupon, cleanText } from "@/lib/validate";
 import { db, ready, schema } from "@/server/db/client";
 import { seed, wipeDemo } from "@/server/db/seed";
@@ -48,6 +49,7 @@ export async function GET() {
   const tickets = await db.select().from(schema.tickets).orderBy(desc(schema.tickets.createdAt)).limit(20);
   const waitlist = await db.select({ slug: schema.waitlist.slug, n: sql<number>`count(*)` }).from(schema.waitlist).groupBy(schema.waitlist.slug);
   const coupons = await db.select().from(schema.coupons).orderBy(desc(schema.coupons.createdAt));
+  const voteRows = await db.select({ idea: schema.votes.idea, n: sql<number>`count(*)` }).from(schema.votes).groupBy(schema.votes.idea);
   const sum = (k: keyof EconRow["c"]) => Math.round(live.reduce((n, r) => n + (r.c[k] as number), 0));
   const delivered = rows.filter((r) => r.status === "delivered").length;
   const codOrders = rows.filter((r) => r.payment === "cod" || r.payment === "partial-cod");
@@ -79,6 +81,18 @@ export async function GET() {
     tickets,
     waitlist,
     coupons,
+    // Build It With Us: measured demand for the head's white-space ideas, highest first.
+    demand: IDEAS.map((i) => ({ id: i.id, n: i.n, name: i.name, kind: i.kind, confidence: i.confidence, votes: Number(voteRows.find((v) => v.idea === i.id)?.n ?? 0) })).sort((a, b) => b.votes - a.votes || a.n - b.n),
+    // The head's unit model beside what the orders in this database actually show.
+    target: {
+      inputs: HEAD_TARGET,
+      model: targetModel(HEAD_TARGET),
+      actual: {
+        orderValue: live.length ? Math.round(live.reduce((n, r) => n + r.c.grossInclGst, 0) / live.length) : 0,
+        contributionPerOrder: live.length ? Math.round(sum("contribution") / live.length) : 0,
+        repeatRate: (() => { const by = new Map<string, number>(); for (const r of live) by.set(r.customerId, (by.get(r.customerId) ?? 0) + 1); return by.size ? Math.round(([...by.values()].filter((n) => n > 1).length / by.size) * 1000) / 10 : 0; })(),
+      },
+    },
     cro: await croReport(30),
     recentOrders: orders.slice(0, 12).map((o) => ({ id: o.id, placedAt: o.placedAt, total: o.total, status: o.status, payment: o.payment, channel: o.channel, contribution: rows.find((r) => r.id === o.id)?.c.contribution ?? 0 })),
   });

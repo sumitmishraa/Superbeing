@@ -1,0 +1,362 @@
+/* v10 Care: styles for the truth surface only (What changed?, Your rights here, Experience modes).
+   Scope every rule under .care; theme tokens only. */
+@layer components {
+  /* ── Promise tiles ── */
+  .care .t-promise {
+    padding: 1.4rem 1.4rem 1.6rem;
+  }
+
+  /* ── Change log: sticky filter and date on the left, the entry on the right, no bars ── */
+  .care .t-log {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 900px) {
+    .care .t-log {
+      grid-template-columns: 17rem 1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+    .care .t-log-side {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+  .care .t-log-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .care .t-entry {
+    display: grid;
+    gap: 0.4rem;
+    padding: 1.15rem 1.25rem 1.3rem;
+    border-radius: var(--c-r);
+    background: var(--c-field);
+  }
+  @media (min-width: 640px) {
+    .care .t-entry {
+      grid-template-columns: 9.5rem 1fr;
+      gap: 1.5rem;
+    }
+  }
+  .care .t-entry-date {
+    font-weight: 600;
+    color: var(--charcoal);
+    font-size: 0.9375rem;
+  }
+  .care .t-entry-body {
+    min-width: 0;
+  }
+  .care .t-tag::before {
+    content: " \00B7 ";
+    font-weight: 400;
+  }
+  .care .t-tag-better {
+    color: var(--save);
+  }
+  .care .t-tag-worse {
+    color: color-mix(in oklab, var(--haldi) 65%, var(--charcoal));
+  }
+
+  /* ── Complaint steps: a filled rail with a dot per step, no digits ── */
+  .care .t-steps {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 900px) {
+    .care .t-steps {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      padding-top: 2.25rem;
+    }
+    .care .t-steps::before {
+      content: "";
+      position: absolute;
+      top: 0.5rem;
+      left: 0.5rem;
+      right: 0.5rem;
+      height: 0.5rem;
+      border-radius: 999px;
+      background: var(--off);
+    }
+  }
+  .care .t-step {
+    position: relative;
+  }
+  .care .t-dot {
+    display: none;
+  }
+  @media (min-width: 900px) {
+    .care .t-dot {
+      display: block;
+      position: absolute;
+      top: -2.25rem;
+      left: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+  }
+  .care .t-step-body {
+    height: 100%;
+    padding: 1.4rem 1.4rem 1.6rem;
+  }
+
+  /* ── We never grid ── */
+  .care .t-never-grid {
+    display: grid;
+    gap: 1.5rem 3rem;
+  }
+  @media (min-width: 760px) {
+    .care .t-never-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  /* ── Experience modes ── */
+  .care .t-modes {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+  }
+  .care .t-mode {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 0.85rem 0.85rem 1.1rem;
+    border-radius: var(--c-r);
+    background: var(--c-field);
+    color: var(--c-ink);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease-out),
+      color 0.2s var(--ease-out),
+      transform 0.15s var(--ease-out);
+  }
+  .care .t-mode:hover {
+    background: color-mix(in oklab, var(--c-field) 75%, var(--accent) 10%);
+  }
+  .care .t-mode:active {
+    transform: scale(0.99);
+  }
+  .care .t-mode:has(input:checked) {
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+  }
+  .care .t-mode:has(input:checked) .t-mode-does {
+    color: color-mix(in oklab, var(--c-on-deep) 84%, transparent);
+  }
+  .care .t-mode:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .care .t-mode-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .care .t-mode-does {
+    padding: 0 0.25rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--c-text);
+  }
+  .care .t-on {
+    display: none;
+    align-items: center;
+    min-height: 1.75rem;
+    padding: 0 0.7rem;
+    border-radius: 999px;
+    background: var(--c-on-deep);
+    color: var(--c-deep);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    letter-spacing: 0;
+  }
+  .care .t-mode:has(input:checked) .t-on {
+    display: inline-flex;
+  }
+
+  /* The tiny page drawn for each mode. Always a light mini screen so it reads on either surface. */
+  .care .t-prev {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--snow);
+    color: var(--charcoal);
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 8px;
+  }
+  .care .t-prev i {
+    display: block;
+    border-radius: 4px;
+    background: var(--off);
+  }
+  .care .t-prev .p-top {
+    height: 7px;
+    width: 100%;
+    background: var(--charcoal);
+    opacity: 0.85;
+  }
+  .care .t-prev .p-hero {
+    height: 30px;
+    background: var(--off);
+  }
+  .care .t-prev .p-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
+  .care .t-prev .p-row i {
+    height: 22px;
+  }
+  .care .t-prev .p-btn {
+    height: 10px;
+    width: 38%;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  .care .t-prev .p-line {
+    height: 5px;
+    background: color-mix(in oklab, var(--charcoal) 25%, transparent);
+  }
+  .care .t-prev .p-tag {
+    position: absolute;
+    right: 8px;
+    top: 18px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--snow);
+    font-size: 8px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .care .t-prev .p-price {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    align-items: center;
+  }
+  .care .t-prev .p-price i:first-child {
+    height: 8px;
+  }
+  .care .t-prev .p-price i:last-child {
+    height: 8px;
+    background: var(--accent);
+  }
+  .care .t-prev .p-orb {
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    background: var(--charcoal);
+  }
+  .care .t-prev .p-orb2 {
+    position: absolute;
+    right: 52px;
+    bottom: 40px;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  .care .t-prev .p-big {
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 1;
+    font-weight: 700;
+    color: var(--charcoal);
+  }
+  .care .t-prev .p-link {
+    height: 3px;
+    width: 55%;
+    border-radius: 0;
+    background: var(--accent);
+  }
+  .care .t-prev .p-soft {
+    background: color-mix(in oklab, var(--off) 65%, var(--snow));
+    height: 30px;
+  }
+  .care .t-prev .p-motion {
+    position: absolute;
+    right: 10px;
+    top: 16px;
+    display: flex;
+    gap: 4px;
+  }
+  .care .t-prev .p-motion i {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  .care .t-prev .p-motion i:nth-child(2) {
+    translate: 0 6px;
+    opacity: 0.7;
+  }
+  .care .t-prev .p-motion i:nth-child(3) {
+    translate: 0 12px;
+    opacity: 0.45;
+  }
+
+  /* The toast after switching. */
+  .care .t-toast {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    bottom: 5.5rem;
+    z-index: 60;
+    margin-inline: auto;
+    max-width: 30rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.85rem 1rem 0.85rem 1.25rem;
+    border-radius: var(--c-r);
+    background: var(--c-deep);
+    color: var(--c-on-deep);
+    font-weight: 600;
+  }
+  @media (min-width: 1024px) {
+    .care .t-toast {
+      bottom: 1.5rem;
+    }
+  }
+  .care .t-toast-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .care .t-toast button {
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--c-on-deep);
+    transition: background-color 0.2s var(--ease-out);
+  }
+  .care .t-toast .t-undo {
+    background: color-mix(in oklab, var(--c-on-deep) 18%, transparent);
+  }
+  .care .t-toast button:hover {
+    background: color-mix(in oklab, var(--c-on-deep) 28%, transparent);
+  }
+}
